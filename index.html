@@ -180,6 +180,9 @@
         </button>
       </section>
 
+      <!-- Active Filter Chips -->
+      <div id="active-filters-strip" class="hidden flex flex-wrap items-center gap-1.5"></div>
+
       <!-- Offers Feed (8 offers per page) -->
       <section id="offers-feed" class="space-y-3"></section>
 
@@ -369,10 +372,15 @@
           <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
         <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Offer Details</span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="shareCurrentTask()" aria-label="Share this task" title="Share task" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 flex items-center justify-center text-emerald-700 transition">
+            <i class="fa-solid fa-share-nodes text-xs"></i>
+          </button>
         <button onclick="toggleLikeCurrentDetail()" class="px-3 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 flex items-center gap-1.5 text-xs font-bold text-zinc-700 transition">
           <i id="detail-like-icon" class="fa-regular fa-heart text-zinc-500"></i>
           <span id="detail-like-count">0</span>
         </button>
+        </div>
       </div>
 
       <!-- Scrollable Details Area -->
@@ -697,6 +705,41 @@
     </div>
   </div>
 
+  <!-- ==================== FIRST-TIME TERMS & CONDITIONS ONBOARDING PAGE ==================== -->
+  <div id="onboarding-terms-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl hl-gradient text-violet-300 flex items-center justify-center text-xs shadow-sm">
+            <i class="fa-solid fa-file-contract"></i>
+          </span>
+          <span class="text-xs font-black tracking-tight text-zinc-900">Deal<span class="text-violet-600">Screen</span></span>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-[10px] font-extrabold uppercase tracking-wider">First-Time Setup</span>
+      </div>
+      <div class="p-4 pb-10 space-y-4 animate-slide-up">
+        <div class="p-5 rounded-3xl hl-gradient text-white shadow-lg shadow-violet-950/20 border border-violet-700/40">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-300 text-zinc-950">
+            <i class="fa-solid fa-scale-balanced text-[9px]"></i> Please Read Before Continuing
+          </span>
+          <h2 class="text-lg font-black mt-2.5 tracking-tight">Terms & Conditions</h2>
+          <p class="text-xs text-violet-100 mt-1 leading-relaxed">Review all conditions below and tap Agree at the bottom to start using DealScreen.</p>
+        </div>
+
+        <div id="onboarding-terms-body" class="space-y-3"></div>
+
+        <!-- Agree Button Placed After All Conditions -->
+        <div class="pt-2">
+          <button onclick="acceptOnboardingTerms()" class="w-full py-3.5 rounded-2xl hl-gradient hover:opacity-95 text-white text-sm font-black shadow-lg shadow-violet-950/25 flex items-center justify-center gap-2 active:scale-[0.99] transition">
+            <i class="fa-solid fa-circle-check text-emerald-300"></i>
+            <span>I Agree & Continue</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
   <!-- ==================== FULL-SCREEN TERMS & CONDITIONS PAGE ==================== -->
   <div id="terms-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
     <div class="max-w-md mx-auto min-h-screen flex flex-col">
@@ -940,6 +983,7 @@
       boundUid: savedPrefs.boundUid || "",
       deviceFp: deviceFp,
       currentUser: { id: "", tgId: "", name: "Telegram User", username: "" },
+      pendingSharedOfferId: "",
       userProfile: {
         wallet: 0,
         referralBalance: 0,
@@ -1195,6 +1239,25 @@
       return true;
     }
 
+    // Telegram Mini App start parameters: ref_<uid> or task_<taskId>_ref_<uid>.
+    function parseMiniAppStartParam(value) {
+      const param = String(value || "").trim();
+      if (param.startsWith("ref_")) {
+        return { offerId: "", referrerUid: param.slice(4) };
+      }
+      if (param.startsWith("task_")) {
+        const marker = param.lastIndexOf("_ref_");
+        if (marker > 5) {
+          return {
+            offerId: param.slice(5, marker),
+            referrerUid: param.slice(marker + 5)
+          };
+        }
+      }
+      return { offerId: "", referrerUid: "" };
+    }
+
+
     // ==================== USER FIRESTORE DOC ====================
     async function ensureUserDocument() {
       if (!state.uid) return;
@@ -1245,15 +1308,19 @@
         const urlStartParam = new URLSearchParams(window.location.search).get("tgWebAppStartParam") || "";
         const tgStartParam = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) || "";
         const startParam = String(tgStartParam || urlStartParam).trim();
+        const parsedStart = parseMiniAppStartParam(startParam);
+        state.pendingSharedOfferId = parsedStart.offerId || "";
         if (snap.exists() && !snap.data().referralCode) await updateDoc(userRef, { referralCode: ownRefCode });
-        if (!snap.exists() && startParam.startsWith("ref_") && startParam.slice(4) && startParam.slice(4) !== state.uid) {
-          const referrerUid = startParam.slice(4);
+        const referrerUid = parsedStart.referrerUid;
+        if (!snap.exists() && referrerUid && referrerUid !== state.uid) {
           await setDoc(doc(db, "referrals", state.uid), {
             referredUid: state.uid,
             referrerUid,
             referredName: state.currentUser.name || "Telegram User",
             status: "pending",
             rewardAmount: 50,
+            source: parsedStart.offerId ? "task_share" : "referral_link",
+            sharedTaskId: parsedStart.offerId || "",
             createdAtMs: Date.now()
           }, { merge: true });
         }
@@ -1386,6 +1453,7 @@
         });
         state.offers = list;
         renderAllUserViews();
+        tryOpenPendingSharedTask();
       }));
 
       // 3. Live User Profile
@@ -1666,7 +1734,6 @@
                 <div class="text-[10px] font-semibold text-emerald-50 mt-1">Per successful referral · Verified Paid task required</div>
                 <div class="text-[9px] font-medium text-white/80 mt-1">One reward per referred user · Self/duplicate accounts not eligible</div>
               </div>
-              <div class="absolute right-4 bottom-4 w-8 h-8 rounded-full bg-white text-emerald-800 flex items-center justify-center shadow-lg pointer-events-none"><i class="fa-solid fa-arrow-right text-xs"></i></div>
             </div>
           `;
         }
@@ -1687,7 +1754,7 @@
         <button onclick="event.stopPropagation(); goToBanner(${idx})" aria-label="Slide ${idx + 1}" class="h-1.5 rounded-full transition-all ${idx === ui.bannerIndex ? "w-5 bg-violet-300" : "w-1.5 bg-white/50"}"></button>
       `).join("");
 
-      updateBannerTransform(true);
+      updateBannerTransform(false);
       initBannerSwipe();
       startBannerAutoSlide();
     }
@@ -1710,7 +1777,9 @@
       const banners = getTrendingBanners();
       if (banners.length <= 1) return;
       ui.bannerTimer = setInterval(() => {
-        ui.bannerIndex = (ui.bannerIndex + 1) % banners.length;
+        const currentBanners = getTrendingBanners();
+        if (currentBanners.length <= 1) return;
+        ui.bannerIndex = (ui.bannerIndex + 1) % currentBanners.length;
         updateBannerTransform(true);
       }, 4200);
     }
@@ -1955,17 +2024,50 @@
     };
 
     function renderActiveFilterChips() {
+      const strip = $("active-filters-strip");
       const badge = $("active-filter-count");
-      let count = 0;
-      if (ui.filters.subject !== "all") count++;
-      if (ui.filters.type !== "all") count++;
-      if (ui.filters.elig !== "all") count++;
+      const chips = [];
+      if (ui.filters.subject !== "all") {
+        const s = (state.subjects || []).find((x) => x.id === ui.filters.subject);
+        if (s) chips.push({ key: "subject", label: s.name });
+      }
+      if (ui.filters.type !== "all") {
+        const map = { paid_only: "Paid Rewards", free_only: "Free Offers" };
+        chips.push({ key: "type", label: map[ui.filters.type] || ui.filters.type });
+      }
+      if (ui.filters.elig !== "all") {
+        chips.push({ key: "elig", label: ui.filters.elig });
+      }
 
       if (badge) {
-        badge.textContent = String(count);
-        badge.classList.toggle("hidden", count === 0);
+        badge.textContent = String(chips.length);
+        badge.classList.toggle("hidden", chips.length === 0);
       }
+      if (!strip) return;
+      if (chips.length === 0) {
+        strip.classList.add("hidden");
+        return;
+      }
+      strip.classList.remove("hidden");
+      strip.innerHTML = chips.map((c) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 text-[10px] font-extrabold">
+          ${escHtml(c.label)}
+          <button onclick="removeSingleFilter('${c.key}')" class="hover:text-red-600"><i class="fa-solid fa-xmark"></i></button>
+        </span>
+      `).join("") + `<button onclick="resetAllFilters()" class="text-[10px] font-extrabold text-violet-700 underline ml-1">Clear</button>`;
     }
+
+    window.removeSingleFilter = function (key) {
+      ui.filters[key] = "all";
+      if (key === "subject") {
+        ui.selectedSubject = "all";
+        ui.selectedSubsection = "all";
+      }
+      ui.currentPage = 1;
+      renderSubjectsBar();
+      renderActiveFilterChips();
+      renderOffersFeed();
+    };
 
     // ==================== OFFERS FEED & 8-PER-PAGE PAGINATION ====================
     function getFilteredSortedOffers() {
@@ -2241,6 +2343,40 @@
       if (screen) {
         screen.classList.remove("hidden");
         screen.scrollTop = 0;
+      }
+    };
+
+    function tryOpenPendingSharedTask() {
+      const offerId = state.pendingSharedOfferId;
+      if (!offerId || !(state.offers || []).some((offer) => offer.id === offerId)) return;
+      state.pendingSharedOfferId = "";
+      window.openTaskDetail(offerId);
+    }
+
+    window.shareCurrentTask = function () {
+      const offerId = ui.currentDetailOfferId;
+      if (!offerId || !state.uid) {
+        referralToast("Task link is not ready yet.");
+        return;
+      }
+      const offer = (state.offers || []).find((item) => item.id === offerId);
+      if (!offer) return;
+
+      // Telegram startapp parameter opens this exact task and carries the sharer's referral UID.
+      const startParam = "task_" + offerId + "_ref_" + state.uid;
+      if (startParam.length > 64) {
+        referralToast("This task link is too long to share.");
+        return;
+      }
+      const link = "https://t.me/Dealsscreenbot?startapp=" + encodeURIComponent(startParam);
+      const message = "Check out this task on DealScreen: " + (offer.title || "Offer") + "\nOpen the task here:";
+      const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(message);
+      const tg = window.Telegram && window.Telegram.WebApp;
+      try {
+        if (tg && typeof tg.openTelegramLink === "function") tg.openTelegramLink(shareUrl);
+        else window.open(shareUrl, "_blank", "noopener,noreferrer");
+      } catch (err) {
+        window.open(shareUrl, "_blank", "noopener,noreferrer");
       }
     };
 
@@ -3755,6 +3891,26 @@
       if (modal) modal.classList.add("hidden");
       checkFirstTimeWithdrawalNotifications();
     };
+
+    function renderCleanLegalSections(text) {
+      const blocks = String(text || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+      return blocks.map((block) => {
+        const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+        const heading = lines[0] || "Policy Details";
+        const bodyLines = lines.slice(1);
+        return `
+          <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2">
+            <div class="flex items-start gap-2.5">
+              <span class="w-2 h-2 rounded-full hl-gradient shrink-0 mt-1.5"></span>
+              <h3 class="text-xs font-black text-zinc-900 leading-snug">${escHtml(heading.replace(/^\d+\.\s*/, ""))}</h3>
+            </div>
+            <div class="pl-4 space-y-1.5 text-xs text-zinc-600 leading-relaxed font-medium">
+              ${bodyLines.map((l) => `<p>${escHtml(l)}</p>`).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
     window.closeLegalPage = function (pageId) {
       const page = $(pageId);
