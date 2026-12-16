@@ -803,7 +803,8 @@
       collection,
       query,
       where,
-      onSnapshot
+      onSnapshot,
+      runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -892,7 +893,7 @@
       return [
         "1. No Guarantee of Earnings or Money\nDealScreen curates third-party promotions, referral programs, and selected Paid offers. We do NOT guarantee any fixed income, cashback, or payout approval. Third-party brands may change, pause, or reject rewards at any time without prior notice.",
         "2. Offer Changes & Verification\nOffers, rewards, and terms can be changed, updated, or ended by the respective apps at any time. Always verify the live offer details directly on the partner app before doing any offer.",
-        "3. One-Device-One-ID & Paid Block Policy\nEach physical device is bound to the first Telegram User ID used on it. Attempting to log in with multiple accounts or bypass verification triggers a warning. Genuine users switching between Wi-Fi and mobile data are never flagged. Reaching 3 warnings restricts the account from Paid Offers until manually reviewed.",
+        "3. Strict One-Device-One-Telegram-ID Policy\nEach detected device is permanently linked to the first Telegram account used on it. A different Telegram account on the same device is blocked from entering the app. Contact Support if you believe the device match is incorrect.",
         "4. Selected Paid Tasks & Proof Limit\nOnly selected offers marked as Paid qualify for direct reward payouts. Users must submit clear, genuine screenshot proofs. Fake, edited, or duplicate proofs will be rejected.",
         "5. Withdrawals via UPI ID & Gift Cards\nOnce a Paid task is verified, rewards can be claimed via enabled payout methods such as UPI ID or Gift Card. Please double-check your payout details—wrong details cannot be reversed once processed.",
         "6. Eligibility & Compliance\nSome offers require 18+ age verification or KYC (PAN/Aadhaar) on external partner apps. Always read offer instructions carefully before starting."
@@ -1103,6 +1104,11 @@
           username: data.user.username || ""
         };
 
+        // Strict one-device-one-Telegram-account binding is checked server-side
+        // in Firestore before any user document or app session is opened.
+        const deviceAllowed = await enforceDeviceBinding();
+        if (!deviceAllowed) return;
+
         await ensureUserDocument();
         startFirestoreListeners();
 
@@ -1122,19 +1128,78 @@
       authenticateTelegramSession();
     };
 
-    // ==================== USER FIRESTORE DOC & SOFT DEVICE CHECK ====================
+    // ==================== STRICT ONE-DEVICE-ONE-TELEGRAM-ID CHECK ====================
+    // The first Telegram UID bound to a device fingerprint remains the owner.
+    // A different Telegram UID is blocked before user data or the app shell loads.
+    async function enforceDeviceBinding() {
+      if (!state.uid || !state.deviceFp) return false;
+      const bindingRef = doc(db, "deviceBindings", state.deviceFp);
+      let allowed = false;
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const bindingSnap = await tx.get(bindingRef);
+          const now = Date.now();
+
+          if (!bindingSnap.exists()) {
+            // Preserve the original UID already saved by the previous app version,
+            // so the first returning account remains the device owner after upgrade.
+            const originalBoundUid = String(state.boundUid || "");
+            const ownerUid = originalBoundUid || state.uid;
+            tx.set(bindingRef, {
+              deviceId: state.deviceFp,
+              ownerUid,
+              ownerTgId: ownerUid === state.uid ? state.currentUser.tgId : "",
+              createdAtMs: now,
+              lastSeenAtMs: now,
+              attemptCount: 0
+            });
+            allowed = ownerUid === state.uid;
+            return;
+          }
+
+          const binding = bindingSnap.data() || {};
+          if (String(binding.ownerUid || "") === String(state.uid)) {
+            tx.update(bindingRef, { lastSeenAtMs: now });
+            allowed = true;
+            return;
+          }
+
+          // Never change the original owner. The attempted account is logged separately below.
+          allowed = false;
+        });
+      } catch (err) {
+        console.error("Device binding verification failed:", err);
+        showGateBlocked("We couldn't verify this device's account binding. Please retry or contact Support. Access is paused for security.");
+        return false;
+      }
+
+      if (!allowed) {
+        try {
+          await addDoc(collection(db, "deviceSecurityLogs"), {
+            deviceId: state.deviceFp,
+            attemptUid: state.uid,
+            attemptTgId: state.currentUser.tgId,
+            attemptedAtMs: Date.now(),
+            reason: "different_telegram_account_on_bound_device"
+          });
+        } catch (logErr) {
+          console.warn("Device security attempt log could not be saved:", logErr);
+        }
+        showGateBlocked("This device is already linked to a different Telegram account. Creating or switching to another Telegram account on the same device is not allowed. Please continue with the original Telegram account or contact Support if you believe this is a mistake.");
+        return false;
+      }
+
+      state.boundUid = state.uid;
+      saveLocalPrefs();
+      return true;
+    }
+
+    // ==================== USER FIRESTORE DOC ====================
     async function ensureUserDocument() {
       if (!state.uid) return;
       const userRef = doc(db, "users", state.uid);
       const snap = await getDoc(userRef);
-
-      let softWarningTriggered = false;
-      if (state.boundUid && state.boundUid !== state.uid) {
-        softWarningTriggered = true;
-      } else if (!state.boundUid) {
-        state.boundUid = state.uid;
-        saveLocalPrefs();
-      }
 
       if (!snap.exists()) {
         const newDoc = {
@@ -1148,7 +1213,7 @@
           referralBalance: 0,
           referralCode: state.uid,
           tasksDone: 0,
-          warnings: softWarningTriggered ? 1 : 0,
+          warnings: 0,
           blocked: false,
           blockReason: "",
           topInterests: [],
@@ -1168,15 +1233,10 @@
           topInterests: Array.isArray(existing.topInterests) ? existing.topInterests : [],
           activity: Array.isArray(existing.activity) ? existing.activity : []
         };
-        const nextWarnings = softWarningTriggered
-          ? Math.min(3, (Number(existing.warnings) || 0) + 1)
-          : (Number(existing.warnings) || 0);
-
         await updateDoc(userRef, {
           name: state.currentUser.name,
           username: state.currentUser.username,
-          deviceId: state.deviceFp,
-          warnings: nextWarnings
+          deviceId: state.deviceFp
         });
       }
 
@@ -1199,15 +1259,6 @@
         }
       } catch (refErr) {
         console.warn("Referral attribution skipped:", refErr);
-      }
-
-      if (softWarningTriggered) {
-        const titleEl = $("bypass-title");
-        const msgEl = $("bypass-msg");
-        if (titleEl) titleEl.textContent = "Device Security Notice";
-        if (msgEl) msgEl.textContent = "Another Telegram account was previously used on this device. Your activity has been logged for review so genuine users are never falsely locked out.";
-        const modal = $("bypass-modal");
-        if (modal) modal.classList.remove("hidden");
       }
     }
 
@@ -1582,21 +1633,43 @@
     });
 
     // ==================== TRENDING BANNERS ====================
+    function getTrendingBanners() {
+      return [{
+        permanentReferral: true,
+        offerId: "__refer_earn__",
+        gradient: "emerald",
+        badge: "PERMANENT",
+        title: "REFER & EARN ₹50",
+        subtitle: "Earn after your friend completes a verified Paid task • Conditions apply"
+      }, ...(state.banners || [])];
+    }
+
     function renderBanners() {
       const section = $("banner-section");
       const track = $("banner-track");
       const dots = $("banner-dots");
       if (!section || !track || !dots) return;
 
-      const banners = state.banners || [];
-      if (banners.length === 0) {
-        section.classList.add("hidden");
-        return;
-      }
+      const banners = getTrendingBanners();
       section.classList.remove("hidden");
       if (ui.bannerIndex >= banners.length) ui.bannerIndex = 0;
 
       track.innerHTML = banners.map((b) => {
+        if (b.permanentReferral) {
+          return `
+            <div onclick="handleBannerClick('__refer_earn__')" role="button" tabindex="0" class="min-w-full h-40 relative cursor-pointer select-none overflow-hidden" style="background:radial-gradient(circle at 85% 15%,rgba(167,243,208,.45),transparent 34%),linear-gradient(135deg,#064e3b 0%,#0d9488 58%,#10b981 100%)">
+              <div class="absolute -right-5 -top-8 w-44 h-44 rounded-full border-[18px] border-white/10 pointer-events-none"></div>
+              <div class="absolute right-7 top-5 w-16 h-16 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center rotate-6 pointer-events-none"><i class="fa-solid fa-users text-3xl text-emerald-50"></i></div>
+              <div class="absolute inset-0 flex flex-col justify-end p-4 pointer-events-none">
+                <span class="self-start mb-1.5 px-2 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-black uppercase tracking-wider border border-white/20">PERMANENT OFFER</span>
+                <div class="text-xl font-black text-white leading-tight">REFER &amp; EARN ₹50</div>
+                <div class="text-[10px] font-semibold text-emerald-50 mt-1">Per successful referral · Verified Paid task required</div>
+                <div class="text-[9px] font-medium text-white/80 mt-1">One reward per referred user · Self/duplicate accounts not eligible</div>
+              </div>
+              <div class="absolute right-4 bottom-4 w-8 h-8 rounded-full bg-white text-emerald-800 flex items-center justify-center shadow-lg pointer-events-none"><i class="fa-solid fa-arrow-right text-xs"></i></div>
+            </div>
+          `;
+        }
         const gradCss = GRADIENT_CSS[b.gradient] || GRADIENT_CSS.violet;
         return `
           <div onclick="handleBannerClick('${escHtml(b.offerId || "")}')" class="min-w-full h-40 relative cursor-pointer select-none" style="background:${gradCss}">
@@ -1634,7 +1707,7 @@
 
     function startBannerAutoSlide() {
       if (ui.bannerTimer) clearInterval(ui.bannerTimer);
-      const banners = state.banners || [];
+      const banners = getTrendingBanners();
       if (banners.length <= 1) return;
       ui.bannerTimer = setInterval(() => {
         ui.bannerIndex = (ui.bannerIndex + 1) % banners.length;
@@ -1643,7 +1716,7 @@
     }
 
     window.goToBanner = function (idx) {
-      const banners = state.banners || [];
+      const banners = getTrendingBanners();
       if (!banners.length) return;
       ui.bannerIndex = (idx + banners.length) % banners.length;
       updateBannerTransform(true);
@@ -1662,7 +1735,7 @@
       let isDragging = false;
 
       function onStart(clientX) {
-        const banners = state.banners || [];
+        const banners = getTrendingBanners();
         if (banners.length <= 1) return;
         isDragging = true;
         startX = clientX;
@@ -1680,7 +1753,7 @@
       function onEnd() {
         if (!isDragging) return;
         isDragging = false;
-        const banners = state.banners || [];
+        const banners = getTrendingBanners();
         if (Math.abs(deltaX) > 38 && banners.length > 1) {
           ui.bannerJustSwiped = true;
           setTimeout(() => { ui.bannerJustSwiped = false; }, 260);
@@ -1705,6 +1778,10 @@
 
     window.handleBannerClick = function (offerId) {
       if (ui.bannerJustSwiped) return;
+      if (offerId === "__refer_earn__") {
+        window.openReferralPage();
+        return;
+      }
       const offers = state.offers || [];
       if (offerId && /^https?:\/\//i.test(offerId)) {
         window.open(offerId, "_blank", "noopener,noreferrer");
