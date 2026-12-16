@@ -34,49 +34,54 @@
 <body class="bg-[#F7F6FA] text-stone-900 min-h-screen antialiased">
 
   <!-- ==================== TELEGRAM-ONLY AUTH & LOADING GATE ==================== -->
-  <div id="tg-gate-screen" class="fixed inset-0 z-50 bg-[#F7F6FA] flex items-center justify-center p-5">
-    <div class="w-full max-w-sm vibe-card rounded-3xl p-6 border border-zinc-200/90 text-center space-y-4 animate-slide-up">
-      <div class="w-16 h-16 rounded-3xl hl-gradient flex items-center justify-center mx-auto shadow-lg shadow-violet-950/25 ring-1 ring-violet-300/30">
-        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" aria-hidden="true">
-          <defs>
-            <linearGradient id="gateLogoGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="100%" stop-color="#6ee7b7" />
-            </linearGradient>
-          </defs>
-          <rect x="4" y="6" width="28" height="24" rx="7" stroke="url(#gateLogoGrad)" stroke-width="2.4" fill="rgba(255,255,255,0.08)" />
-          <path d="M9 19H13.5L16.2 13L19.8 23L22.5 17.5H27" stroke="url(#gateLogoGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="27.5" cy="11.5" r="2.2" fill="#34d399" />
-        </svg>
-      </div>
+  <div id="tg-gate-screen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-6 text-white"
+       style="background:radial-gradient(circle at 15% 15%,rgba(124,58,237,.45),transparent 42%),radial-gradient(circle at 85% 85%,rgba(16,185,129,.22),transparent 42%),radial-gradient(circle at 50% 0%,rgba(167,139,250,.22),transparent 50%),linear-gradient(160deg,#0c0519 0%,#1d0c42 45%,#090612 100%);">
+    <!-- Subtle Ambient Orbs & Decorative Rings -->
+    <div aria-hidden="true" class="absolute -top-28 -right-20 w-80 h-80 rounded-full bg-violet-600/20 blur-3xl pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute inset-0 opacity-20 pointer-events-none" style="background-image:radial-gradient(rgba(255,255,255,0.25) 1px,transparent 1px);background-size:24px 24px;"></div>
 
-      <div id="tg-gate-loading" class="space-y-2 py-2">
-        <div class="text-base font-black text-zinc-900 tracking-tight">Deal<span class="text-violet-600">Screen</span></div>
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-xs font-extrabold">
-          <i class="fa-solid fa-circle-notch fa-spin"></i>
-          <span>Verifying Telegram session...</span>
+    <div class="relative z-10 w-full max-w-xs text-center">
+      <div id="tg-gate-loading" class="rounded-[2rem] border border-white/15 bg-white/[0.06] backdrop-blur-xl px-6 py-8 shadow-2xl shadow-black/60 space-y-6 animate-fade-in">
+        <div class="relative mx-auto w-24 h-24 rounded-3xl flex items-center justify-center shadow-xl shadow-violet-950/70 ring-1 ring-white/25 overflow-hidden"
+             style="background:linear-gradient(145deg,#7c3aed,#4c1d95 65%,#1e0b36);">
+          <div id="gate-logo-wrap" class="w-full h-full flex items-center justify-center">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" aria-hidden="true">
+              <rect x="4" y="6" width="28" height="24" rx="7" stroke="#d1fae5" stroke-width="2.4" fill="rgba(255,255,255,0.08)" />
+              <path d="M9 19H13.5L16.2 13L19.8 23L22.5 17.5H27" stroke="#d1fae5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="27.5" cy="11.5" r="2.2" fill="#34d399" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-2xl font-black tracking-tight text-white">Deal<span class="text-emerald-300">Screen</span></div>
+          <p id="gate-tagline-text" class="text-xs font-medium text-violet-200/80">Curated offers &amp; instant rewards</p>
+        </div>
+
+        <!-- Clean Spinner Loader -->
+        <div class="flex items-center justify-center pt-1">
+          <div id="gate-spinner" class="w-9 h-9 rounded-full border-[3px] border-white/15 border-t-emerald-300 animate-spin"></div>
         </div>
       </div>
 
-      <div id="tg-gate-blocked" class="hidden space-y-4">
-        <div class="space-y-1.5">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[10px] font-black uppercase tracking-wider">
-            <i class="fa-brands fa-telegram"></i> Telegram Mini App Only
+      <div id="tg-gate-blocked" class="hidden p-5 rounded-3xl border border-white/15 bg-white/10 backdrop-blur-xl space-y-4 shadow-2xl">
+        <div class="space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-emerald-200 text-[10px] font-black uppercase tracking-wider">
+            <i class="fa-brands fa-telegram"></i> Telegram Mini App
           </span>
-          <h1 class="text-lg font-black text-zinc-900 tracking-tight">Open DealScreen in Telegram</h1>
-          <p id="tg-gate-reason" class="text-xs text-zinc-500 font-medium leading-relaxed">
+          <h1 class="text-xl font-black tracking-tight">Open DealScreen in Telegram</h1>
+          <p id="tg-gate-reason" class="text-xs text-violet-100/85 font-medium leading-relaxed">
             For your account security, DealScreen only works inside the official Telegram Mini App.
           </p>
         </div>
-
         <a href="https://t.me/Dealsscreenbot" target="_blank" rel="noopener noreferrer"
-          class="w-full py-3.5 rounded-2xl hl-gradient hover:opacity-95 text-white text-sm font-black shadow-lg shadow-violet-950/25 flex items-center justify-center gap-2 transition">
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-500 to-violet-700 text-white text-sm font-black shadow-lg flex items-center justify-center gap-2 transition">
           <i class="fa-brands fa-telegram text-base"></i>
           <span>Open in Telegram (@Dealsscreenbot)</span>
         </a>
-
-        <button onclick="retryTelegramAuth()" class="w-full py-2.5 rounded-2xl bg-white hover:bg-violet-50 border border-zinc-200 text-zinc-700 text-xs font-extrabold transition">
-          <i class="fa-solid fa-rotate-right mr-1.5 text-violet-600"></i>Retry Verification
+        <button onclick="retryTelegramAuth()" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-extrabold transition">
+          <i class="fa-solid fa-rotate-right mr-1.5 text-emerald-300"></i>Retry Verification
         </button>
       </div>
     </div>
@@ -149,9 +154,6 @@
     <!-- ==================== TAB 1: EXPLORE ==================== -->
     <main id="tab-explore" class="flex-1 px-4 pt-3.5 space-y-4">
 
-      <!-- Highlighted Resume Strip for Started Paid Tasks (Shown after user returns) -->
-      <section id="resume-paid-strip" class="hidden space-y-2"></section>
-
       <!-- Trending Auto-Swipe Banner Carousel -->
       <section id="banner-section" class="space-y-2">
         <div id="banner-viewport" class="banner-viewport relative overflow-hidden rounded-3xl shadow-sm border border-violet-900/15 bg-violet-950 cursor-grab active:cursor-grabbing">
@@ -175,9 +177,6 @@
           <span id="active-filter-count" class="hidden px-1.5 py-0.5 rounded-full bg-violet-600 text-white text-[9px] font-black leading-none">0</span>
         </button>
       </section>
-
-      <!-- Active Filter Chips -->
-      <div id="active-filters-strip" class="hidden flex flex-wrap items-center gap-1.5"></div>
 
       <!-- Offers Feed (8 offers per page) -->
       <section id="offers-feed" class="space-y-3"></section>
@@ -232,6 +231,15 @@
 
     <!-- ==================== TAB 3: PROFILE ==================== -->
     <main id="tab-profile" class="hidden flex-1 px-4 pt-4 space-y-4">
+      <!-- Refer & Earn shortcut -->
+      <button onclick="openReferralPage()" class="w-full text-left rounded-3xl p-4 hl-gradient text-white shadow-lg shadow-violet-950/15 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0"><i class="fa-solid fa-user-plus text-lg text-emerald-200"></i></span>
+          <span class="min-w-0"><span class="block text-sm font-black">Refer & Earn</span><span class="block text-[10px] font-semibold text-violet-100 mt-0.5">Earn ₹50 when your friend completes an approved Paid task</span></span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs text-white/80"></i>
+      </button>
+
       <!-- Profile Identity Card -->
       <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 flex items-center gap-3.5">
         <div class="w-14 h-14 rounded-2xl hl-gradient text-violet-300 flex items-center justify-center text-lg font-black shrink-0 shadow-md shadow-violet-950/20" id="profile-avatar">U</div>
@@ -355,46 +363,46 @@
         </button>
       </div>
 
-      <!-- Dynamic Body -->
-      <div id="task-detail-body" class="p-4 space-y-4 animate-slide-up"></div>
-
-      <!-- Sticky Bottom Start Button -->
-      <div id="task-detail-footer" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass border-t border-zinc-200/90 p-3.5 z-30"></div>
-    </div>
-  </div>
-
-  <!-- ==================== FILTER MODAL ==================== -->
-  <div id="filter-modal" class="hidden fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-xs flex items-end justify-center">
-    <div class="w-full max-w-md bg-white rounded-t-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto animate-slide-up">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-zinc-900">Filter Offers</h3>
-        <button onclick="closeFilterModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+  <!-- ==================== REFER & EARN FULL PAGE ==================== -->
+  <div id="referral-page" class="hidden fixed inset-0 z-40 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen pb-10">
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <button onclick="closeReferralPage()" class="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+        <span class="text-xs font-black uppercase tracking-wider text-zinc-800">Refer & Earn</span>
+        <span class="w-9"></span>
       </div>
+      <main class="p-4 space-y-4">
+        <section class="rounded-3xl p-5 text-white shadow-xl shadow-violet-950/15" style="background:radial-gradient(circle at 90% 0%,rgba(167,139,250,.55),transparent 40%),linear-gradient(135deg,#241044,#5b21b6 65%,#7c3aed);">
+          <div class="text-[10px] font-black uppercase tracking-[.18em] text-emerald-200">Invite friends • Earn rewards</div>
+          <div class="text-3xl font-black mt-2">₹50 <span class="text-sm font-bold text-violet-100">per successful referral</span></div>
+          <p class="text-[11px] text-violet-100 leading-relaxed mt-2">Your friend must join using your referral link and complete any Paid task. You earn ₹50 commission after the task is approved by the admin—even if that task has no withdrawal option, and whether proof is required or not.</p>
+          <div class="grid grid-cols-2 gap-2 mt-5">
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3"><div class="text-[10px] text-violet-100 font-bold">Referral earnings</div><div id="referral-balance" class="text-2xl font-black mt-1">₹0</div></div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3"><div class="text-[10px] text-violet-100 font-bold">Successful referrals</div><div id="referral-success-count" class="text-2xl font-black mt-1">0</div></div>
+          </div>
+        </section>
 
-      <!-- Categories / Main Subjects -->
-      <div class="space-y-2">
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-violet-600">Categories</div>
-        <div id="filter-subjects-grid" class="flex flex-wrap gap-2"></div>
-      </div>
+        <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
+          <div><h2 class="text-sm font-black text-zinc-900">Your referral link</h2><p class="text-[10px] text-zinc-500 font-medium mt-1">Share this link with friends to invite them to DealScreen.</p></div>
+          <div class="flex items-center gap-2 rounded-xl bg-zinc-50 border border-zinc-200 p-2"><div id="referral-link-text" class="text-[10px] font-bold text-zinc-600 truncate flex-1">Preparing your link…</div><button onclick="copyReferralLink()" class="w-9 h-9 rounded-lg bg-violet-100 text-violet-700 shrink-0"><i class="fa-regular fa-copy"></i></button></div>
+          <button onclick="shareReferralLink()" class="w-full py-3 rounded-2xl hl-gradient text-white text-xs font-black flex items-center justify-center gap-2"><i class="fa-solid fa-share-nodes"></i> Share referral link</button>
+        </section>
 
-      <!-- Offer Type -->
-      <div class="space-y-2">
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-violet-600">Offer Type</div>
-        <div id="filter-types-grid" class="flex flex-wrap gap-2"></div>
-      </div>
+        <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
+          <div class="flex items-center justify-between"><h2 class="text-sm font-black text-zinc-900">Withdraw referral earnings</h2><span class="text-[10px] font-extrabold text-violet-700">Min. ₹50</span></div>
+          <p class="text-[10px] text-zinc-500 font-medium">Your referral commission is separate from your friend's task reward. Request a withdrawal once your available referral commission balance reaches ₹50.</p>
+          <div><label for="referral-withdraw-amount" class="block text-[10px] font-extrabold text-zinc-600 mb-1.5">Amount (₹)</label><input id="referral-withdraw-amount" type="number" min="50" step="1" placeholder="Enter amount" class="w-full px-3.5 py-3 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-violet-500/30" /></div>
+          <div><label for="referral-withdraw-upi" class="block text-[10px] font-extrabold text-zinc-600 mb-1.5">UPI ID</label><input id="referral-withdraw-upi" type="text" placeholder="yourname@upi" class="w-full px-3.5 py-3 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-violet-500/30" /></div>
+          <div id="referral-withdraw-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 p-2.5 text-[10px] font-bold"></div>
+          <button id="referral-withdraw-btn" onclick="submitReferralWithdrawal()" class="w-full py-3 rounded-2xl hl-gradient text-white text-xs font-black">Request withdrawal</button>
+        </section>
 
-      <!-- Eligibility & Tags -->
-      <div class="space-y-2">
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-violet-600">Eligibility & Tags</div>
-        <div id="filter-elig-grid" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5 pt-2">
-        <button onclick="resetAllFilters()" class="py-3 rounded-2xl bg-zinc-100 text-zinc-700 text-xs font-extrabold">Reset All</button>
-        <button onclick="applyFilters()" class="py-3 rounded-2xl hl-gradient text-white text-xs font-extrabold shadow-md shadow-zinc-900/20">Apply Filters</button>
-      </div>
+        <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
+          <div class="flex items-center justify-between"><h2 class="text-sm font-black text-zinc-900">Referral history</h2><span id="referral-history-count" class="text-[10px] font-bold text-violet-600">0 referrals</span></div>
+          <div id="referral-history-list" class="space-y-2"><div class="text-[10px] text-zinc-400 text-center py-3">No referrals yet. Share your link to get started.</div></div>
+        </section>
+        <section class="rounded-2xl bg-violet-50 border border-violet-100 p-3 text-[10px] text-violet-800 font-semibold leading-relaxed">Referral commission: Earn ₹50 once per referred user after they complete any Paid task and the admin approves it. The referred task does not need to have a withdrawal option. Proof-required and no-proof Paid tasks both qualify. Referral commission is separate from the referred user's task reward and is added to your referral balance. Self-referrals, duplicate accounts and invalid activity are not eligible. Minimum referral withdrawal is ₹50; requests are subject to admin review.</section>
+      </main>
     </div>
   </div>
 
@@ -750,6 +758,7 @@
       currentUser: { id: "", tgId: "", name: "Telegram User", username: "" },
       userProfile: {
         wallet: 0,
+        referralBalance: 0,
         tasksDone: 0,
         warnings: 0,
         blocked: false,
@@ -765,7 +774,9 @@
         paidButtonLabel: "Paid",
         exploreTabLabel: "Explore",
         profileTabLabel: "Profile",
-        startedReturnBanner: "Welcome Back • Task Started — Upload Proof"
+        startedReturnBanner: "Welcome Back • Task Started — Upload Proof",
+        welcomeTagline: "Curated offers & instant rewards",
+        welcomeSpinnerColor: "#6ee7b7"
       },
       withdrawalSettings: {
         enabled: true,
@@ -780,6 +791,7 @@
       offers: [],
       submissions: [],
       withdrawals: [],
+      referrals: [],
       settings: {
         globalAlert: "",
         telegramChannel: BOT_LINK,
@@ -905,7 +917,7 @@
         };
 
         await ensureUserDocument();
-        startFirestoreListeners();
+        await startFirestoreListeners();
 
         const gate = $("tg-gate-screen");
         const appShell = $("user-app");
@@ -946,6 +958,8 @@
           username: state.currentUser.username,
           deviceId: state.deviceFp,
           wallet: 0,
+          referralBalance: 0,
+          referralCode: state.uid,
           tasksDone: 0,
           warnings: softWarningTriggered ? 1 : 0,
           blocked: false,
@@ -959,6 +973,7 @@
         const existing = snap.data() || {};
         state.userProfile = {
           wallet: Number(existing.wallet) || 0,
+          referralBalance: Number(existing.referralBalance) || 0,
           tasksDone: Number(existing.tasksDone) || 0,
           warnings: Number(existing.warnings) || 0,
           blocked: !!existing.blocked,
@@ -979,6 +994,28 @@
         });
       }
 
+      // Keep the referral code on the user profile and record the incoming Telegram startapp parameter.
+      try {
+        const ownRefCode = state.uid;
+        const urlStartParam = new URLSearchParams(window.location.search).get("tgWebAppStartParam") || "";
+        const tgStartParam = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) || "";
+        const startParam = String(tgStartParam || urlStartParam).trim();
+        if (snap.exists() && !snap.data().referralCode) await updateDoc(userRef, { referralCode: ownRefCode });
+        if (!snap.exists() && startParam.startsWith("ref_") && startParam.slice(4) && startParam.slice(4) !== state.uid) {
+          const referrerUid = startParam.slice(4);
+          await setDoc(doc(db, "referrals", state.uid), {
+            referredUid: state.uid,
+            referrerUid,
+            referredName: state.currentUser.name || "Telegram User",
+            status: "pending",
+            rewardAmount: 50,
+            createdAtMs: Date.now()
+          }, { merge: true });
+        }
+      } catch (refErr) {
+        console.warn("Referral attribution could not be saved; check Firestore rules/backend.", refErr);
+      }
+
       if (softWarningTriggered) {
         const titleEl = $("bypass-title");
         const msgEl = $("bypass-msg");
@@ -997,10 +1034,19 @@
 
     function startFirestoreListeners() {
       clearListeners();
-      if (!state.uid) return;
+      if (!state.uid) return Promise.resolve();
+
+      let initialSnapshotCount = 0;
+      let resolveInitialData;
+      const initialDataReady = new Promise((resolve) => { resolveInitialData = resolve; });
+      const markInitialSnapshot = () => {
+        initialSnapshotCount += 1;
+        if (initialSnapshotCount >= 5) resolveInitialData();
+      };
 
       // 1. Live App Config (Branding, Banners, Sections, Withdrawal Settings, Legal, Maintenance)
       const unsubConfig = onSnapshot(doc(db, "config", "app"), (snap) => {
+        markInitialSnapshot();
         if (!snap.exists()) return;
         const cfg = snap.data() || {};
 
@@ -1017,7 +1063,9 @@
             ...cfg.branding,
             appName: normalizeBrandTitle(cfg.branding.appName || state.branding.appName),
             homeTitle: normalizeBrandTitle(cfg.branding.homeTitle || state.branding.homeTitle),
-            startedReturnBanner: normalizeBrandTitle(cfg.branding.startedReturnBanner || state.branding.startedReturnBanner)
+            startedReturnBanner: normalizeBrandTitle(cfg.branding.startedReturnBanner || state.branding.startedReturnBanner),
+            welcomeTagline: normalizeBrandTitle(cfg.branding.welcomeTagline || state.branding.welcomeTagline),
+            welcomeSpinnerColor: cfg.branding.welcomeSpinnerColor || state.branding.welcomeSpinnerColor
           };
         }
 
@@ -1086,6 +1134,7 @@
 
       // 2. Live Tasks & Offers
       const unsubTasks = onSnapshot(collection(db, "tasks"), (snap) => {
+        markInitialSnapshot();
         const list = [];
         snap.forEach((docSnap) => {
           const t = docSnap.data() || {};
@@ -1121,10 +1170,12 @@
 
       // 3. Live User Profile (Wallet, Blocked status, Warnings)
       const unsubUser = onSnapshot(doc(db, "users", state.uid), (snap) => {
+        markInitialSnapshot();
         if (!snap.exists()) return;
         const u = snap.data() || {};
         state.userProfile = {
           wallet: Number(u.wallet) || 0,
+          referralBalance: Number(u.referralBalance) || 0,
           tasksDone: Number(u.tasksDone) || 0,
           warnings: Number(u.warnings) || 0,
           blocked: !!u.blocked,
@@ -1132,6 +1183,7 @@
           topInterests: Array.isArray(u.topInterests) ? u.topInterests : [],
           activity: Array.isArray(u.activity) ? u.activity : []
         };
+        renderReferralPage();
         renderAllUserViews();
       });
       unsubscribers.push(unsubUser);
@@ -1139,6 +1191,7 @@
       // 4. Live User Submissions
       const subQuery = query(collection(db, "submissions"), where("uid", "==", state.uid));
       const unsubSubs = onSnapshot(subQuery, (snap) => {
+        markInitialSnapshot();
         const list = [];
         snap.forEach((docSnap) => {
           const s = docSnap.data() || {};
@@ -1171,12 +1224,14 @@
       // 5. Live User Withdrawals
       const wdQuery = query(collection(db, "withdrawals"), where("uid", "==", state.uid));
       const unsubWd = onSnapshot(wdQuery, (snap) => {
+        markInitialSnapshot();
         const list = [];
         snap.forEach((docSnap) => {
           const w = docSnap.data() || {};
           list.push({
             id: docSnap.id,
             uid: w.uid,
+            type: w.type || "task",
             submissionId: w.submissionId || "",
             offerTitle: w.offerTitle || "Task Reward",
             amount: Number(w.amount) || 0,
@@ -1191,9 +1246,29 @@
         });
         list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
         state.withdrawals = list;
+        renderReferralPage();
         renderAllUserViews();
       });
       unsubscribers.push(unsubWd);
+
+      // 6. Referral history for the signed-in referrer.
+      const referralQuery = query(collection(db, "referrals"), where("referrerUid", "==", state.uid));
+      const unsubReferrals = onSnapshot(referralQuery, (snap) => {
+        const list = [];
+        snap.forEach((docSnap) => {
+          const r = docSnap.data() || {};
+          list.push({ id: docSnap.id, referredUid: r.referredUid || docSnap.id, referredName: r.referredName || "New user", status: r.status || "pending", rewardAmount: 50, createdAtMs: Number(r.createdAtMs) || 0 });
+        });
+        list.sort((a, b) => b.createdAtMs - a.createdAtMs);
+        state.referrals = list;
+        renderReferralPage();
+      }, (err) => console.warn("Referral history unavailable; check Firestore rules.", err));
+      unsubscribers.push(unsubReferrals);
+
+      return Promise.race([
+        initialDataReady,
+        new Promise((resolve) => setTimeout(resolve, 12000))
+      ]);
     }
 
     function applyBrandingToShell() {
@@ -1222,6 +1297,21 @@
       const logoWrap = $("brand-logo-wrap");
       if (logoWrap && b.logoUrl) {
         logoWrap.innerHTML = `<img src="${escHtml(b.logoUrl)}" alt="${escHtml(appTitle)}" class="w-full h-full object-cover" />`;
+      }
+
+      const gateLogoWrap = $("gate-logo-wrap");
+      if (gateLogoWrap && b.logoUrl) {
+        gateLogoWrap.innerHTML = `<img src="${escHtml(b.logoUrl)}" alt="${escHtml(appTitle)}" class="w-full h-full object-cover" />`;
+      }
+
+      const gateTagline = $("gate-tagline-text");
+      if (gateTagline && b.welcomeTagline) {
+        gateTagline.textContent = b.welcomeTagline;
+      }
+
+      const gateSpinner = $("gate-spinner");
+      if (gateSpinner && b.welcomeSpinnerColor) {
+        gateSpinner.style.borderTopColor = b.welcomeSpinnerColor;
       }
 
       const paidLbl = $("header-paid-label");
@@ -1467,49 +1557,6 @@
       if (target) openTaskDetail(target.id);
     };
 
-    // ==================== RESUME STRIP FOR STARTED PAID TASKS ====================
-    function renderResumePaidStrip() {
-      const strip = $("resume-paid-strip");
-      if (!strip) return;
-      if (state.userProfile.blocked) {
-        strip.classList.add("hidden");
-        return;
-      }
-      const startedMap = (state.userActivity && state.userActivity.startedOffers) || {};
-      const pendingUploadOffers = (state.offers || []).filter((o) => {
-        if (!o.isPaid) return false;
-        const rec = startedMap[o.id];
-        if (!rec || !rec.started || (rec.returnCount || 0) < 1) return false;
-        const sub = (state.submissions || []).find((s) => s.offerId === o.id);
-        return !sub || sub.status === "started" || sub.status === "rejected";
-      });
-
-      if (pendingUploadOffers.length === 0) {
-        strip.classList.add("hidden");
-        return;
-      }
-
-      const bannerHeading = state.branding.startedReturnBanner || "Welcome Back • Task Started";
-      strip.classList.remove("hidden");
-      strip.innerHTML = pendingUploadOffers.map((o) => `
-        <div class="p-3 rounded-2xl bg-gradient-to-r from-violet-950 via-violet-800 to-violet-700 text-white shadow-md shadow-violet-950/20 flex items-center justify-between gap-2.5 animate-fade-in">
-          <button onclick="openTaskDetail('${escHtml(o.id)}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-            <span class="relative flex h-2.5 w-2.5 shrink-0">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
-            </span>
-            <div class="min-w-0">
-              <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300 truncate">${escHtml(bannerHeading)}</div>
-              <div class="text-xs font-extrabold truncate">${escHtml(o.title)}</div>
-            </div>
-          </button>
-          <button onclick="openProofModal('${escHtml(o.id)}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[10px] font-black shadow-sm transition">
-            Upload Proof
-          </button>
-        </div>
-      `).join("");
-    }
-
     // ==================== SUBJECTS, SORT & FILTERS ====================
     function renderSubjectsBar() {
       const bar = $("subjects-bar");
@@ -1551,7 +1598,6 @@
       } else {
         ui.selectedSubject = subjectId;
         ui.selectedSubsection = "all";
-        ui.filters.subject = subjectId;
         ui.currentPage = 1;
         const subj = (state.subjects || []).find((s) => s.id === subjectId);
         if (subj) recordBehavioralInterest([subj.name], 1);
@@ -1675,50 +1721,17 @@
     };
 
     function renderActiveFilterChips() {
-      const strip = $("active-filters-strip");
       const badge = $("active-filter-count");
-      const chips = [];
-      if (ui.filters.subject !== "all") {
-        const s = (state.subjects || []).find((x) => x.id === ui.filters.subject);
-        if (s) chips.push({ key: "subject", label: s.name });
-      }
-      if (ui.filters.type !== "all") {
-        const map = { paid_only: "Paid Rewards", free_only: "Free Offers" };
-        chips.push({ key: "type", label: map[ui.filters.type] || ui.filters.type });
-      }
-      if (ui.filters.elig !== "all") {
-        chips.push({ key: "elig", label: ui.filters.elig });
-      }
+      let count = 0;
+      if (ui.filters.subject !== "all") count++;
+      if (ui.filters.type !== "all") count++;
+      if (ui.filters.elig !== "all") count++;
 
       if (badge) {
-        badge.textContent = String(chips.length);
-        badge.classList.toggle("hidden", chips.length === 0);
+        badge.textContent = String(count);
+        badge.classList.toggle("hidden", count === 0);
       }
-      if (!strip) return;
-      if (chips.length === 0) {
-        strip.classList.add("hidden");
-        return;
-      }
-      strip.classList.remove("hidden");
-      strip.innerHTML = chips.map((c) => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 text-[10px] font-extrabold">
-          ${escHtml(c.label)}
-          <button onclick="removeSingleFilter('${c.key}')" class="hover:text-red-600"><i class="fa-solid fa-xmark"></i></button>
-        </span>
-      `).join("") + `<button onclick="resetAllFilters()" class="text-[10px] font-extrabold text-violet-700 underline ml-1">Clear</button>`;
     }
-
-    window.removeSingleFilter = function (key) {
-      ui.filters[key] = "all";
-      if (key === "subject") {
-        ui.selectedSubject = "all";
-        ui.selectedSubsection = "all";
-      }
-      ui.currentPage = 1;
-      renderSubjectsBar();
-      renderActiveFilterChips();
-      renderOffersFeed();
-    };
 
     // ==================== OFFERS FEED & 8-PER-PAGE PAGINATION ====================
     function getFilteredSortedOffers() {
@@ -1798,14 +1811,11 @@
       const pageItems = all.slice(start, start + OFFERS_PER_PAGE);
 
       const likedIds = (state.userActivity && state.userActivity.likedOfferIds) || [];
-      const startedMap = (state.userActivity && state.userActivity.startedOffers) || {};
 
       feed.innerHTML = pageItems.map((o) => {
         const showViews = (o.viewsCount || 0) >= 50;
         const showLikes = (o.likesCount || 0) >= 50;
         const isLiked = likedIds.includes(o.id);
-        const startRec = startedMap[o.id];
-        const isStartedReturned = !!(o.isPaid && startRec && startRec.started && (startRec.returnCount || 0) >= 1);
         const gradCss = GRADIENT_CSS[o.bannerGradient] || GRADIENT_CSS.violet;
 
         return `
@@ -1818,12 +1828,6 @@
                 <span class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-black shadow-md shadow-emerald-950/30">
                   <i class="fa-solid fa-wallet text-[10px]"></i>
                   <span>₹${escHtml(o.paidAmount)}</span>
-                </span>
-              ` : ""}
-              ${isStartedReturned ? `
-                <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-violet-950/90 border border-emerald-400/70 text-emerald-300 text-[10px] font-black shadow-md">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span>Started • Proof</span>
                 </span>
               ` : ""}
             </div>
@@ -1852,7 +1856,6 @@
         pagBar.classList.remove("hidden");
         let html = "";
 
-        // Show back button only when user is on page 2 or higher
         if (ui.currentPage > 1) {
           html += `
             <button onclick="goToPage(${ui.currentPage - 1})" aria-label="Previous page" class="w-9 h-9 rounded-full bg-white border border-zinc-200 text-zinc-700 text-xs font-extrabold flex items-center justify-center hover:bg-violet-50 transition">
@@ -1861,7 +1864,6 @@
           `;
         }
 
-        // Compact page list with small dots when totalPages > 3
         let pages = [];
         if (totalPages <= 3) {
           for (let p = 1; p <= totalPages; p++) pages.push(p);
@@ -1953,7 +1955,6 @@
     };
 
     function renderExplore() {
-      renderResumePaidStrip();
       renderBanners();
       renderSubjectsBar();
       renderSortBar();
@@ -2258,7 +2259,6 @@
       };
       saveLocalPrefs();
 
-      // Create a 'started' submission record in Firestore for Paid offers if none exists yet
       if (offer.isPaid && state.uid) {
         const exists = (state.submissions || []).some((s) => s.offerId === offerId);
         if (!exists) {
@@ -2379,7 +2379,6 @@
         submitBtn.className = "w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-md transition";
       }
 
-      // Render Admin's customFields (Write Box or Photo Box)
       if (qWrap) {
         const fields = offer.customFields || [];
         qWrap.innerHTML = fields.map((f, idx) => {
@@ -2904,6 +2903,115 @@
           errEl.textContent = "Could not submit withdrawal. Please try again.";
           errEl.classList.remove("hidden");
         }
+      }
+    };
+
+    // ==================== REFER & EARN ====================
+    function getReferralLink() {
+      const code = encodeURIComponent(state.uid || "");
+      return "https://t.me/Dealsscreenbot?startapp=ref_" + code;
+    }
+
+    function referralToast(message) {
+      let toast = $("referral-toast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "referral-toast";
+        toast.className = "fixed left-1/2 -translate-x-1/2 bottom-24 z-[80] px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-[11px] font-bold shadow-xl";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__referralToastTimer);
+      window.__referralToastTimer = setTimeout(() => toast.classList.add("hidden"), 2400);
+    }
+
+    window.openReferralPage = function () {
+      const page = $("referral-page");
+      if (!page) return;
+      page.classList.remove("hidden");
+      page.scrollTop = 0;
+      renderReferralPage();
+    };
+
+    window.closeReferralPage = function () {
+      const page = $("referral-page");
+      if (page) page.classList.add("hidden");
+    };
+
+    function renderReferralPage() {
+      const linkEl = $("referral-link-text");
+      if (linkEl) linkEl.textContent = state.uid ? getReferralLink() : "Referral link unavailable";
+      const balance = Number(state.userProfile.referralBalance) || 0;
+      const balEl = $("referral-balance");
+      if (balEl) balEl.textContent = "₹" + balance.toFixed(0);
+      const successCount = (state.referrals || []).filter(r => r.status === "completed" || r.status === "rewarded").length;
+      const countEl = $("referral-success-count");
+      if (countEl) countEl.textContent = String(successCount);
+      const historyCount = $("referral-history-count");
+      if (historyCount) historyCount.textContent = (state.referrals || []).length + " referrals";
+      const listEl = $("referral-history-list");
+      if (listEl) {
+        if (!(state.referrals || []).length) {
+          listEl.innerHTML = '<div class="text-[10px] text-zinc-400 text-center py-3">No referrals yet. Share your link to get started.</div>';
+        } else {
+          listEl.innerHTML = state.referrals.map(r => `
+            <div class="rounded-2xl bg-zinc-50 border border-zinc-200/70 p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0"><div class="text-xs font-extrabold text-zinc-800 truncate">${escHtml(r.referredName)}</div><div class="text-[9px] text-zinc-500 font-semibold">${r.status === "completed" || r.status === "rewarded" ? "Paid task approved • ₹50 commission" : "Waiting for an approved Paid task"}</div></div>
+              <div class="text-right shrink-0"><div class="text-xs font-black ${r.status === "completed" || r.status === "rewarded" ? "text-emerald-600" : "text-zinc-500"}">${r.status === "completed" || r.status === "rewarded" ? "+₹50" : "₹50"}</div><div class="text-[9px] font-bold text-zinc-500">${r.status === "completed" || r.status === "rewarded" ? "Commission earned" : r.status === "rejected" ? "Not eligible" : "Pending approval"}</div></div>
+            </div>`).join("");
+        }
+      }
+      const amountInput = $("referral-withdraw-amount");
+      const pendingReferral = (state.withdrawals || []).filter(w => w.type === "referral" && w.status !== "rejected" && w.status !== "paid").reduce((n, w) => n + (Number(w.amount) || 0), 0);
+      if (amountInput) amountInput.max = String(Math.max(0, balance - pendingReferral));
+    }
+
+    window.copyReferralLink = async function () {
+      const link = getReferralLink();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(link);
+        else { const temp = document.createElement("textarea"); temp.value = link; document.body.appendChild(temp); temp.select(); document.execCommand("copy"); temp.remove(); }
+        referralToast("Referral link copied");
+      } catch (e) { referralToast("Could not copy link. Please copy it manually."); }
+    };
+
+    window.shareReferralLink = function () {
+      const link = getReferralLink();
+      const text = "Join me on DealScreen! Complete offers and discover rewards. Use my referral link:";
+      const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
+      window.open(shareUrl, "_blank", "noopener,noreferrer");
+    };
+
+    window.submitReferralWithdrawal = async function () {
+      const errEl = $("referral-withdraw-error");
+      const btn = $("referral-withdraw-btn");
+      const amount = Number($("referral-withdraw-amount")?.value || 0);
+      const upi = String($("referral-withdraw-upi")?.value || "").trim();
+      const balance = Number(state.userProfile.referralBalance) || 0;
+      const alreadyPending = (state.withdrawals || []).filter(w => w.type === "referral" && w.status !== "rejected" && w.status !== "paid").reduce((n, w) => n + (Number(w.amount) || 0), 0);
+      const available = Math.max(0, balance - alreadyPending);
+      const fail = (message) => { if (errEl) { errEl.textContent = message; errEl.classList.remove("hidden"); } };
+      if (errEl) errEl.classList.add("hidden");
+      if (!Number.isFinite(amount) || amount < 50) return fail("Minimum referral withdrawal is ₹50.");
+      if (amount > available) return fail("Your available referral balance is ₹" + available.toFixed(0) + ".");
+      if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(upi)) return fail("Enter a valid UPI ID, for example name@okaxis.");
+      if (btn) { btn.disabled = true; btn.textContent = "Submitting…"; }
+      try {
+        await addDoc(collection(db, "withdrawals"), {
+          uid: state.uid, userId: state.currentUser.id, userName: state.currentUser.name,
+          type: "referral", submissionId: "", offerTitle: "Referral Earnings",
+          amount, method: "UPI", destination: upi, status: "pending", utr: "", rejectReason: "",
+          requestedAt: "Just now", createdAtMs: Date.now()
+        });
+        if ($("referral-withdraw-amount")) $("referral-withdraw-amount").value = "";
+        if ($("referral-withdraw-upi")) $("referral-withdraw-upi").value = "";
+        referralToast("Referral withdrawal request submitted");
+        renderReferralPage();
+      } catch (err) {
+        fail("Could not submit request. Please check your connection and Firestore rules.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Request withdrawal"; }
       }
     };
 
