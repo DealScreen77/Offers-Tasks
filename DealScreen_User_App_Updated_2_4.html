@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DealScreen — Offers & Rewards</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { overflow-x: hidden; background-color: #0c0519; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .vibe-card { background: linear-gradient(180deg, #ffffff 0%, #f9f7fe 100%); box-shadow: 0 10px 28px -14px rgba(109, 40, 217, 0.16); }
+    .hl-gradient { background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%); }
+    .refer-gradient { background: linear-gradient(135deg, #047857 0%, #0d9488 55%, #10b981 100%); }
+    .banner-viewport { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-slide-up { animation: slideUp 0.22s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .animate-fade-in { animation: fadeIn 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-[#F7F6FA] text-stone-900 min-h-screen antialiased">
+
+  <!-- ==================== WELCOME WALLPAPER & AUTH GATE ==================== -->
+  <div id="tg-gate-screen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-6 text-white"
+       style="background:radial-gradient(circle at 15% 15%,rgba(124,58,237,.45),transparent 42%),radial-gradient(circle at 85% 85%,rgba(16,185,129,.22),transparent 42%),radial-gradient(circle at 50% 0%,rgba(167,139,250,.22),transparent 50%),linear-gradient(160deg,#0c0519 0%,#1d0c42 45%,#090612 100%);">
+    <!-- Ambient Glow Orbs & Grid -->
+    <div aria-hidden="true" class="absolute -top-28 -right-20 w-80 h-80 rounded-full bg-violet-600/20 blur-3xl pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute inset-0 opacity-20 pointer-events-none" style="background-image:radial-gradient(rgba(255,255,255,0.25) 1px,transparent 1px);background-size:24px 24px;"></div>
+
+    <div class="relative z-10 w-full max-w-xs text-center">
+      <div id="tg-gate-loading" class="rounded-[2rem] border border-white/15 bg-white/[0.06] backdrop-blur-xl px-6 py-8 shadow-2xl shadow-black/60 space-y-6 animate-fade-in">
+        <!-- Central Squircle Logo -->
+        <div class="relative mx-auto w-24 h-24 rounded-3xl flex items-center justify-center shadow-xl shadow-violet-950/70 ring-1 ring-white/25 overflow-hidden"
+             style="background:linear-gradient(145deg,#7c3aed,#4c1d95 65%,#1e0b36);">
+          <div id="gate-logo-wrap" class="w-full h-full flex items-center justify-center">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" aria-hidden="true">
+              <rect x="4" y="6" width="28" height="24" rx="7" stroke="#d1fae5" stroke-width="2.4" fill="rgba(255,255,255,0.08)" />
+              <path d="M9 19H13.5L16.2 13L19.8 23L22.5 17.5H27" stroke="#d1fae5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="27.5" cy="11.5" r="2.2" fill="#34d399" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-2xl font-black tracking-tight text-white">Deal<span class="text-emerald-300">Screen</span></div>
+          <p id="gate-tagline-text" class="text-xs font-medium text-violet-200/80">Curated offers &amp; instant rewards</p>
+        </div>
+
+        <!-- Clean Spinner Loader -->
+        <div class="flex items-center justify-center pt-1">
+          <div id="gate-spinner" class="w-9 h-9 rounded-full border-[3px] border-white/15 border-t-emerald-300 animate-spin"></div>
+        </div>
+      </div>
+
+      <div id="tg-gate-blocked" class="hidden p-5 rounded-3xl border border-white/15 bg-white/10 backdrop-blur-xl space-y-4 shadow-2xl">
+        <div class="space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-emerald-200 text-[10px] font-black uppercase tracking-wider">
+            <i class="fa-brands fa-telegram"></i> Telegram Mini App
+          </span>
+          <h1 class="text-xl font-black tracking-tight">Open in Telegram</h1>
+          <p id="tg-gate-reason" class="text-xs text-violet-100/85 font-medium leading-relaxed">
+            For your account security, DealScreen only works inside the official Telegram Mini App.
+          </p>
+        </div>
+        <a href="https://t.me/Dealsscreenbot" target="_blank" rel="noopener noreferrer"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-500 to-violet-700 text-white text-sm font-black shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-telegram text-base"></i>
+          <span>Open in Telegram</span>
+        </a>
+        <button onclick="retryTelegramAuth()" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-extrabold transition">
+          <i class="fa-solid fa-rotate-right mr-1.5 text-emerald-300"></i>Retry Verification
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAINTENANCE SCREEN ==================== -->
+  <div id="maintenance-screen" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] flex items-center justify-center p-5">
+    <div class="w-full max-w-sm vibe-card rounded-3xl p-6 border border-amber-200 text-center space-y-3.5 animate-slide-up">
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-wrench"></i>
+      </div>
+      <h2 class="text-base font-black text-zinc-900">Scheduled Maintenance</h2>
+      <p id="maintenance-msg" class="text-xs text-zinc-600 font-medium leading-relaxed">
+        DealScreen is undergoing quick maintenance. Please check back in a few minutes.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== USER MINI APP SHELL ==================== -->
+  <div id="user-app" class="hidden max-w-md mx-auto min-h-screen bg-[#F7F6FA] flex flex-col relative pb-20 shadow-sm">
+    <!-- Top Sticky Header (Shown only on Explore tab) -->
+    <header id="app-header" class="sticky top-0 z-30 glass border-b border-zinc-200/90 px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="switchTab('explore')" class="flex items-center gap-2.5 text-left group">
+          <div id="brand-logo-wrap" class="w-9 h-9 rounded-2xl hl-gradient flex items-center justify-center shadow-md shadow-violet-950/25 ring-1 ring-violet-300/30 group-active:scale-95 transition overflow-hidden">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" aria-hidden="true">
+              <defs>
+                <linearGradient id="dpLogoGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="100%" stop-color="#6ee7b7" />
+                </linearGradient>
+              </defs>
+              <rect x="4" y="6" width="28" height="24" rx="7" stroke="url(#dpLogoGrad)" stroke-width="2.4" fill="rgba(255,255,255,0.08)" />
+              <path d="M9 19H13.5L16.2 13L19.8 23L22.5 17.5H27" stroke="url(#dpLogoGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="27.5" cy="11.5" r="2.2" fill="#34d399" />
+            </svg>
+          </div>
+          <div>
+            <div id="brand-title-text" class="text-sm font-black tracking-tight text-zinc-900 leading-none">Deal<span class="text-violet-600">Screen</span></div>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <!-- Search Button -->
+          <button onclick="toggleSearchBar()" id="header-search-btn" aria-label="Search" class="w-9 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/80 flex items-center justify-center transition">
+            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+          </button>
+
+          <!-- Paid Section Button -->
+          <button onclick="switchTab('paid')" id="header-paid-btn" class="relative px-3.5 h-9 rounded-xl hl-gradient hover:opacity-95 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md shadow-violet-950/20 transition">
+            <i class="fa-solid fa-wallet text-[11px] text-violet-300"></i>
+            <span id="header-paid-label">Paid</span>
+            <span id="header-paid-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black leading-none">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Search Bar -->
+      <div id="search-bar-wrap" class="hidden mt-2.5 animate-fade-in">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass text-violet-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" oninput="handleSearchInput(this.value)" placeholder="Search offers, apps, sources..." class="w-full pl-9 pr-9 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-medium text-zinc-800 focus:outline-none focus:ring-2 focus:ring-violet-500/35" />
+          <button onclick="clearSearch()" id="search-clear-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-violet-600 text-xs">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: EXPLORE ==================== -->
+    <main id="tab-explore" class="flex-1 px-4 pt-3.5 space-y-4">
+
+      <!-- Trending Auto-Swipe Banner Carousel -->
+      <section id="banner-section" class="space-y-2">
+        <div id="banner-viewport" class="banner-viewport relative overflow-hidden rounded-3xl shadow-sm border border-violet-900/15 bg-violet-950 cursor-grab active:cursor-grabbing">
+          <div id="banner-track" class="flex transition-transform duration-500 ease-out"></div>
+          <div id="banner-dots" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10"></div>
+        </div>
+      </section>
+
+      <!-- Main Subjects & Optional Sub-sections -->
+      <section class="space-y-2">
+        <div id="subjects-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="subsections-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </section>
+
+      <!-- Sort Pills + Filter Button -->
+      <section class="flex items-center justify-between gap-2">
+        <div id="sort-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1"></div>
+        <button onclick="openFilterModal()" id="open-filter-btn" class="shrink-0 px-3 py-1.5 rounded-xl bg-violet-100/90 border border-violet-300 text-zinc-900 text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs hover:bg-violet-200/90 transition">
+          <i class="fa-solid fa-sliders text-violet-700 text-[10px]"></i>
+          <span>Filter</span>
+          <span id="active-filter-count" class="hidden px-1.5 py-0.5 rounded-full bg-violet-600 text-white text-[9px] font-black leading-none">0</span>
+        </button>
+      </section>
+
+      <!-- Active Filter Chips -->
+      <div id="active-filters-strip" class="hidden flex flex-wrap items-center gap-1.5"></div>
+
+      <!-- Offers Feed (8 offers per page) -->
+      <section id="offers-feed" class="space-y-3"></section>
+
+      <!-- Pagination Controls -->
+      <section id="pagination-bar" class="hidden flex items-center justify-center gap-1.5 pt-1 pb-4"></section>
+    </main>
+
+    <!-- ==================== TAB 2: PAID SECTION ==================== -->
+    <main id="tab-paid" class="hidden flex-1 px-4 pt-4 space-y-4">
+      <div class="flex items-center gap-3">
+        <button onclick="switchTab('explore')" aria-label="Back" class="w-9 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 flex items-center justify-center shrink-0 transition">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <div>
+          <h1 class="text-base font-black text-zinc-900 tracking-tight">Paid Tasks</h1>
+          <p class="text-[11px] font-medium text-zinc-500">Track submissions, verifications & payouts</p>
+        </div>
+      </div>
+
+      <!-- Global Red Alert Notice -->
+      <div id="paid-global-alert" class="hidden p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-start gap-2.5">
+        <i class="fa-solid fa-triangle-exclamation text-red-600 mt-0.5 shrink-0"></i>
+        <span id="paid-global-alert-text" class="leading-relaxed"></span>
+      </div>
+
+      <!-- Account / Device Blocked from Paid Offers Banner -->
+      <div id="paid-blocked-banner" class="hidden p-5 rounded-3xl bg-red-50 border border-red-200 text-center space-y-2.5">
+        <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto text-lg">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h2 class="text-sm font-black text-red-800">Paid Section Restricted</h2>
+        <p id="paid-blocked-reason" class="text-xs text-red-700 leading-relaxed font-medium">
+          Paid offers are currently restricted on this account. You can still browse free offers, or contact Support for review.
+        </p>
+        <button onclick="openSupportLink()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-extrabold">
+          Contact Support
+        </button>
+      </div>
+
+      <!-- Paid Sub-Tabs: Pending, Completed, Rejected -->
+      <div id="paid-tabs-wrap" class="space-y-3">
+        <div class="grid grid-cols-3 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
+          <button onclick="setPaidSubTab('pending')" id="ptab-pending" class="py-2 rounded-xl text-[11px] font-extrabold transition">Pending</button>
+          <button onclick="setPaidSubTab('completed')" id="ptab-completed" class="py-2 rounded-xl text-[11px] font-extrabold transition">Completed</button>
+          <button onclick="setPaidSubTab('rejected')" id="ptab-rejected" class="py-2 rounded-xl text-[11px] font-extrabold transition">Rejected</button>
+        </div>
+
+        <div id="paid-list" class="space-y-3 pb-4"></div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 3: PROFILE ==================== -->
+    <main id="tab-profile" class="hidden flex-1 px-4 pt-4 space-y-4">
+      <!-- Profile Identity Card -->
+      <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 flex items-center gap-3.5">
+        <div class="w-14 h-14 rounded-2xl hl-gradient text-violet-300 flex items-center justify-center text-lg font-black shrink-0 shadow-md shadow-violet-950/20" id="profile-avatar">U</div>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-black text-zinc-900 truncate" id="profile-name">Telegram User</div>
+          <div class="text-[11px] font-semibold text-zinc-500 mt-0.5" id="profile-tg-id">ID: --</div>
+          <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold" id="profile-device-badge">
+            <i class="fa-solid fa-shield-check"></i> Device Verified
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90">
+          <div class="text-[11px] font-bold text-violet-700">Paid Completed</div>
+          <div class="text-xl font-black text-zinc-900 mt-1" id="stat-paid-done">0</div>
+        </div>
+        <div class="vibe-card rounded-3xl p-4 border border-violet-200/80 bg-gradient-to-br from-white to-violet-50/60">
+          <div class="text-[11px] font-bold text-violet-700">Total Withdrawn</div>
+          <div class="text-xl font-black text-emerald-600 mt-1" id="stat-total-withdrawn">₹0</div>
+        </div>
+      </div>
+
+      <!-- Compact Earnings History Button Below Stats Row -->
+      <button onclick="openEarningsHistoryPage()" class="w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-violet-50/70 border border-violet-200/90 text-zinc-900 text-xs font-extrabold shadow-2xs flex items-center justify-between transition active:scale-[0.99]">
+        <span class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center text-[11px]">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </span>
+          <span>Earnings History</span>
+        </span>
+        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700">
+          <span>View</span>
+          <i class="fa-solid fa-chevron-right text-[9px]"></i>
+        </span>
+      </button>
+
+      <!-- Refer & Earn Card (Above Terms & Conditions with Emerald/Teal Gradient) -->
+      <button onclick="openReferralPage()" class="w-full text-left rounded-3xl p-4 refer-gradient text-white shadow-lg shadow-emerald-950/20 flex items-center justify-between gap-3 active:scale-[0.99] transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-user-plus text-lg text-emerald-100"></i>
+          </span>
+          <span class="min-w-0">
+            <span class="block text-sm font-black">Refer &amp; Earn</span>
+            <span class="block text-[10px] font-semibold text-emerald-50/90 mt-0.5">Earn ₹50 when your friend completes a verified Paid task</span>
+          </span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs text-white/85"></i>
+      </button>
+
+      <!-- Quick Links (Terms & Conditions, Privacy Policy, Telegram, Support) -->
+      <div class="vibe-card rounded-3xl border border-zinc-200/90 overflow-hidden divide-y divide-zinc-100">
+        <button onclick="openLegalPage('terms-page')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-file-contract"></i></span>
+            <span class="text-xs font-extrabold text-zinc-800">Terms & Conditions</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400"></i>
+        </button>
+
+        <button onclick="openLegalPage('privacy-page')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-violet-100/80 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-user-shield"></i></span>
+            <span class="text-xs font-extrabold text-zinc-800">Privacy Policy</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400"></i>
+        </button>
+
+        <button onclick="openTelegramChannel()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xs"><i class="fa-brands fa-telegram"></i></span>
+            <span class="text-xs font-extrabold text-zinc-800">Join Telegram Channel</span>
+          </div>
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-zinc-400"></i>
+        </button>
+
+        <button onclick="openSupportLink()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-headset"></i></span>
+            <span class="text-xs font-extrabold text-zinc-800">Contact Support</span>
+          </div>
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-zinc-400"></i>
+        </button>
+      </div>
+
+      <!-- One-Device-One-ID Security Card (Auto-collapses on tab leave) -->
+      <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2.5">
+        <button onclick="toggleDeviceProtection()" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="text-xs font-black text-zinc-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-fingerprint text-violet-600"></i> Device Protection
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-violet-50 text-violet-700 text-[10px] font-extrabold">
+            <span id="device-expand-label">Expand</span>
+            <i id="device-expand-icon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+          </span>
+        </button>
+        <div id="device-protection-body" class="hidden space-y-2.5 pt-2 border-t border-zinc-100 animate-fade-in">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-zinc-500">Device ID</span>
+            <span class="text-[10px] font-bold text-violet-600" id="device-fp-short">--</span>
+          </div>
+          <p class="text-[11px] text-zinc-500 leading-relaxed">
+            One-Device-One-ID is active. Switching Wi-Fi or mobile data never flags genuine users.
+          </p>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] font-bold text-zinc-600">Warnings: <strong id="device-warn-count" class="text-zinc-900">0 / 3</strong></span>
+            <span class="text-[10px] font-bold text-emerald-600"><i class="fa-solid fa-lock mr-1"></i>Protected</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation (Explore & Profile only; Paid is in Header) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass border-t border-zinc-200/90 p-1.5 grid grid-cols-2 gap-1.5 z-30">
+      <button onclick="switchTab('explore')" id="nav-explore" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl transition">
+        <i class="fa-solid fa-compass text-base"></i>
+        <span id="nav-explore-label" class="text-[10px] font-extrabold">Explore</span>
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl transition">
+        <i class="fa-solid fa-user text-base"></i>
+        <span id="nav-profile-label" class="text-[10px] font-extrabold">Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== FULL-SCREEN TASK DETAILS SCREEN ==================== -->
+  <div id="task-detail-screen" class="hidden fixed inset-0 z-40 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen flex flex-col relative pb-24">
+      <!-- Top Bar -->
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <button onclick="closeTaskDetail()" class="w-9 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 flex items-center justify-center text-violet-700 transition">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Offer Details</span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="shareCurrentTask()" aria-label="Share this task" title="Share task" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 flex items-center justify-center text-emerald-700 transition">
+            <i class="fa-solid fa-share-nodes text-xs"></i>
+          </button>
+        <button onclick="toggleLikeCurrentDetail()" class="px-3 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 flex items-center gap-1.5 text-xs font-bold text-zinc-700 transition">
+          <i id="detail-like-icon" class="fa-regular fa-heart text-zinc-500"></i>
+          <span id="detail-like-count">0</span>
+        </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Details Area -->
+      <div id="task-detail-body" class="flex-1 px-4 pt-4 space-y-4"></div>
+
+      <!-- Sticky Bottom CTA -->
+      <div id="task-detail-footer" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass border-t border-zinc-200/90 px-4 py-3 z-30"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FILTER MODAL ==================== -->
+  <div id="filter-modal" onclick="if(event.target===this) closeFilterModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[88vh] overflow-y-auto animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-zinc-900">Filter Offers</h3>
+          <p class="text-[11px] font-medium text-zinc-500">Narrow down offers by category, reward type, or tags</p>
+        </div>
+        <button onclick="closeFilterModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500">Category / Subject</div>
+        <div id="filter-subjects-grid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500">Offer Type</div>
+        <div id="filter-types-grid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500">Tags</div>
+        <div id="filter-elig-grid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-2">
+        <button onclick="resetAllFilters()" class="py-3 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-extrabold transition">
+          Reset
+        </button>
+        <button onclick="applyFilters()" class="py-3 rounded-2xl hl-gradient text-white text-xs font-extrabold shadow-md shadow-violet-950/20 transition">
+          Apply Filters
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REFER & EARN FULL PAGE ==================== -->
+  <div id="referral-page" class="hidden fixed inset-0 z-40 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen pb-10">
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <button onclick="closeReferralPage()" class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <span class="text-xs font-black uppercase tracking-wider text-zinc-800">Refer &amp; Earn</span>
+        <span class="w-9"></span>
+      </div>
+      <main class="p-4 space-y-4">
+        <!-- Hero Card with Stats + Withdraw Button -->
+        <section class="rounded-3xl p-5 text-white shadow-xl shadow-emerald-950/15"
+          style="background:radial-gradient(circle at 90% 0%,rgba(167,243,208,.35),transparent 40%),linear-gradient(135deg,#047857,#0d9488 62%,#10b981);">
+          <div class="text-[10px] font-black uppercase tracking-[.18em] text-emerald-100">Invite friends • Earn rewards</div>
+          <div class="text-3xl font-black mt-2">₹50 <span class="text-sm font-bold text-emerald-50">per successful referral</span></div>
+          <p class="text-[11px] text-emerald-50/95 leading-relaxed mt-2">
+            Your friend must join using your referral link and complete any Paid task. You earn ₹50 commission after the task is verified—even if that task has no withdrawal option, and whether proof is required or not.
+          </p>
+          <div class="grid grid-cols-2 gap-2 mt-5">
+            <div class="rounded-2xl bg-white/15 border border-white/20 p-3">
+              <div class="text-[10px] text-emerald-50 font-bold">Referral earnings</div>
+              <div id="referral-balance" class="text-2xl font-black mt-1">₹0</div>
+            </div>
+            <div class="rounded-2xl bg-white/15 border border-white/20 p-3">
+              <div class="text-[10px] text-emerald-50 font-bold">Successful referrals</div>
+              <div id="referral-success-count" class="text-2xl font-black mt-1">0</div>
+            </div>
+          </div>
+          <!-- Withdraw Referral Earnings Button Directly Below the Two Cards -->
+          <button onclick="openReferralWithdrawModal()" class="mt-3.5 w-full py-3 rounded-2xl bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-black shadow-md flex items-center justify-center gap-2 active:scale-[0.99] transition">
+            <i class="fa-solid fa-money-bill-transfer"></i>
+            <span>Withdraw Referral Earnings</span>
+          </button>
+        </section>
+
+        <!-- Share Link Card -->
+        <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-black text-zinc-900">Your referral link</h2>
+            <p class="text-[10px] text-zinc-500 font-medium mt-1">Share this link with friends to invite them to DealScreen.</p>
+          </div>
+          <div class="flex items-center gap-2 rounded-xl bg-zinc-50 border border-zinc-200 p-2">
+            <div id="referral-link-text" class="text-[10px] font-bold text-zinc-600 truncate flex-1">Preparing your link…</div>
+            <button onclick="copyReferralLink()" class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 shrink-0"><i class="fa-regular fa-copy"></i></button>
+          </div>
+          <button onclick="shareReferralLink()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black flex items-center justify-center gap-2">
+            <i class="fa-solid fa-share-nodes"></i> Share referral link
+          </button>
+        </section>
+
+        <!-- Referral History with View More Shutter -->
+        <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-zinc-900">Referral history</h2>
+            <span id="referral-history-count" class="text-[10px] font-bold text-emerald-700">0 referrals</span>
+          </div>
+          <div id="referral-history-list" class="space-y-2">
+            <div class="text-[10px] text-zinc-400 text-center py-3">No referrals yet. Share your link to get started.</div>
+          </div>
+          <button id="referral-history-shutter-btn" onclick="toggleReferralHistoryShutter()" class="hidden w-full py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition">
+            <span id="referral-history-shutter-label">View More</span>
+            <i id="referral-history-shutter-icon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+          </button>
+        </section>
+
+        <!-- Bottom Referral Conditions with View More Shutter (Auto-resets on back) -->
+        <section class="rounded-2xl bg-emerald-50/90 border border-emerald-200/80 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-black text-emerald-900">Referral Conditions</span>
+            <button onclick="toggleReferralConditionsShutter()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
+              <span id="referral-conditions-shutter-label">View More</span>
+              <i id="referral-conditions-shutter-icon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+            </button>
+          </div>
+          <p id="referral-conditions-short" class="text-[10px] text-emerald-800 font-semibold leading-relaxed">
+            Earn ₹50 once per referred user after they complete any verified Paid task. Minimum referral withdrawal is ₹50.
+          </p>
+          <p id="referral-conditions-full" class="hidden text-[10px] text-emerald-800 font-semibold leading-relaxed pt-1 border-t border-emerald-200/70 animate-fade-in">
+            Earn ₹50 once per referred user after they complete any Paid task and verification is approved. The referred task does not need to have a withdrawal option. Proof-required and no-proof Paid tasks both qualify. Referral commission is separate from the referred user's task reward and is added to your referral balance. Self-referrals, duplicate accounts and invalid activity are not eligible. Minimum referral withdrawal is ₹50; requests are subject to verification review.
+          </p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== REFERRAL WITHDRAW POPUP MODAL ==================== -->
+  <div id="referral-withdraw-modal" onclick="if(event.target===this) closeReferralWithdrawModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-zinc-900">Withdraw Referral Earnings</h3>
+          <p class="text-[11px] font-bold text-emerald-600" id="referral-modal-available">Available: ₹0 (Min. ₹50)</p>
+        </div>
+        <button onclick="closeReferralWithdrawModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-zinc-500 font-medium leading-relaxed">
+        Your referral commission is separate from your friend's task reward. Enter your amount and UPI ID below to request a payout.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label for="referral-withdraw-amount" class="block text-[11px] font-extrabold text-zinc-700 mb-1">Amount (₹)</label>
+          <input id="referral-withdraw-amount" type="number" min="50" step="1" placeholder="Enter amount (Min. ₹50)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+        <div>
+          <label for="referral-withdraw-upi" class="block text-[11px] font-extrabold text-zinc-700 mb-1">UPI ID</label>
+          <input id="referral-withdraw-upi" type="text" placeholder="yourname@upi" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+      </div>
+
+      <div id="referral-withdraw-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 p-2.5 text-[11px] font-bold"></div>
+
+      <button id="referral-withdraw-btn" onclick="submitReferralWithdrawal()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20">
+        Request Withdrawal
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== WITHDRAW MODAL (UPI & GIFT CARD) ==================== -->
+  <div id="withdraw-modal" onclick="if(event.target===this) closeWithdrawModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-zinc-900">Withdraw Reward</h3>
+          <p class="text-[11px] font-semibold text-emerald-600" id="withdraw-modal-amount">₹0 Approved</p>
+        </div>
+        <button onclick="closeWithdrawModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="withdraw-notice-banner" class="hidden p-2.5 rounded-xl bg-violet-50 border border-violet-200 text-violet-800 text-[11px] font-semibold leading-relaxed"></div>
+
+      <!-- Method Toggle -->
+      <div class="grid grid-cols-2 gap-2 bg-violet-50 p-1 rounded-2xl">
+        <button onclick="setWithdrawMethod('upi')" id="wmethod-upi" class="py-2 rounded-xl text-xs font-extrabold transition">UPI ID</button>
+        <button onclick="setWithdrawMethod('giftcard')" id="wmethod-giftcard" class="py-2 rounded-xl text-xs font-extrabold transition">Gift Card</button>
+      </div>
+
+      <!-- UPI Form -->
+      <div id="withdraw-upi-box" class="space-y-2">
+        <label class="text-[11px] font-extrabold text-zinc-700">Enter UPI ID</label>
+        <input id="withdraw-upi-input" type="text" oninput="hideWithdrawError()" placeholder="yourname@upi" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
+      </div>
+
+      <!-- Gift Card Form -->
+      <div id="withdraw-gc-box" class="hidden space-y-3">
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-extrabold text-zinc-700">Choose Gift Card</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="selectGiftBrand('Amazon Pay')" id="gc-amazon" class="py-2.5 px-2 rounded-xl border text-[11px] font-extrabold transition">Amazon Pay</button>
+            <button onclick="selectGiftBrand('Google Play')" id="gc-gplay" class="py-2.5 px-2 rounded-xl border text-[11px] font-extrabold transition">Google Play</button>
+            <button onclick="selectGiftBrand('PhonePe')" id="gc-phonepe" class="py-2.5 px-2 rounded-xl border text-[11px] font-extrabold transition">PhonePe</button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-extrabold text-zinc-700">Gmail Address for Delivery</label>
+          <input id="withdraw-gc-contact" type="email" oninput="hideWithdrawError()" placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
+        </div>
+      </div>
+
+      <div id="withdraw-error-msg" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold"></div>
+
+      <button id="withdraw-submit-btn" onclick="submitWithdrawRequest()" class="w-full py-3 rounded-2xl hl-gradient text-white text-xs font-extrabold shadow-md shadow-violet-950/20">
+        Confirm Withdrawal
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== UPLOAD PROOF POP-UP MODAL ==================== -->
+  <div id="proof-modal" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto animate-slide-up">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-black uppercase tracking-wider text-violet-600">Upload Task Proof</div>
+          <h3 id="pm-offer-title" class="text-sm font-black text-zinc-900 leading-snug mt-0.5 line-clamp-2">Offer</h3>
+          <div id="pm-offer-amount" class="text-xs font-black text-emerald-600 mt-0.5">₹0</div>
+        </div>
+        <button onclick="closeProofModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <label class="block p-4 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50/40 hover:bg-violet-50 text-center cursor-pointer transition">
+        <input id="pm-file-input" type="file" accept="image/*" onchange="handleProofModalFileChange(this)" class="hidden" />
+        <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center mx-auto mb-2">
+          <i class="fa-solid fa-image"></i>
+        </div>
+        <div id="pm-file-label" class="text-xs font-extrabold text-zinc-700 truncate">Tap to choose screenshot image</div>
+        <div class="text-[10px] font-medium text-zinc-400 mt-0.5">Image files only (PNG, JPG, WEBP)</div>
+      </label>
+
+      <img id="pm-img-preview" src="" alt="Proof preview" class="hidden w-full max-h-48 object-contain rounded-2xl border border-zinc-200 bg-zinc-50" />
+
+      <div id="pm-questions-wrap" class="space-y-3"></div>
+
+      <div id="pm-form-err" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold"></div>
+
+      <button id="pm-submit-btn" onclick="submitProofModal()" class="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-md transition">
+        Submit Proof
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== VIDEO PROCESS POP-UP MODAL ==================== -->
+  <div id="video-modal" onclick="if(event.target===this) closeVideoModal()" class="hidden fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-4xl bg-zinc-950 rounded-3xl overflow-hidden shadow-2xl border border-white/10 animate-slide-up">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-zinc-900/90">
+        <div class="min-w-0">
+          <div class="text-[10px] font-black uppercase tracking-wider text-amber-400">Video Process</div>
+          <h3 id="video-modal-title" class="text-xs sm:text-sm font-black text-white truncate">Walkthrough</h3>
+        </div>
+        <button onclick="closeVideoModal()" aria-label="Close video" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm shrink-0 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="w-full h-[68vh] sm:h-[78vh] bg-black">
+        <iframe id="video-modal-frame" src="" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SECURITY WARNING MODAL ==================== -->
+  <div id="bypass-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-5 space-y-3.5 text-center animate-slide-up">
+      <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto text-lg">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="text-sm font-black text-stone-900" id="bypass-title">Security Warning</h3>
+      <p class="text-xs text-stone-600 leading-relaxed" id="bypass-msg"></p>
+      <button onclick="closeBypassModal()" class="w-full py-2.5 rounded-2xl hl-gradient text-white text-xs font-extrabold">
+        Continue with Original Account
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== FIRST-TIME WITHDRAWAL REJECTED / COMPLETED BOXES ==================== -->
+  <div id="withdrawal-rejected-modal" onclick="if(event.target===this) closeWithdrawalRejectedModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+    <div class="w-full max-w-xs bg-white rounded-3xl p-5 border border-red-200 shadow-2xl text-center space-y-3 animate-slide-up">
+      <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto text-lg">
+        <i class="fa-solid fa-circle-xmark"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-sm font-black text-zinc-900">Withdrawal Rejected</h3>
+        <p id="wd-rejected-msg" class="text-xs text-zinc-600 font-medium leading-relaxed">
+          Your withdrawal request was rejected. Check your Paid Pending section for details.
+        </p>
+      </div>
+      <button onclick="goToPaidPendingFromRejectedModal()" class="w-full py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
+        Go to Paid Pending
+      </button>
+    </div>
+  </div>
+
+  <div id="withdrawal-success-modal" onclick="if(event.target===this) closeWithdrawalSuccessModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+    <div class="w-full max-w-xs bg-white rounded-3xl p-5 border border-emerald-200 shadow-2xl text-center space-y-3 animate-slide-up">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-lg">
+        <i class="fa-solid fa-party-horn"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-sm font-black text-emerald-700">Congratulations!</h3>
+        <p id="wd-success-msg" class="text-xs text-zinc-600 font-medium leading-relaxed">
+          Your withdrawal was completed successfully!
+        </p>
+      </div>
+      <button onclick="closeWithdrawalSuccessModal()" class="w-full py-2.5 rounded-2xl refer-gradient text-white text-xs font-extrabold transition">
+        Awesome
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== FIRST-TIME TERMS & CONDITIONS ONBOARDING PAGE ==================== -->
+  <div id="onboarding-terms-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl hl-gradient text-violet-300 flex items-center justify-center text-xs shadow-sm">
+            <i class="fa-solid fa-file-contract"></i>
+          </span>
+          <span class="text-xs font-black tracking-tight text-zinc-900">Deal<span class="text-violet-600">Screen</span></span>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-[10px] font-extrabold uppercase tracking-wider">First-Time Setup</span>
+      </div>
+      <div class="p-4 pb-10 space-y-4 animate-slide-up">
+        <div class="p-5 rounded-3xl hl-gradient text-white shadow-lg shadow-violet-950/20 border border-violet-700/40">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-300 text-zinc-950">
+            <i class="fa-solid fa-scale-balanced text-[9px]"></i> Please Read Before Continuing
+          </span>
+          <h2 class="text-lg font-black mt-2.5 tracking-tight">Terms & Conditions</h2>
+          <p class="text-xs text-violet-100 mt-1 leading-relaxed">Review all conditions below and tap Agree at the bottom to start using DealScreen.</p>
+        </div>
+
+        <div id="onboarding-terms-body" class="space-y-3"></div>
+
+        <!-- Agree Button Placed After All Conditions -->
+        <div class="pt-2">
+          <button onclick="acceptOnboardingTerms()" class="w-full py-3.5 rounded-2xl hl-gradient hover:opacity-95 text-white text-sm font-black shadow-lg shadow-violet-950/25 flex items-center justify-center gap-2 active:scale-[0.99] transition">
+            <i class="fa-solid fa-circle-check text-emerald-300"></i>
+            <span>I Agree & Continue</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== FULL-SCREEN TERMS & CONDITIONS PAGE ==================== -->
+  <div id="terms-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <button onclick="closeLegalPage('terms-page')" class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-violet-700">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Terms & Conditions</span>
+        <span class="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-file-contract"></i>
+        </span>
+      </div>
+      <div class="p-4 pb-10 space-y-4 animate-slide-up">
+        <div class="p-5 rounded-3xl hl-gradient text-white shadow-lg shadow-violet-950/20 border border-violet-700/40">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-300 text-zinc-950">
+            <i class="fa-solid fa-scale-balanced text-[9px]"></i> Fair Use & Rewards Policy
+          </span>
+          <h2 class="text-lg font-black mt-2.5 tracking-tight">Terms & Conditions</h2>
+          <p class="text-xs text-violet-100 mt-1 leading-relaxed">Please review these terms before participating in free deals or selected Paid tasks.</p>
+        </div>
+        <div id="terms-page-body" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN PRIVACY POLICY PAGE ==================== -->
+  <div id="privacy-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <button onclick="closeLegalPage('privacy-page')" class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-violet-700">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Privacy Policy</span>
+        <span class="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-user-shield"></i>
+        </span>
+      </div>
+      <div class="p-4 pb-10 space-y-4 animate-slide-up">
+        <div class="p-5 rounded-3xl hl-gradient text-white shadow-lg shadow-violet-950/20 border border-violet-700/40">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-300 text-zinc-950">
+            <i class="fa-solid fa-lock text-[9px]"></i> 100% Transparent Data Policy
+          </span>
+          <h2 class="text-lg font-black mt-2.5 tracking-tight">Privacy Policy</h2>
+          <p class="text-xs text-violet-100 mt-1 leading-relaxed">Clear breakdown of what data we collect, why we collect it, and how we protect genuine users.</p>
+        </div>
+        <div id="privacy-page-body" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN WITHDRAWAL HISTORY PAGE ==================== -->
+  <div id="withdrawal-history-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <button onclick="closeWithdrawalHistoryPage()" class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-violet-700">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Withdrawal History</span>
+        <span id="wh-page-total-count" class="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 text-[10px] font-extrabold">0</span>
+      </div>
+      <div class="p-4 pb-10 space-y-4 animate-slide-up">
+        <div class="grid grid-cols-3 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
+          <button onclick="setWithdrawalHistoryTab('all')" id="whtab-all" class="py-2 rounded-xl text-[11px] font-extrabold transition">All</button>
+          <button onclick="setWithdrawalHistoryTab('completed')" id="whtab-completed" class="py-2 rounded-xl text-[11px] font-extrabold transition">Completed</button>
+          <button onclick="setWithdrawalHistoryTab('rejected')" id="whtab-rejected" class="py-2 rounded-xl text-[11px] font-extrabold transition">Rejected</button>
+        </div>
+        <div id="withdrawal-history-page-body" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN EARNINGS HISTORY PAGE ==================== -->
+  <div id="earnings-history-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <button onclick="closeEarningsHistoryPage()" class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-violet-700">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Earnings History</span>
+        <span class="w-9"></span>
+      </div>
+      <div class="p-4 pb-10 space-y-4 animate-slide-up">
+        <div class="grid grid-cols-3 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
+          <button onclick="setEarningsHistoryTab('completed_tasks')" id="ehtab-completed_tasks" class="py-2 rounded-xl text-[10px] font-extrabold transition">Paid Tasks</button>
+          <button onclick="setEarningsHistoryTab('rejected')" id="ehtab-rejected" class="py-2 rounded-xl text-[10px] font-extrabold transition">Rejected</button>
+          <button onclick="setEarningsHistoryTab('withdrawals')" id="ehtab-withdrawals" class="py-2 rounded-xl text-[10px] font-extrabold transition">Withdrawals</button>
+        </div>
+        <div id="earnings-history-page-body" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE & DEAL-SCREEN APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      collection,
+      query,
+      where,
+      onSnapshot,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD9Bz2uKS3VXNg7rVmobFw5y75FK4dH8es",
+      authDomain: "dealpulse-6ee6b.firebaseapp.com",
+      projectId: "dealpulse-6ee6b",
+      storageBucket: "dealpulse-6ee6b.firebasestorage.app",
+      messagingSenderId: "979133321815",
+      appId: "1:979133321815:web:5b37e1e7c3f0ed4bc04912",
+      measurementId: "G-WS6XQR8FVW"
+    };
+
+    const WORKER_URL = "https://dealsscreen.techyrewardstechnical.workers.dev";
+    const BOT_LINK = "https://t.me/Dealsscreenbot";
+    const LOCAL_PREFS_KEY = "dealscreen_user_prefs_v1";
+    const TERMS_FLAG_KEY = "dealscreen_terms_accepted_v1";
+    const SEEN_WD_ALERTS_KEY = "dealscreen_seen_wd_alerts_v1";
+    const SEEN_PROOF_REJECT_ALERTS_KEY = "dealscreen_seen_proof_reject_alerts_v1";
+    const OFFERS_PER_PAGE = 8;
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function normalizeBrandTitle(str) {
+      if (str == null) return "";
+      return String(str).replace(/DealPulse/gi, "DealScreen");
+    }
+
+    const GRADIENT_CSS = {
+      violet: "linear-gradient(135deg,#4c1d95,#7c3aed)",
+      emerald: "linear-gradient(135deg,#064e3b,#10b981)",
+      rose: "linear-gradient(135deg,#881337,#e11d48)",
+      amber: "linear-gradient(135deg,#78350f,#f59e0b)",
+      cyan: "linear-gradient(135deg,#164e63,#06b6d4)"
+    };
+
+    function $(id) { return document.getElementById(id); }
+
+    function escHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    window.copyMonoText = function (btnEl, text) {
+      const val = String(text || "");
+      if (!val) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = val;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+      } catch (e) {}
+      if (btnEl) {
+        const orig = btnEl.dataset.origLabel || btnEl.textContent;
+        btnEl.dataset.origLabel = orig;
+        btnEl.textContent = "Copied";
+        setTimeout(() => { btnEl.textContent = btnEl.dataset.origLabel || orig; }, 1100);
+      }
+    };
+
+    window.revealSpoilerSpan = function (el) {
+      if (!el) return;
+      el.classList.toggle("bg-zinc-800");
+      el.classList.toggle("text-transparent");
+      el.classList.toggle("select-none");
+      el.classList.toggle("bg-violet-100/80");
+      el.classList.toggle("text-zinc-900");
+    };
+
+    // Parses Telegram-style rich text tokens: **bold**, *italic*, ~~strike~~, <u>underline</u>, `mono`, ||spoiler||
+    function formatInlineRichText(rawStr) {
+      let s = escHtml(rawStr == null ? "" : rawStr);
+      // Spoilers: ||text||
+      s = s.replace(/\|\|([\s\S]+?)\|\|/g, function (_, inner) {
+        return `<span onclick="event.stopPropagation(); revealSpoilerSpan(this)" title="Tap to reveal" class="inline-block px-1.5 py-0.5 rounded-md bg-zinc-800 text-transparent select-none cursor-pointer transition align-baseline">${inner}</span>`;
+      });
+      // Mono: `code` (tap to copy)
+      s = s.replace(/`([^`\n]+)`/g, function (_, inner) {
+        const rawUnesc = inner
+          .replace(/&amp;/g, "&")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'");
+        return `<code onclick="event.stopPropagation(); copyMonoText(this, decodeURIComponent('${encodeURIComponent(rawUnesc)}'))" title="Tap to copy" class="px-1.5 py-0.5 rounded-md bg-violet-100/90 text-violet-900 font-mono text-[11px] font-semibold cursor-pointer hover:bg-violet-200/80 transition">${inner}</code>`;
+      });
+      // Bold: **text**
+      s = s.replace(/\*\*([\s\S]+?)\*\*/g, "<strong class=\"font-black text-zinc-900\">$1</strong>");
+      // Underline: <u>text</u>
+      s = s.replace(/&lt;u&gt;([\s\S]+?)&lt;\/u&gt;/gi, "<span class=\"underline decoration-2 underline-offset-2\">$1</span>");
+      // Strikethrough: ~~text~~
+      s = s.replace(/~~([\s\S]+?)~~/g, "<del class=\"line-through opacity-75\">$1</del>");
+      // Italic: *text* (avoid matching already-processed tags)
+      s = s.replace(/(^|[^\w*])\*([^\*\n]+?)\*(?!\*)/g, "$1<em class=\"italic\">$2</em>");
+      return s;
+    }
+
+    function renderFormattedLine(rawLine, extraClass) {
+      const trimmed = String(rawLine == null ? "" : rawLine);
+      if (/^&gt;\s?/.test(escHtml(trimmed))) {
+        const cleanQuote = trimmed.replace(/^>\s?/, "");
+        return `<blockquote class=\"pl-3 border-l-2 border-violet-500 text-zinc-600 italic ${extraClass || "text-xs leading-relaxed"}\">${formatInlineRichText(cleanQuote)}</blockquote>`;
+      }
+      return `<p class=\"${extraClass || "text-xs font-medium text-zinc-700 leading-relaxed"}\">${formatInlineRichText(trimmed)}</p>`;
+    }
+
+    function formatCount(n) {
+      const num = Number(n) || 0;
+      if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(num);
+    }
+
+    function generateDeviceFingerprint() {
+      try {
+        const tz = (typeof Intl !== "undefined" && Intl.DateTimeFormat)
+          ? (Intl.DateTimeFormat().resolvedOptions().timeZone || "")
+          : "";
+        const parts = [
+          navigator.userAgent || "",
+          navigator.language || "",
+          navigator.platform || "",
+          (screen ? (screen.width + "x" + screen.height + "x" + (screen.colorDepth || "")) : ""),
+          tz,
+          String(navigator.hardwareConcurrency || "")
+        ].join("|");
+        let hash = 2166136261;
+        for (let i = 0; i < parts.length; i++) {
+          hash ^= parts.charCodeAt(i);
+          hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
+        }
+        return "DEV-" + (hash >>> 0).toString(16).toUpperCase().padStart(8, "0");
+      } catch (e) {
+        return "DEV-FALLBACK01";
+      }
+    }
+
+    function getYoutubeEmbed(url) {
+      if (!url) return "";
+      const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return m ? "https://www.youtube.com/embed/" + m[1] : "";
+    }
+
+    function getDefaultTermsText() {
+      return [
+        "1. Advertiser Offers & No Guarantee of Rewards\nAll offers on DealScreen are provided by third-party advertisers. We do NOT guarantee any rewards, cashback, or money.",
+        "2. No Guarantee of Earnings or Money\nDealScreen curates third-party promotions, referral programs, and selected Paid offers. We do NOT guarantee any fixed income, cashback, or payout approval. Third-party brands may change, pause, or reject rewards at any time without prior notice.",
+        "3. Offer Changes & Verification\nOffers, rewards, and terms can be changed, updated, or ended by the respective apps at any time. Always verify the live offer details directly on the partner app before doing any offer.",
+        "4. Strict One-Device-One-Telegram-ID Policy\nEach detected device is permanently linked to the first Telegram account used on it. A different Telegram account on the same device is blocked from entering the app. Contact Support if you believe the device match is incorrect.",
+        "5. Selected Paid Tasks & Proof Limit\nOnly selected offers marked as Paid qualify for direct reward payouts. Users must submit clear, genuine screenshot proofs. Fake, edited, or duplicate proofs will be rejected.",
+        "6. Withdrawals via UPI ID & Gift Cards\nOnce a Paid task is verified, rewards can be claimed via enabled payout methods such as UPI ID or Gift Card. Please double-check your payout details—wrong details cannot be reversed once processed.",
+        "7. Eligibility & Compliance\nSome offers require 18+ age verification or KYC (PAN/Aadhaar) on external partner apps. Always read offer instructions carefully before starting."
+      ].join("\n\n");
+    }
+
+    function getDefaultPrivacyText() {
+      return [
+        "1. Telegram Account Information\nWhat: Your Telegram User ID and display name provided by the Telegram Mini App SDK.\nWhy: To identify your account, track your Paid submissions, and link your withdrawal history securely.",
+
+        "2. Non-IP Device Verification Signature\nWhat: Basic browser and screen hardware attributes combined into an anonymous device code. We do NOT track your IP address for blocking.\nWhy: To enforce One-Device-One-ID security and stop multi-account abuse without harming normal users on Wi-Fi or mobile data.",
+
+        "3. In-App Activity & Offer Preferences\nWhat: Offers you view, like, or start, along with their tags.\nWhy: To personalize your For You feed and show relevant offers at the top.",
+
+        "4. Uploaded Task Proofs & Answers\nWhat: Screenshot images and text responses submitted for Paid tasks.\nWhy: Strictly used to verify task completion before releasing rewards.",
+
+        "5. Payout Details (UPI ID / Gift Card Contact)\nWhat: Your entered UPI ID or Gmail address when requesting a withdrawal.\nWhy: Used solely to deliver your approved reward. We never sell, rent, or trade your personal data to third parties."
+      ].join("\n\n");
+    }
+
+    function getDefaultTermsText() {
+      return [
+        "1. No Guarantee of Earnings or Money\nDealScreen curates third-party promotions, referral programs, and selected Paid offers. We do NOT guarantee any fixed income, cashback, or payout approval. Third-party brands may change, pause, or reject rewards at any time without prior notice.",
+
+        "2. Offer Changes & Verification\nOffers, rewards, and terms can be changed, updated, or ended by the respective apps at any time. Always verify the live offer details directly on the partner app before doing any offer.",
+
+        "3. One-Device-One-ID & Paid Block Policy\nEach physical device is bound to the first Telegram User ID used on it. Attempting to log in with multiple accounts or bypass verification triggers a warning. Genuine users switching between Wi-Fi and mobile data are never flagged. Reaching 3 warnings restricts the account from Paid Offers until manually reviewed.",
+
+        "4. Selected Paid Tasks & Proof Limit\nOnly selected offers marked as Paid qualify for direct reward payouts. Users must submit clear, genuine screenshot proofs. Fake, edited, or duplicate proofs will be rejected.",
+
+        "5. Withdrawals via UPI ID & Gift Cards\nOnce a Paid task is verified, rewards can be claimed via enabled payout methods such as UPI ID or Gift Card. Please double-check your payout details—wrong details cannot be reversed once processed.",
+
+        "6. Eligibility & Compliance\nSome offers require 18+ age verification or KYC on external partner apps. Always read offer instructions carefully before starting.",
+
+        "7. Third-Party App Responsibility & No Liability\nAll partner apps, banks, financial services, and external links are operated independently by third parties. DealScreen is not responsible for delays, server downtime, account approvals, rejections, or policies of any third-party platform.",
+
+        "8. Proof Review, Rejection & Attempt Limits\nProofs are reviewed manually or via verification checks. Incomplete, blurry, cropped, edited, or duplicate screenshots may be rejected. Once maximum attempts are reached or abuse is detected, further submissions on that task may be locked.",
+
+        "9. Referral Eligibility & Anti-Abuse\nReferral rewards apply only to genuine new users who join through a valid referral link and complete a qualifying verified Paid task under current rules. Self-referrals, fake accounts, VPN/emulator tricks, or manipulated activity are ineligible and may lead to forfeiture.",
+
+        "10. Payout Processing, Taxes & Irreversible Details\nWithdrawal timelines depend on verification queues, method availability, and payment rails. Users are solely responsible for entering accurate UPI IDs or email addresses and for complying with any applicable local taxes or reporting duties."
+      ].join("\n\n");
+    }
+
+    function renderCleanLegalSections(text) {
+      const blocks = String(text || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+      return blocks.map((block) => {
+        const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+        const heading = lines[0] || "Policy Details";
+        const bodyLines = lines.slice(1);
+        return `
+          <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2">
+            <div class="flex items-start gap-2.5">
+              <span class="w-2 h-2 rounded-full hl-gradient shrink-0 mt-1.5"></span>
+              <h3 class="text-xs font-black text-zinc-900 leading-snug">${escHtml(heading.replace(/^\d+\.\s*/, ""))}</h3>
+            </div>
+            <div class="pl-4 space-y-1.5 text-xs text-zinc-600 leading-relaxed font-medium">
+              ${bodyLines.map((l) => renderFormattedLine(l, "text-xs text-zinc-600 leading-relaxed font-medium")).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openLegalPage = function (pageId) {
+      const page = $(pageId);
+      if (!page) return;
+      if (pageId === "terms-page") {
+        const body = $("terms-page-body");
+        if (body) body.innerHTML = renderCleanLegalSections(state.settings.termsText || getDefaultTermsText());
+      } else if (pageId === "privacy-page") {
+        const body = $("privacy-page-body");
+        if (body) body.innerHTML = renderCleanLegalSections(state.settings.privacyText || getDefaultPrivacyText());
+      }
+      page.classList.remove("hidden");
+      page.scrollTop = 0;
+    };
+
+    window.closeLegalPage = function (pageId) {
+      const page = $(pageId);
+      if (page) page.classList.add("hidden");
+    };
+
+    function hasAcceptedTermsOnce() {
+      try {
+        if (localStorage.getItem(TERMS_FLAG_KEY) === "1") return true;
+        if (state.uid && localStorage.getItem(TERMS_FLAG_KEY + "_" + state.uid) === "1") return true;
+        if (document.cookie.includes(TERMS_FLAG_KEY + "=1")) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function showOnboardingTermsIfNeeded() {
+      if (hasAcceptedTermsOnce()) return;
+      const page = $("onboarding-terms-page");
+      const body = $("onboarding-terms-body");
+      if (!page || !body) return;
+      body.innerHTML = renderCleanLegalSections(state.settings.termsText || getDefaultTermsText());
+      page.classList.remove("hidden");
+      page.scrollTop = 0;
+    }
+
+    window.acceptOnboardingTerms = function () {
+      try {
+        localStorage.setItem(TERMS_FLAG_KEY, "1");
+        if (state.uid) localStorage.setItem(TERMS_FLAG_KEY + "_" + state.uid, "1");
+        document.cookie = TERMS_FLAG_KEY + "=1; max-age=315360000; path=/; SameSite=Lax";
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.CloudStorage) {
+          window.Telegram.WebApp.CloudStorage.setItem(TERMS_FLAG_KEY, "1");
+        }
+      } catch (e) {}
+      const page = $("onboarding-terms-page");
+      if (page) page.classList.add("hidden");
+    };
+
+    window.openTelegramChannel = function () {
+      const url = (state.settings && state.settings.telegramChannel) || BOT_LINK;
+      window.open(url, "_blank", "noopener,noreferrer");
+    };
+
+    window.openSupportLink = function () {
+      const url = (state.settings && state.settings.supportLink) || BOT_LINK;
+      window.open(url, "_blank", "noopener,noreferrer");
+    };
+
+    function renderAllUserViews() {
+      updateHeaderPaidBadge();
+      renderExplore();
+      if (ui.activeTab === "paid") renderPaidSection();
+      if (ui.activeTab === "profile") renderProfile();
+      if (!($("earnings-history-page")?.classList.contains("hidden"))) renderEarningsHistoryPage();
+      if (!($("withdrawal-history-page")?.classList.contains("hidden"))) renderWithdrawalHistoryPage();
+      if (ui.currentDetailOfferId) renderTaskDetail(ui.currentDetailOfferId);
+    }
+
+    // ==================== BOOTSTRAP ====================
+    try {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      }
+    } catch (e) {}
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", authenticateTelegramSession);
+    } else {
+      authenticateTelegramSession();
+    }
+  </script>
+</body>
+</html>
