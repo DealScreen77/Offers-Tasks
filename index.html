@@ -4069,17 +4069,20 @@
 
     function renderCleanLegalSections(text) {
       const blocks = String(text || "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
-      return blocks.map((block) => {
+      return blocks.map((block, idx) => {
         const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
-        const heading = lines[0] || "Policy Details";
+        const rawHeading = lines[0] || "Policy Details";
+        const numMatch = rawHeading.match(/^(\d+)\.\s*(.*)$/);
+        const numBadge = numMatch ? numMatch[1] : String(idx + 1);
+        const cleanTitle = numMatch ? numMatch[2] : rawHeading;
         const bodyLines = lines.slice(1);
         return `
           <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2">
             <div class="flex items-start gap-2.5">
-              <span class="w-2 h-2 rounded-full hl-gradient shrink-0 mt-1.5"></span>
-              <h3 class="text-xs font-black text-zinc-900 leading-snug">${escHtml(heading.replace(/^\d+\.\s*/, ""))}</h3>
+              <span class="w-6 h-6 rounded-lg hl-gradient text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">${escHtml(numBadge)}</span>
+              <h3 class="text-xs font-black text-zinc-900 leading-snug pt-0.5">${escHtml(cleanTitle)}</h3>
             </div>
-            <div class="pl-4 space-y-1.5 text-xs text-zinc-600 leading-relaxed font-medium">
+            <div class="pl-8 space-y-1.5 text-xs text-zinc-600 leading-relaxed font-medium">
               ${bodyLines.map((l) => renderFormattedLine(l, "text-xs text-zinc-600 leading-relaxed font-medium")).join("")}
             </div>
           </div>
@@ -4115,12 +4118,26 @@
       return false;
     }
 
+    function getWelcomeOnboardingTermsText() {
+      return [
+        "1. About DealScreen & Acceptance\nDealScreen curates third-party promotions, referral opportunities, and selected tasks. By continuing, you agree to these Terms and to use the app honestly.",
+        "2. No Guaranteed Income or Automatic Reward\nDealScreen is not a job, salary, or guaranteed-income service. Rewards are conditional and apply only when task rules and verification/partner approval are met.",
+        "3. Third-Party Offers & Partner Rules\nOffers may be operated by third-party advertisers or networks with their own eligibility, tracking, and terms. Always check live details before starting.",
+        "4. Honest Proof Submission\nSubmit clear, genuine, unaltered screenshots and accurate details where requested. Fake, edited, or duplicate proofs may be rejected.",
+        "5. One-Device-One-Telegram-ID Rule\nEach device is linked to the first Telegram account used on it to prevent multi-account abuse. Switching between Wi-Fi and mobile data is not flagged on its own.",
+        "6. Prohibited Conduct & Fair Use\nDuplicate accounts, self-referrals, bots, scripts, bug exploitation, or manipulated activity are not allowed and may result in task or account restrictions.",
+        "7. Withdrawals & Payout Details\nOnly approved and available balances may be requested for withdrawal within shown limits and methods. Double-check your UPI ID or delivery email before submitting.",
+        "8. Eligibility, KYC & Compliance\nYou are responsible for meeting eligibility rules, applicable laws, and any 18+ or KYC requirements required on a partner's own platform.",
+        "9. Support & Dispute Review\nIf you have an issue with a task, referral, restriction, or withdrawal, contact Support with your account ID, task details, and relevant proof for review."
+      ].join("\n\n");
+    }
+
     function showOnboardingTermsIfNeeded() {
       if (hasAcceptedTermsOnce()) return;
       const page = $("onboarding-terms-page");
       const body = $("onboarding-terms-body");
       if (!page || !body) return;
-      body.innerHTML = renderCleanLegalSections(state.settings.termsText || getDefaultTermsText());
+      body.innerHTML = renderCleanLegalSections(getWelcomeOnboardingTermsText());
       page.classList.remove("hidden");
       page.scrollTop = 0;
     }
