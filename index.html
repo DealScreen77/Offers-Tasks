@@ -351,12 +351,12 @@
     </main>
 
     <!-- Bottom Navigation (Explore & Profile only; Paid is in Header) -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass border-t border-zinc-200/90 px-2 py-2 flex items-center z-30">
-      <button onclick="switchTab('explore')" id="nav-explore" class="flex flex-1 flex-col items-center gap-0.5 px-0 py-1.5 rounded-2xl transition">
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass border-t border-zinc-200/90 p-1.5 grid grid-cols-2 gap-1.5 z-30">
+      <button onclick="switchTab('explore')" id="nav-explore" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl transition">
         <i class="fa-solid fa-compass text-base"></i>
         <span id="nav-explore-label" class="text-[10px] font-extrabold">Explore</span>
       </button>
-      <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-1 flex-col items-center gap-0.5 px-0 py-1.5 rounded-2xl transition">
+      <button onclick="switchTab('profile')" id="nav-profile" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl transition">
         <i class="fa-solid fa-user text-base"></i>
         <span id="nav-profile-label" class="text-[10px] font-extrabold">Profile</span>
       </button>
@@ -1439,6 +1439,7 @@
             bannerGradient: t.bannerGradient || "violet",
             offerUrl: t.redirectUrl || t.offerUrl || "",
             videoUrl: t.videoUrl || "",
+            steps: Array.isArray(t.steps) ? t.steps : [],
             instructions: t.instructions || "",
             tags: Array.isArray(t.tags) ? t.tags : [],
             isPaid: t.offerType === "paid" || !!t.isPaid,
@@ -1636,13 +1637,13 @@
       const navProfile = $("nav-profile");
       if (navExplore) {
         navExplore.className = tab === "explore"
-          ? "flex flex-col items-center gap-0.5 px-6 py-1.5 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200/80 transition"
-          : "flex flex-col items-center gap-0.5 px-6 py-1.5 rounded-2xl text-zinc-400 hover:text-zinc-600 transition";
+          ? "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200/80 transition"
+          : "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-zinc-400 hover:text-zinc-600 transition";
       }
       if (navProfile) {
         navProfile.className = tab === "profile"
-          ? "flex flex-col items-center gap-0.5 px-6 py-1.5 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200/80 transition"
-          : "flex flex-col items-center gap-0.5 px-6 py-1.5 rounded-2xl text-zinc-400 hover:text-zinc-600 transition";
+          ? "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200/80 transition"
+          : "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-zinc-400 hover:text-zinc-600 transition";
       }
 
       if (tab === "explore") renderExplore();
@@ -2392,27 +2393,50 @@
       return !!(state.withdrawalSettings.enabled && (!offer || offer.withdrawalEnabled !== false));
     }
 
-    function parseTaskStepBoxes(instructionsText) {
-      const raw = String(instructionsText || "").trim();
+    window.openStepActionUrl = function (rawUrl) {
+      const clean = String(rawUrl || "").trim();
+      if (!clean) return;
+      const safeUrl = /^https?:\/\//i.test(clean) ? clean : ("https://" + clean);
+      try {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) {
+          window.Telegram.WebApp.openLink(safeUrl);
+        } else {
+          window.open(safeUrl, "_blank", "noopener,noreferrer");
+        }
+      } catch (e) {
+        window.open(safeUrl, "_blank", "noopener,noreferrer");
+      }
+    };
+
+    function parseTaskStepBoxes(offer) {
+      if (offer && Array.isArray(offer.steps) && offer.steps.length > 0) {
+        return offer.steps
+          .map((s) => {
+            if (s && typeof s === "object") {
+              return {
+                text: String(s.text || "").trim(),
+                buttonLabel: String(s.buttonLabel || "").trim(),
+                buttonUrl: String(s.buttonUrl || "").trim()
+              };
+            }
+            return { text: String(s || "").trim(), buttonLabel: "", buttonUrl: "" };
+          })
+          .filter((s) => s.text || s.buttonUrl);
+      }
+
+      const raw = String((offer && offer.instructions) || "").trim();
       if (!raw) return [];
-      // If steps were saved with blank-line separation (e.g. "1. Line A\nLine B\n\n2. Next step"), keep each step in its own box
-      if (/\n\s*\n/.test(raw)) {
-        return raw
-          .split(/\n\s*\n+/)
-          .map((block) =>
+      const blocks = /\n\s*\n/.test(raw)
+        ? raw.split(/\n\s*\n+/).map((block) =>
             block
               .split("\n")
               .map((l) => l.trim().replace(/^\d+[\.\)]\s*/, ""))
               .filter(Boolean)
               .join("\n")
-          )
-          .filter(Boolean);
-      }
-      // Otherwise each non-empty line is its own step box
-      return raw
-        .split("\n")
-        .map((l) => l.trim().replace(/^\d+[\.\)]\s*/, ""))
-        .filter(Boolean);
+          ).filter(Boolean)
+        : raw.split("\n").map((l) => l.trim().replace(/^\d+[\.\)]\s*/, "")).filter(Boolean);
+
+      return blocks.map((txt) => ({ text: txt, buttonLabel: "", buttonUrl: "" }));
     }
 
     function renderTaskDetail(offerId) {
@@ -2430,19 +2454,30 @@
       const existingSub = (state.submissions || []).find((s) => s.offerId === offer.id);
       const canWithdraw = isWithdrawAllowedForOffer(offer);
 
-      const allSteps = parseTaskStepBoxes(offer.instructions);
+      const allSteps = parseTaskStepBoxes(offer);
       const hasMoreThanThreeSteps = allSteps.length > 3;
       const visibleSteps = (hasMoreThanThreeSteps && !ui.instructionsExpanded) ? allSteps.slice(0, 3) : allSteps;
 
-      const stepsHtml = visibleSteps.map((stepText, i) => {
-        const linesHtml = String(stepText || "")
+      const stepsHtml = visibleSteps.map((stepObj, i) => {
+        const linesHtml = String(stepObj.text || "")
           .split("\n")
+          .filter(Boolean)
           .map((line) => `<p class="text-xs font-medium text-zinc-700 leading-relaxed">${escHtml(line)}</p>`)
           .join("");
+        const btnLabel = stepObj.buttonLabel || "Open Link";
+        const btnHtml = stepObj.buttonUrl ? `
+          <div class="pt-2">
+            <button type="button" onclick="event.stopPropagation(); openStepActionUrl('${escHtml(stepObj.buttonUrl)}')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl hl-gradient text-white text-[11px] font-extrabold shadow-xs active:scale-[0.98] transition">
+              <span>${escHtml(btnLabel)}</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </button>
+          </div>
+        ` : "";
         return `
           <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
             <span class="w-6 h-6 rounded-lg hl-gradient text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
-            <div class="min-w-0 flex-1 space-y-1">${linesHtml}</div>
+            <div class="min-w-0 flex-1 space-y-1">${linesHtml}${btnHtml}</div>
           </div>
         `;
       }).join("");
