@@ -2392,6 +2392,29 @@
       return !!(state.withdrawalSettings.enabled && (!offer || offer.withdrawalEnabled !== false));
     }
 
+    function parseTaskStepBoxes(instructionsText) {
+      const raw = String(instructionsText || "").trim();
+      if (!raw) return [];
+      // If steps were saved with blank-line separation (e.g. "1. Line A\nLine B\n\n2. Next step"), keep each step in its own box
+      if (/\n\s*\n/.test(raw)) {
+        return raw
+          .split(/\n\s*\n+/)
+          .map((block) =>
+            block
+              .split("\n")
+              .map((l) => l.trim().replace(/^\d+[\.\)]\s*/, ""))
+              .filter(Boolean)
+              .join("\n")
+          )
+          .filter(Boolean);
+      }
+      // Otherwise each non-empty line is its own step box
+      return raw
+        .split("\n")
+        .map((l) => l.trim().replace(/^\d+[\.\)]\s*/, ""))
+        .filter(Boolean);
+    }
+
     function renderTaskDetail(offerId) {
       const offer = (state.offers || []).find((o) => o.id === offerId);
       const body = $("task-detail-body");
@@ -2407,16 +2430,19 @@
       const existingSub = (state.submissions || []).find((s) => s.offerId === offer.id);
       const canWithdraw = isWithdrawAllowedForOffer(offer);
 
-      const rawLines = String(offer.instructions || "").split("\n").map((l) => l.trim()).filter(Boolean);
-      const hasLongInstructions = rawLines.length > 2 || String(offer.instructions || "").length > 160;
-      const visibleLines = (hasLongInstructions && !ui.instructionsExpanded) ? rawLines.slice(0, 2) : rawLines;
+      const allSteps = parseTaskStepBoxes(offer.instructions);
+      const hasMoreThanThreeSteps = allSteps.length > 3;
+      const visibleSteps = (hasMoreThanThreeSteps && !ui.instructionsExpanded) ? allSteps.slice(0, 3) : allSteps;
 
-      const stepsHtml = visibleLines.map((line, i) => {
-        const cleanLine = line.replace(/^\d+[\.\)]\s*/, "");
+      const stepsHtml = visibleSteps.map((stepText, i) => {
+        const linesHtml = String(stepText || "")
+          .split("\n")
+          .map((line) => `<p class="text-xs font-medium text-zinc-700 leading-relaxed">${escHtml(line)}</p>`)
+          .join("");
         return `
-          <div class="flex items-start gap-3 p-3 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs">
             <span class="w-6 h-6 rounded-lg hl-gradient text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
-            <p class="text-xs font-medium text-zinc-700 leading-relaxed">${escHtml(cleanLine)}</p>
+            <div class="min-w-0 flex-1 space-y-1">${linesHtml}</div>
           </div>
         `;
       }).join("");
@@ -2578,14 +2604,14 @@
               </span>
               <span class="text-xs font-black uppercase tracking-wider text-zinc-800">How to Complete</span>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-extrabold">${rawLines.length} Steps</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-extrabold">${allSteps.length} Steps</span>
           </div>
-          <div class="space-y-2">
+          <div class="space-y-2.5">
             ${stepsHtml}
           </div>
-          ${hasLongInstructions ? `
+          ${hasMoreThanThreeSteps ? `
             <button onclick="toggleInstructions()" class="w-full py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] font-extrabold transition">
-              ${ui.instructionsExpanded ? 'Show Less <i class="fa-solid fa-chevron-up ml-1 text-[9px]"></i>' : 'View More <i class="fa-solid fa-chevron-down ml-1 text-[9px]"></i>'}
+              ${ui.instructionsExpanded ? 'Show Less <i class="fa-solid fa-chevron-up ml-1 text-[9px]"></i>' : `View More (${allSteps.length - 3} more) <i class="fa-solid fa-chevron-down ml-1 text-[9px]"></i>`}
             </button>
           ` : ""}
         </div>
