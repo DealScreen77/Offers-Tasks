@@ -934,12 +934,13 @@
 
     function getDefaultTermsText() {
       return [
-        "1. No Guarantee of Earnings or Money\nDealScreen curates third-party promotions, referral programs, and selected Paid offers. We do NOT guarantee any fixed income, cashback, or payout approval. Third-party brands may change, pause, or reject rewards at any time without prior notice.",
-        "2. Offer Changes & Verification\nOffers, rewards, and terms can be changed, updated, or ended by the respective apps at any time. Always verify the live offer details directly on the partner app before doing any offer.",
-        "3. Strict One-Device-One-Telegram-ID Policy\nEach detected device is permanently linked to the first Telegram account used on it. A different Telegram account on the same device is blocked from entering the app. Contact Support if you believe the device match is incorrect.",
-        "4. Selected Paid Tasks & Proof Limit\nOnly selected offers marked as Paid qualify for direct reward payouts. Users must submit clear, genuine screenshot proofs. Fake, edited, or duplicate proofs will be rejected.",
-        "5. Withdrawals via UPI ID & Gift Cards\nOnce a Paid task is verified, rewards can be claimed via enabled payout methods such as UPI ID or Gift Card. Please double-check your payout details—wrong details cannot be reversed once processed.",
-        "6. Eligibility & Compliance\nSome offers require 18+ age verification or KYC (PAN/Aadhaar) on external partner apps. Always read offer instructions carefully before starting."
+        "1. Advertiser Offers & No Guarantee of Rewards\nAll offers on DealScreen are provided by third-party advertisers. We do NOT guarantee any rewards, cashback, or money.",
+        "2. No Guarantee of Earnings or Money\nDealScreen curates third-party promotions, referral programs, and selected Paid offers. We do NOT guarantee any fixed income, cashback, or payout approval. Third-party brands may change, pause, or reject rewards at any time without prior notice.",
+        "3. Offer Changes & Verification\nOffers, rewards, and terms can be changed, updated, or ended by the respective apps at any time. Always verify the live offer details directly on the partner app before doing any offer.",
+        "4. Strict One-Device-One-Telegram-ID Policy\nEach detected device is permanently linked to the first Telegram account used on it. A different Telegram account on the same device is blocked from entering the app. Contact Support if you believe the device match is incorrect.",
+        "5. Selected Paid Tasks & Proof Limit\nOnly selected offers marked as Paid qualify for direct reward payouts. Users must submit clear, genuine screenshot proofs. Fake, edited, or duplicate proofs will be rejected.",
+        "6. Withdrawals via UPI ID & Gift Cards\nOnce a Paid task is verified, rewards can be claimed via enabled payout methods such as UPI ID or Gift Card. Please double-check your payout details—wrong details cannot be reversed once processed.",
+        "7. Eligibility & Compliance\nSome offers require 18+ age verification or KYC (PAN/Aadhaar) on external partner apps. Always read offer instructions carefully before starting."
       ].join("\n\n");
     }
 
@@ -1729,7 +1730,7 @@
               <div class="absolute -right-5 -top-8 w-44 h-44 rounded-full border-[18px] border-white/10 pointer-events-none"></div>
               <div class="absolute right-7 top-5 w-16 h-16 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center rotate-6 pointer-events-none"><i class="fa-solid fa-users text-3xl text-emerald-50"></i></div>
               <div class="absolute inset-0 flex flex-col justify-end p-4 pointer-events-none">
-                <span class="self-start mb-1.5 px-2 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-black uppercase tracking-wider border border-white/20">🚨LIVE OFFER</span>
+                <span class="self-start mb-1.5 px-2 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-black uppercase tracking-wider border border-white/20">PERMANENT OFFER</span>
                 <div class="text-xl font-black text-white leading-tight">REFER &amp; EARN ₹50</div>
                 <div class="text-[10px] font-semibold text-emerald-50 mt-1">Per successful referral · Verified Paid task required</div>
                 <div class="text-[9px] font-medium text-white/80 mt-1">One reward per referred user · Self/duplicate accounts not eligible</div>
@@ -3911,6 +3912,20 @@
         `;
       }).join("");
     }
+
+    window.openLegalPage = function (pageId) {
+      const page = $(pageId);
+      if (!page) return;
+      if (pageId === "terms-page") {
+        const body = $("terms-page-body");
+        if (body) body.innerHTML = renderCleanLegalSections(state.settings.termsText || getDefaultTermsText());
+      } else if (pageId === "privacy-page") {
+        const body = $("privacy-page-body");
+        if (body) body.innerHTML = renderCleanLegalSections(state.settings.privacyText || getDefaultPrivacyText());
+      }
+      page.classList.remove("hidden");
+      page.scrollTop = 0;
+    };
 
     window.closeLegalPage = function (pageId) {
       const page = $(pageId);
