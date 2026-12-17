@@ -932,28 +932,38 @@
       return m ? "https://www.youtube.com/embed/" + m[1] : "";
     }
 
-    function getDefaultTermsText() {
-      return [
-        "1. Advertiser Offers & No Guarantee of Rewards\nAll offers on DealScreen are provided by third-party advertisers. We do NOT guarantee any rewards, cashback, or money.",
-        "2. No Guarantee of Earnings or Money\nDealScreen curates third-party promotions, referral programs, and selected Paid offers. We do NOT guarantee any fixed income, cashback, or payout approval. Third-party brands may change, pause, or reject rewards at any time without prior notice.",
-        "3. Offer Changes & Verification\nOffers, rewards, and terms can be changed, updated, or ended by the respective apps at any time. Always verify the live offer details directly on the partner app before doing any offer.",
-        "4. Strict One-Device-One-Telegram-ID Policy\nEach detected device is permanently linked to the first Telegram account used on it. A different Telegram account on the same device is blocked from entering the app. Contact Support if you believe the device match is incorrect.",
-        "5. Selected Paid Tasks & Proof Limit\nOnly selected offers marked as Paid qualify for direct reward payouts. Users must submit clear, genuine screenshot proofs. Fake, edited, or duplicate proofs will be rejected.",
-        "6. Withdrawals via UPI ID & Gift Cards\nOnce a Paid task is verified, rewards can be claimed via enabled payout methods such as UPI ID or Gift Card. Please double-check your payout details—wrong details cannot be reversed once processed.",
-        "7. Eligibility & Compliance\nSome offers require 18+ age verification or KYC (PAN/Aadhaar) on external partner apps. Always read offer instructions carefully before starting."
-      ].join("\n\n");
-    }
 
-    function getDefaultPrivacyText() {
-      return [
-        "1. Telegram Account Information\nWhat: Your Telegram User ID and display name provided by the Telegram Mini App SDK.\nWhy: To identify your account, track your Paid submissions, and link your withdrawal history securely.",
-        "2. Non-IP Device Verification Signature\nWhat: Basic browser and screen hardware attributes combined into an anonymous device code. We do NOT track your IP address for blocking.\nWhy: To enforce One-Device-One-ID security and stop multi-account abuse without harming normal users on Wi-Fi or mobile data.",
-        "3. In-App Activity & Offer Preferences\nWhat: Offers you view, like, or start, along with their tags.\nWhy: To personalize your For You feed and show relevant offers at the top.",
-        "4. Uploaded Task Proofs & Answers\nWhat: Screenshot images and text responses submitted for Paid tasks.\nWhy: Strictly used to verify task completion before releasing rewards.",
-        "5. Payout Details (UPI ID / Gift Card Contact)\nWhat: Your entered UPI ID or Gmail address when requesting a withdrawal.\nWhy: Used solely to deliver your approved reward. We never sell, rent, or trade your personal data to third parties."
-      ].join("\n\n");
-    }
+  function getDefaultTermsText() {
+   return [
+    "1. No Guarantee of Earnings or Money\nDealScreen curates third-party promotions, referral programs, and selected Paid offers. We do NOT guarantee any fixed income, cashback, or payout approval. Third-party brands may change, pause, or reject rewards at any time without prior notice.",
 
+    "2. Offer Changes & Verification\nOffers, rewards, and terms can be changed, updated, or ended by the respective apps at any time. Always verify the live offer details directly on the partner app before doing any offer.",
+
+    "3. One-Device-One-ID & Paid Block Policy\nEach physical device is bound to the first Telegram User ID used on it. Attempting to log in with multiple accounts or bypass verification triggers a warning. Genuine users switching between Wi-Fi and mobile data are never flagged. Reaching 3 warnings restricts the account from Paid Offers until manually reviewed.",
+
+    "4. Selected Paid Tasks & Proof Limit\nOnly selected offers marked as Paid qualify for direct reward payouts. Users must submit clear, genuine screenshot proofs. Fake, edited, or duplicate proofs will be rejected.",
+
+    "5. Withdrawals via UPI ID & Gift Cards\nOnce a Paid task is verified, rewards can be claimed via enabled payout methods such as UPI ID or Gift Card. Please double-check your payout details—wrong details cannot be reversed once processed.",
+
+    "6. Eligibility & Compliance\nSome offers require 18+ age verification or KYC (PAN/Aadhaar) on external partner apps. Always read offer instructions carefully before starting."
+  ].join("\n\n");
+}
+    
+
+function getDefaultPrivacyText() {
+  return [
+    "1. Telegram Account Information\nWhat: Your Telegram User ID and display name provided by the Telegram Mini App SDK.\nWhy: To identify your account, track your Paid submissions, and link your withdrawal history securely.",
+
+    "2. Non-IP Device Verification Signature\nWhat: Basic browser and screen hardware attributes combined into an anonymous device code. We do NOT track your IP address for blocking.\nWhy: To enforce One-Device-One-ID security and stop multi-account abuse without harming normal users on Wi-Fi or mobile data.",
+
+    "3. In-App Activity & Offer Preferences\nWhat: Offers you view, like, or start, along with their tags.\nWhy: To personalize your For You feed and show relevant offers at the top.",
+
+    "4. Uploaded Task Proofs & Answers\nWhat: Screenshot images and text responses submitted for Paid tasks.\nWhy: Strictly used to verify task completion before releasing rewards.",
+
+    "5. Payout Details (UPI ID / Gift Card Contact)\nWhat: Your entered UPI ID or Gmail address when requesting a withdrawal.\nWhy: Used solely to deliver your approved reward. We never sell, rent, or trade your personal data to third parties."
+  ].join("\n\n");
+}
+    
     function loadLocalPrefs() {
       try {
         const raw = localStorage.getItem(LOCAL_PREFS_KEY);
