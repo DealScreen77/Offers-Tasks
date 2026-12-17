@@ -863,7 +863,7 @@
     const WORKER_URL = "https://dealsscreen.techyrewardstechnical.workers.dev";
     const BOT_LINK = "https://t.me/Dealsscreenbot";
     const LOCAL_PREFS_KEY = "dealscreen_user_prefs_v1";
-    const TERMS_FLAG_KEY = "dealscreen_terms_accepted_v1";
+    const TERMS_FLAG_KEY = "dealscreen_terms_accepted_v2";
     const SEEN_WD_ALERTS_KEY = "dealscreen_seen_wd_alerts_v1";
     const SEEN_PROOF_REJECT_ALERTS_KEY = "dealscreen_seen_proof_reject_alerts_v1";
     const OFFERS_PER_PAGE = 8;
@@ -894,6 +894,75 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    window.copyMonoText = function (btnEl, text) {
+      const val = String(text || "");
+      if (!val) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = val;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+      } catch (e) {}
+      if (btnEl) {
+        const orig = btnEl.dataset.origLabel || btnEl.textContent;
+        btnEl.dataset.origLabel = orig;
+        btnEl.textContent = "Copied";
+        setTimeout(() => { btnEl.textContent = btnEl.dataset.origLabel || orig; }, 1100);
+      }
+    };
+
+    window.revealSpoilerSpan = function (el) {
+      if (!el) return;
+      el.classList.toggle("bg-zinc-800");
+      el.classList.toggle("text-transparent");
+      el.classList.toggle("select-none");
+      el.classList.toggle("bg-violet-100/80");
+      el.classList.toggle("text-zinc-900");
+    };
+
+    // Parses Telegram-style rich text tokens: **bold**, *italic*, ~~strike~~, <u>underline</u>, `mono`, ||spoiler||
+    function formatInlineRichText(rawStr) {
+      let s = escHtml(rawStr == null ? "" : rawStr);
+      // Spoilers: ||text||
+      s = s.replace(/\|\|([\s\S]+?)\|\|/g, function (_, inner) {
+        return `<span onclick="event.stopPropagation(); revealSpoilerSpan(this)" title="Tap to reveal" class="inline-block px-1.5 py-0.5 rounded-md bg-zinc-800 text-transparent select-none cursor-pointer transition align-baseline">${inner}</span>`;
+      });
+      // Mono: `code` (tap to copy)
+      s = s.replace(/`([^`\n]+)`/g, function (_, inner) {
+        const rawUnesc = inner
+          .replace(/&amp;/g, "&")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'");
+        return `<code onclick="event.stopPropagation(); copyMonoText(this, decodeURIComponent('${encodeURIComponent(rawUnesc)}'))" title="Tap to copy" class="px-1.5 py-0.5 rounded-md bg-violet-100/90 text-violet-900 font-mono text-[11px] font-semibold cursor-pointer hover:bg-violet-200/80 transition">${inner}</code>`;
+      });
+      // Bold: **text**
+      s = s.replace(/\*\*([\s\S]+?)\*\*/g, "<strong class=\"font-black text-zinc-900\">$1</strong>");
+      // Underline: <u>text</u>
+      s = s.replace(/&lt;u&gt;([\s\S]+?)&lt;\/u&gt;/gi, "<span class=\"underline decoration-2 underline-offset-2\">$1</span>");
+      // Strikethrough: ~~text~~
+      s = s.replace(/~~([\s\S]+?)~~/g, "<del class=\"line-through opacity-75\">$1</del>");
+      // Italic: *text* (avoid matching already-processed tags)
+      s = s.replace(/(^|[^\w*])\*([^\*\n]+?)\*(?!\*)/g, "$1<em class=\"italic\">$2</em>");
+      return s;
+    }
+
+    function renderFormattedLine(rawLine, extraClass) {
+      const trimmed = String(rawLine == null ? "" : rawLine);
+      if (/^&gt;\s?/.test(escHtml(trimmed))) {
+        const cleanQuote = trimmed.replace(/^>\s?/, "");
+        return `<blockquote class=\"pl-3 border-l-2 border-violet-500 text-zinc-600 italic ${extraClass || "text-xs leading-relaxed"}\">${formatInlineRichText(cleanQuote)}</blockquote>`;
+      }
+      return `<p class=\"${extraClass || "text-xs font-medium text-zinc-700 leading-relaxed"}\">${formatInlineRichText(trimmed)}</p>`;
     }
 
     function formatCount(n) {
@@ -934,24 +1003,68 @@
 
     function getDefaultTermsText() {
       return [
-        "1. Advertiser Offers & No Guarantee of Rewards\nAll offers on DealScreen are provided by third-party advertisers. We do NOT guarantee any rewards, cashback, or money.",
-        "2. No Guarantee of Earnings or Money\nDealScreen curates third-party promotions, referral programs, and selected Paid offers. We do NOT guarantee any fixed income, cashback, or payout approval. Third-party brands may change, pause, or reject rewards at any time without prior notice.",
-        "3. Offer Changes & Verification\nOffers, rewards, and terms can be changed, updated, or ended by the respective apps at any time. Always verify the live offer details directly on the partner app before doing any offer.",
-        "4. Strict One-Device-One-Telegram-ID Policy\nEach detected device is permanently linked to the first Telegram account used on it. A different Telegram account on the same device is blocked from entering the app. Contact Support if you believe the device match is incorrect.",
-        "5. Selected Paid Tasks & Proof Limit\nOnly selected offers marked as Paid qualify for direct reward payouts. Users must submit clear, genuine screenshot proofs. Fake, edited, or duplicate proofs will be rejected.",
-        "6. Withdrawals via UPI ID & Gift Cards\nOnce a Paid task is verified, rewards can be claimed via enabled payout methods such as UPI ID or Gift Card. Please double-check your payout details—wrong details cannot be reversed once processed.",
-        "7. Eligibility & Compliance\nSome offers require 18+ age verification or KYC (PAN/Aadhaar) on external partner apps. Always read offer instructions carefully before starting."
-      ].join("\n\n");
+        "1. About DealScreen & Acceptance\nDealScreen is a platform that displays third-party promotions, referral opportunities, and selected tasks. By accessing or using the app, you agree to these Terms. If you do not agree, do not use the app. These Terms do not remove any rights that cannot legally be waived.",
+
+        "2. Third-Party Offers & Advertisers\nOffers may be operated by advertisers, partner apps, websites, or affiliate networks and are not necessarily owned or controlled by DealScreen. Their eligibility rules, tracking, availability, reward conditions, and privacy practices may differ. Read the live instructions before starting. DealScreen is not responsible for a partner's independent service, outage, decision, or policy, but we will make reasonable efforts to help route offer-related queries.",
+
+        "3. No Guaranteed Income or Automatic Reward\nDealScreen is not a job, salary, investment, or guaranteed-income service. Displayed rewards are conditional and are not earned merely by viewing, liking, clicking, installing, or starting an offer. A reward becomes eligible only when the stated task conditions are met and the submission or partner conversion is verified and approved. A displayed amount is not a promise of payment where the advertiser has not confirmed the qualifying action.",
+
+        "4. Offer Instructions, Changes & Availability\nOffer details, reward amounts, eligibility, deadlines, and availability may change or end. The instructions shown when you start an offer and the advertiser's applicable terms govern that offer, subject to applicable law. Do not begin if you do not accept its requirements. Where reasonably possible, DealScreen will show material changes; an advertiser's change does not automatically cancel a reward already approved by DealScreen.",
+
+        "5. Task Completion & Proof Submission\nComplete every required step honestly and within the stated time. Submit clear, genuine, unaltered screenshots and accurate answers where requested. A submission marked Pending is still under review and is not an approval. DealScreen may request additional information where reasonably necessary to verify a claim. Do not submit passwords, OTPs, full payment-card details, or unrelated sensitive information as proof.",
+
+        "6. Review, Rejection & Re-submission\nA task may be rejected if its requirements were not met, proof is missing or unreadable, evidence is edited or duplicated, the partner reports an invalid or reversed conversion, or the activity appears fraudulent. Where available, the rejection reason will be shown in the app. If you believe a decision is incorrect, contact Support with your Telegram account details, task name, submission date, and relevant evidence. Reviews may take time and are not guaranteed to result in approval.",
+
+        "7. Prohibited Conduct & Fair Use\nYou must not create or use duplicate or fake accounts, impersonate another person, self-refer, manipulate referrals, use bots or scripts, falsify screenshots, exploit bugs, reverse or cancel qualifying transactions to obtain rewards, or interfere with app/partner tracking. Do not use another person's identity or payout details without authorization. We may investigate suspicious activity and restrict affected Paid tasks or accounts where there are reasonable grounds, while providing a route to request a review.",
+
+        "8. One-Device-One-Telegram-ID Security\nDealScreen uses a device-verification signature to help enforce its One-Device-One-ID rule. A device may be associated with the first Telegram account used on it. A mismatch may trigger a warning or Paid-task restriction and can sometimes be inaccurate due to shared, reset, or changed devices. Switching between Wi-Fi and mobile data is not, by itself, a violation. If you believe a restriction is mistaken, contact Support for manual review. Do not attempt to bypass device checks.",
+
+        "9. Warnings, Restrictions & Account Reviews\nWarnings and restrictions are intended to protect the platform and advertisers from abuse. Reaching the configured warning limit may restrict access to Paid offers pending review; it does not automatically establish that a user committed fraud. We may temporarily hold a disputed reward while checking relevant evidence. We will consider information supplied through Support and correct errors where appropriate.",
+
+        "10. Referrals & Referral Commission\nReferral rewards are subject to the conditions displayed in the Refer & Earn section, including the qualifying action, successful verification, minimum withdrawal amount, and anti-abuse checks. Self-referrals, duplicate accounts, fabricated activity, or referrals that do not meet the stated conditions are not eligible. Referral commission is separate from the referred user's task reward. We may withhold or reverse an unapproved referral credit if the underlying qualifying activity is invalid or reversed, with an explanation where reasonably possible.",
+
+        "11. Withdrawals, Payout Details & Processing\nOnly approved and available balances may be requested for withdrawal, subject to the minimum/maximum limits, enabled methods, and notices displayed in the app. A withdrawal request is not proof that payment has been sent. Requests may undergo identity, fraud, balance, and payout-detail checks. Processing times can vary due to operational or payment-provider delays. Check your UPI ID or gift-card delivery email carefully; contact Support promptly if you notice an error. We will not ask you to share your UPI PIN, OTP, or banking password.",
+
+        "12. Taxes, KYC & Legal Eligibility\nYou are responsible for ensuring that you are legally eligible to participate and for complying with applicable laws, tax obligations, and advertiser requirements. Some third-party offers may require age checks, KYC, or documents such as PAN/Aadhaar on the partner's own platform. Submit such documents only to the relevant trusted provider when required; do not send identity documents to DealScreen Support unless a lawful, clearly explained process requires them.",
+
+        "13. Service Availability, Maintenance & Technical Issues\nWe may update, suspend, or discontinue app features for maintenance, security, legal, or operational reasons. We do not guarantee uninterrupted access or error-free third-party tracking. If a technical issue may have affected a task, contact Support with the relevant details. Do not exploit a bug or rely on an incorrect displayed balance; verified account records and a reasonable investigation will be used to resolve discrepancies.",
+
+        "14. Complaints, Support & Dispute Handling\nFor a task, referral, account restriction, or withdrawal concern, contact the Support link shown in the app and provide enough information for us to investigate. We aim to acknowledge and review genuine complaints within a reasonable time, although response and resolution times may vary. Please allow a reasonable opportunity for review and avoid sending repeated or abusive messages. Nothing in these Terms prevents you from contacting a regulator, consumer forum, payment provider, or other authority, or exercising any statutory right available to you.",
+
+        "15. Limitation & Responsibility\nTo the extent permitted by applicable law, DealScreen is not liable for indirect losses caused by third-party services, advertiser decisions, network failures, or events outside our reasonable control. Nothing in these Terms excludes liability that cannot legally be excluded, including applicable consumer rights, or liability for fraud, wilful misconduct, or other non-excludable matters.",
+
+        "16. Changes to These Terms\nWe may revise these Terms to reflect changes to the app, offers, security, or legal requirements. The latest version will be made available in the app with an updated effective date or version notice where practicable. Material changes may require you to review and accept the updated Terms before continuing.",
+
+        "17. Contact & Governing Law\nUse the Contact Support link in the app for questions or complaints. Applicable law and the competent courts will be determined by the laws governing the service and any mandatory consumer-protection rules that apply to you. If any provision is unenforceable, the remaining provisions continue to apply to the extent permitted by law."
+      ].join("\\n\\n");
     }
 
     function getDefaultPrivacyText() {
       return [
-        "1. Telegram Account Information\nWhat: Your Telegram User ID and display name provided by the Telegram Mini App SDK.\nWhy: To identify your account, track your Paid submissions, and link your withdrawal history securely.",
-        "2. Non-IP Device Verification Signature\nWhat: Basic browser and screen hardware attributes combined into an anonymous device code. We do NOT track your IP address for blocking.\nWhy: To enforce One-Device-One-ID security and stop multi-account abuse without harming normal users on Wi-Fi or mobile data.",
-        "3. In-App Activity & Offer Preferences\nWhat: Offers you view, like, or start, along with their tags.\nWhy: To personalize your For You feed and show relevant offers at the top.",
-        "4. Uploaded Task Proofs & Answers\nWhat: Screenshot images and text responses submitted for Paid tasks.\nWhy: Strictly used to verify task completion before releasing rewards.",
-        "5. Payout Details (UPI ID / Gift Card Contact)\nWhat: Your entered UPI ID or Gmail address when requesting a withdrawal.\nWhy: Used solely to deliver your approved reward. We never sell, rent, or trade your personal data to third parties."
-      ].join("\n\n");
+        "1. Who This Policy Covers\nThis Privacy Policy explains how DealScreen handles information when you use its Telegram Mini App. Third-party advertisers and partner apps may collect information independently under their own privacy policies. Review those policies before participating in an external offer.",
+
+        "2. Telegram Account Information\nWhat: Telegram user identifier and available display name or username supplied through the Telegram Mini App session. Why: To identify your account, associate task submissions and activity, and maintain account and withdrawal records. Do not share your Telegram login codes or account credentials.",
+
+        "3. Device Verification Information\nWhat: A device-verification signature derived from browser, screen, language, platform, time-zone, and related device attributes available to the app. Why: To help enforce One-Device-One-Telegram-ID and detect suspected duplicate-account abuse. The app's stated device check is not based on changes between Wi-Fi and mobile data. Device signatures may be imperfect and can sometimes match shared or changed devices.",
+
+        "4. Offer Activity & Preferences\nWhat: Offer identifiers and activity such as viewed, liked, or started offers and related tags/preferences used by the app. Why: To operate the offer feed, remember preferences, and help display relevant offers. Some preferences may be stored locally in your browser or device.",
+
+        "5. Task Submissions, Proof Images & Answers\nWhat: Task identifiers, task titles, submitted screenshots/images, answers to task questions, submission status, timestamps, and review or rejection information. Why: To review task completion, investigate disputes, prevent duplicate or fraudulent submissions, and maintain task history. Avoid including unrelated personal or sensitive information in screenshots.",
+
+        "6. Wallet, Referral & Withdrawal Records\nWhat: Reward and referral balances, task outcomes, withdrawal amounts, payout method, payout status, and related transaction history. Why: To display account activity, assess eligibility, process payout requests, and investigate discrepancies or suspected abuse.",
+
+        "7. Payout Contact Information\nWhat: UPI ID or email address and gift-card preference entered when requesting a payout. Why: To route an approved payout or gift-card delivery and provide support. Never provide your UPI PIN, OTP, banking password, or card security code. Verify payout details before submitting a request.",
+
+        "8. How Information Is Used & Shared\nWe use information for account operation, task verification, fraud prevention, support, security, payout administration, and legal compliance. Relevant task or conversion information may be shared with the advertiser or partner responsible for verifying an offer, and payout details may be used with the selected payout provider to deliver an approved reward. Those third parties may process information under their own policies. We do not claim that third-party processing is controlled by DealScreen.",
+
+        "9. Storage, Security & Retention\nInformation may be stored in app databases, browser/device storage, or systems used to operate the service. We apply reasonable operational safeguards, but no internet transmission or storage system can be guaranteed completely secure. Records may be retained for as long as reasonably needed for task verification, account history, fraud prevention, support, payout, or legal obligations. The exact retention period may depend on the record and applicable requirements.",
+
+        "10. Your Choices & Requests\nYou may stop using the app and may contact Support to ask about access, correction, or deletion of information, subject to identity verification, technical capability, legal requirements, and records that must be retained for legitimate operational or legal reasons. Removing local browser data may not delete records already stored on service systems.",
+
+        "11. Children's Privacy & Eligibility\nDealScreen is not intended for anyone who is below the minimum age required by applicable law or by a particular offer. Some offers may impose an 18+ requirement or additional KYC conditions. Do not participate in an offer unless you meet its eligibility rules.",
+
+        "12. Policy Updates & Contact\nWe may update this Policy when data practices or legal requirements change. The current version will be shown in the app. For privacy questions or requests, use the Contact Support link and describe the information or account involved. Do not send passwords, OTPs, or unnecessary identity documents."
+      ].join("\\n\\n");
     }
 
     function loadLocalPrefs() {
@@ -2170,7 +2283,7 @@
               ` : ""}
             </div>
             <div class="p-3.5 space-y-2">
-              <h3 class="text-[13px] font-extrabold text-zinc-900 leading-snug line-clamp-2">${escHtml(o.title)}</h3>
+              <h3 class="text-[13px] font-extrabold text-zinc-900 leading-snug line-clamp-2">${formatInlineRichText(o.title)}</h3>
               <div class="flex items-center justify-between gap-2 pt-0.5">
                 <span class="text-[11px] font-bold text-violet-700 truncate">${escHtml(o.sourceName || "DealScreen")}</span>
                 <div class="flex items-center gap-3 shrink-0 text-[11px] font-bold text-zinc-500">
@@ -2462,7 +2575,7 @@
         const linesHtml = String(stepObj.text || "")
           .split("\n")
           .filter(Boolean)
-          .map((line) => `<p class="text-xs font-medium text-zinc-700 leading-relaxed">${escHtml(line)}</p>`)
+          .map((line) => renderFormattedLine(line, "text-xs font-medium text-zinc-700 leading-relaxed"))
           .join("");
         const btnLabel = stepObj.buttonLabel || "Open Link";
         const btnHtml = stepObj.buttonUrl ? `
@@ -2607,7 +2720,7 @@
           <div class="flex items-start gap-3.5">
             <img src="${escHtml(offer.logoUrl)}" onerror="this.src='https://placehold.co/120x120/4c1d95/ffffff?text=DS'" alt="${escHtml(offer.title)}" class="w-14 h-14 rounded-2xl object-cover shrink-0 border border-zinc-200/80 shadow-xs" />
             <div class="min-w-0 flex-1 space-y-1.5">
-              <h1 class="text-[15px] font-black text-zinc-900 leading-snug">${escHtml(offer.title)}</h1>
+              <h1 class="text-[15px] font-black text-zinc-900 leading-snug">${formatInlineRichText(offer.title)}</h1>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[11px] font-bold text-zinc-500">Source: <strong class="text-violet-700">${escHtml(offer.sourceName || "DealScreen")}</strong></span>
                 ${offer.isPaid ? `
@@ -3967,7 +4080,7 @@
               <h3 class="text-xs font-black text-zinc-900 leading-snug">${escHtml(heading.replace(/^\d+\.\s*/, ""))}</h3>
             </div>
             <div class="pl-4 space-y-1.5 text-xs text-zinc-600 leading-relaxed font-medium">
-              ${bodyLines.map((l) => `<p>${escHtml(l)}</p>`).join("")}
+              ${bodyLines.map((l) => renderFormattedLine(l, "text-xs text-zinc-600 leading-relaxed font-medium")).join("")}
             </div>
           </div>
         `;
