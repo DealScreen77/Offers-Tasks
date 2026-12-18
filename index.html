@@ -3521,6 +3521,15 @@
       const successCount = (state.referrals || []).filter(r => r.status === "completed" || r.status === "rewarded").length;
       const countEl = $("referral-success-count");
       if (countEl) countEl.textContent = String(successCount);
+      
+      const triggerBtn = $("referral-withdraw-trigger-btn");
+if (triggerBtn) {
+  const hasSuccessfulReferral = successCount >= 1;
+  triggerBtn.className = hasSuccessfulReferral
+    ? "mt-3.5 w-full py-3 rounded-2xl bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-black shadow-md flex items-center justify-center gap-2 active:scale-[0.99] transition"
+    : "mt-3.5 w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2 active:scale-[0.99] transition";
+}
+      
       const historyCount = $("referral-history-count");
       if (historyCount) historyCount.textContent = (state.referrals || []).length + " referrals";
 
