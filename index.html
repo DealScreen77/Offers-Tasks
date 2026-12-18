@@ -3592,7 +3592,7 @@ if (triggerBtn) {
       const available = Math.max(0, balance - alreadyPending);
       const fail = (message) => { if (errEl) { errEl.textContent = message; errEl.classList.remove("hidden"); } };
       if (errEl) errEl.classList.add("hidden");
-      if (!Number.isFinite(amount) || amount < 50) return fail("Minimum referral withdrawal is ₹50.");
+      if (!Number.isFinite(amount) || amount < 50) return fail("Minimum withdrawal is ₹50.");
       if (amount > available) return fail("Your available referral balance is ₹" + available.toFixed(0) + ".");
       if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(upi)) return fail("Enter a valid UPI ID, for example name@okaxis.");
       if (btn) { btn.disabled = true; btn.textContent = "Submitting…"; }
