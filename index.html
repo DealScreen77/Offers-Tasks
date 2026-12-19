@@ -2821,9 +2821,9 @@
               <span class="w-7 h-7 rounded-xl hl-gradient text-white flex items-center justify-center text-xs">
                 <i class="fa-solid fa-list-check"></i>
               </span>
-              <span class="text-xs font-black uppercase tracking-wider text-zinc-800">How to Complete${!offer.isPaid ? " — Steps" : ""}</span>
+              <span class="text-xs font-black uppercase tracking-wider text-zinc-800">How to Complete</span>
             </div>
-            <span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-extrabold">${offer.isPaid && Number(offer.paidAmount) > 0 ? `₹${escHtml(offer.paidAmount)}` : "Free Offer"}</span>
+            ${offer.isPaid && Number(offer.paidAmount) > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-extrabold">₹${escHtml(offer.paidAmount)}</span>` : ""}
           </div>
           <div class="space-y-2.5">
             ${stepsHtml}
