@@ -158,7 +158,7 @@
     <main id="tab-explore" class="flex-1 px-4 pt-3.5 space-y-3.5">
 
       <!-- Trending Auto-Swipe Banner Carousel -->
-      <section id="banner-section" class="space-y-2">
+      <section id="banner-section" class="space-y-2 -mx-2">
         <div id="banner-viewport" class="banner-viewport relative overflow-hidden rounded-3xl shadow-sm border border-violet-900/15 bg-violet-950 cursor-grab active:cursor-grabbing">
           <div id="banner-track" class="flex transition-transform duration-500 ease-out"></div>
           <div id="banner-dots" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10"></div>
@@ -173,7 +173,7 @@
 
       <!-- Latest / Paid / Sort / Filter Controls -->
       <section class="relative flex items-center gap-1.5">
-        <button id="home-latest-btn" onclick="setHomeOfferMode('latest')" class="shrink-0 px-3 py-2 rounded-xl bg-blue-900 text-white text-[11px] font-extrabold">Latest Offers</button>
+        <button id="home-latest-btn" onclick="setHomeOfferMode('latest')" class="shrink-0 px-3 py-2 rounded-xl bg-blue-900 text-white text-[11px] font-extrabold inline-flex items-center gap-1.5"><i class="fa-solid fa-bolt text-[10px]"></i><span>Latest Offers</span></button>
         <button id="home-paid-btn" onclick="setHomeOfferMode('paid')" class="shrink-0 px-3 py-2 rounded-xl bg-white border border-zinc-200 text-zinc-700 text-[11px] font-extrabold">₹ Paid Offers</button>
         <div class="relative shrink-0">
           <button onclick="toggleSortMenu()" id="sort-menu-btn" aria-label="Sort offers" class="w-9 h-9 rounded-xl bg-blue-900 text-white flex items-center justify-center"><i class="fa-solid fa-arrow-down-wide-short text-xs"></i></button>
@@ -266,7 +266,9 @@
     </main>
 
     <!-- ==================== TAB 3: PROFILE ==================== -->
-    <main id="tab-profile" class="hidden flex-1 px-4 pt-4 space-y-4">
+    <main id="tab-profile" class="hidden flex-1 px-4 pt-4 pb-6 flex flex-col gap-4">
+      <!-- Above-the-fold wrapper: expands to fill screen height above the 2 bottom nav boxes -->
+      <div class="min-h-[calc(100vh-6.25rem)] flex flex-col justify-between gap-4">
       <!-- Profile Identity Card -->
       <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 flex items-center gap-3.5">
         <div class="w-14 h-14 rounded-2xl hl-gradient text-violet-300 flex items-center justify-center text-lg font-black shrink-0 shadow-md shadow-violet-950/20" id="profile-avatar">U</div>
@@ -296,8 +298,8 @@
       </button>
 
       <!-- Quick Links (Terms & Conditions, Privacy Policy, Telegram, Support) -->
-      <div class="vibe-card rounded-3xl border border-zinc-200/90 overflow-hidden divide-y divide-zinc-100">
-        <button onclick="openLegalPage('terms-page')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
+      <div class="vibe-card rounded-3xl border border-zinc-200/90 overflow-hidden divide-y divide-zinc-100 flex-1 flex flex-col justify-between">
+        <button onclick="openLegalPage('terms-page')" class="w-full flex-1 px-4 py-4 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
           <div class="flex items-center gap-3">
             <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-file-contract"></i></span>
             <span class="text-xs font-extrabold text-zinc-800">Terms & Conditions</span>
@@ -305,7 +307,7 @@
           <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400"></i>
         </button>
 
-        <button onclick="openLegalPage('privacy-page')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
+        <button onclick="openLegalPage('privacy-page')" class="w-full flex-1 px-4 py-4 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
           <div class="flex items-center gap-3">
             <span class="w-8 h-8 rounded-xl bg-violet-100/80 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-user-shield"></i></span>
             <span class="text-xs font-extrabold text-zinc-800">Privacy Policy</span>
@@ -313,7 +315,7 @@
           <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400"></i>
         </button>
 
-        <button onclick="openTelegramChannel()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
+        <button onclick="openTelegramChannel()" class="w-full flex-1 px-4 py-4 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
           <div class="flex items-center gap-3">
             <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xs"><i class="fa-brands fa-telegram"></i></span>
             <span class="text-xs font-extrabold text-zinc-800">Join Telegram Channel</span>
@@ -321,7 +323,7 @@
           <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-zinc-400"></i>
         </button>
 
-        <button onclick="openSupportLink()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
+        <button onclick="openSupportLink()" class="w-full flex-1 px-4 py-4 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
           <div class="flex items-center gap-3">
             <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-headset"></i></span>
             <span class="text-xs font-extrabold text-zinc-800">Contact Support</span>
@@ -330,7 +332,9 @@
         </button>
       </div>
 
-      <!-- One-Device-One-ID Security Card (Auto-collapses on tab leave) -->
+      </div>
+
+      <!-- One-Device-One-ID Security Card (Shown after scrolling down / sliding) -->
       <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2.5">
         <button onclick="toggleDeviceProtection()" class="w-full flex items-center justify-between gap-2 text-left">
           <div class="text-xs font-black text-zinc-800 flex items-center gap-1.5">
@@ -2070,8 +2074,15 @@
       const menu = $("sort-menu");
       const latestBtn = $("home-latest-btn");
       const paidBtn = $("home-paid-btn");
-      if (latestBtn) latestBtn.className = "shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold " + (ui.homeOfferMode === "latest" ? "bg-blue-900 text-white" : "bg-white border border-zinc-200 text-zinc-700");
-      if (paidBtn) paidBtn.className = "shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold " + (ui.homeOfferMode === "paid" ? "bg-blue-900 text-white" : "bg-white border border-zinc-200 text-zinc-700");
+      if (latestBtn) latestBtn.className = "shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 " + (ui.homeOfferMode === "latest" ? "bg-blue-900 text-white" : "bg-white border border-zinc-200 text-zinc-700");
+      const hasWithdrawablePaidOffer = (state.offers || []).some((o) => !!o.isPaid && isWithdrawAllowedForOffer(o));
+      if (paidBtn) {
+        paidBtn.classList.toggle("hidden", !hasWithdrawablePaidOffer);
+        paidBtn.className = (hasWithdrawablePaidOffer ? "" : "hidden ") + "shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold " + (ui.homeOfferMode === "paid" ? "bg-blue-900 text-white" : "bg-white border border-zinc-200 text-zinc-700");
+      }
+      if (!hasWithdrawablePaidOffer && ui.homeOfferMode === "paid") {
+        ui.homeOfferMode = "latest";
+      }
       if (menu) menu.innerHTML = getHomeSortOptions().map(opt => `<button onclick="setSortBy('${opt.id}')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-bold ${ui.sortBy === opt.id ? 'bg-blue-900 text-white' : 'text-zinc-700 hover:bg-zinc-100'}">${opt.label}</button>`).join("");
     }
 
