@@ -2076,7 +2076,7 @@
       const menu = $("sort-menu");
       const latestBtn = $("home-latest-btn");
       const paidBtn = $("home-paid-btn");
-      const isFilteringOrSorting = (ui.sortBy !== "latest") || (ui.filters.subject !== "all") || (ui.filters.type !== "all") || (ui.filters.elig !== "all") || (ui.selectedSubject !== "all") || (ui.selectedSubsection !== "all") || !!ui.searchQuery;
+      const isFilteringOrSorting = (ui.sortBy !== "latest") || (ui.filters.subject !== "all") || (ui.filters.type !== "all") || (ui.filters.elig !== "all") || !!ui.searchQuery;
       const isLatestActive = (ui.homeOfferMode === "latest") && !isFilteringOrSorting;
       if (latestBtn) latestBtn.className = "shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 " + (isLatestActive ? "bg-blue-900 text-white" : "bg-white border border-zinc-200 text-zinc-700");
       const hasWithdrawablePaidOffer = (state.offers || []).some((o) => !!o.isPaid && isWithdrawAllowedForOffer(o));
