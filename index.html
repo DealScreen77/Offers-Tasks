@@ -21,17 +21,17 @@
     body { overflow-x: hidden; background-color: #0c0519; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .glass { background: #faf9fd; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-    .vibe-card { background: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
-    .hl-gradient { background: #e5e7eb; }
-    .refer-gradient { background: #e8f4f0; }
+    .glass { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .vibe-card { background: linear-gradient(180deg, #ffffff 0%, #f9f7fe 100%); box-shadow: 0 10px 28px -14px rgba(109, 40, 217, 0.16); }
+    .hl-gradient { background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%); }
+    .refer-gradient { background: linear-gradient(135deg, #047857 0%, #0d9488 55%, #10b981 100%); }
     .banner-viewport { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
     @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     .animate-slide-up { animation: slideUp 0.22s ease-out forwards; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .animate-fade-in { animation: fadeIn 0.18s ease-out forwards; }
     @keyframes profileWithdrawalPulse { 0%, 100% { opacity: 1; } 50% { opacity: .48; } }
-    /* removed: animate-profile-withdrawal-alert - no pulsing on static elements */
+    .animate-profile-withdrawal-alert { animation: profileWithdrawalPulse 1.35s ease-in-out infinite; }
   </style>
 </head>
 <body class="bg-[#F7F6FA] text-stone-900 min-h-screen antialiased">
@@ -45,7 +45,7 @@
     <div aria-hidden="true" class="absolute inset-0 opacity-20 pointer-events-none" style="background-image:radial-gradient(rgba(255,255,255,0.25) 1px,transparent 1px);background-size:24px 24px;"></div>
 
     <div class="relative z-10 w-full max-w-xs text-center">
-      <div id="tg-gate-loading" class="rounded-xl border border-white/15 bg-white/[0.06] backdrop-blur-xl px-8 py-8 shadow-2xl shadow-black/60 space-y-8 animate-fade-in">
+      <div id="tg-gate-loading" class="rounded-[2rem] border border-white/15 bg-white/[0.06] backdrop-blur-xl px-6 py-8 shadow-2xl shadow-black/60 space-y-6 animate-fade-in">
         <!-- Central Squircle Logo -->
         <div class="relative mx-auto w-24 h-24 rounded-3xl flex items-center justify-center shadow-xl shadow-violet-950/70 ring-1 ring-white/25 overflow-hidden"
              style="background:linear-gradient(145deg,#7c3aed,#4c1d95 65%,#1e0b36);">
@@ -59,33 +59,33 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="text-2xl font-semibold text-white">Deal<span class="text-zinc-300">Screen</span></div>
+          <div class="text-2xl font-black tracking-tight text-white">Deal<span class="text-emerald-300">Screen</span></div>
           <p id="gate-tagline-text" class="text-xs font-medium text-violet-200/80">Curated offers &amp; instant rewards</p>
         </div>
 
         <!-- Clean Spinner Loader -->
         <div class="flex items-center justify-center pt-1">
-          <div id="gate-spinner" class="w-9 h-9 rounded-full border-[3px] border-white/15 border-t-emerald-300"></div>
+          <div id="gate-spinner" class="w-9 h-9 rounded-full border-[3px] border-white/15 border-t-emerald-300 animate-spin"></div>
         </div>
       </div>
 
-      <div id="tg-gate-blocked" class="hidden p-6 rounded-3xl border border-white/15 bg-white/10 backdrop-blur-xl space-y-6 shadow-2xl">
+      <div id="tg-gate-blocked" class="hidden p-5 rounded-3xl border border-white/15 bg-white/10 backdrop-blur-xl space-y-4 shadow-2xl">
         <div class="space-y-2">
-          <span class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-white/10 text-emerald-200 text-sm font-medium tracking-wider">
-            <i class="luci-telegram"></i> Telegram Mini App
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-emerald-200 text-[10px] font-black uppercase tracking-wider">
+            <i class="fa-brands fa-telegram"></i> Telegram Mini App
           </span>
-          <h1 class="text-xl font-semibold text-zinc-900 tracking-tight">Open in Telegram</h1>
+          <h1 class="text-xl font-black tracking-tight">Open in Telegram</h1>
           <p id="tg-gate-reason" class="text-xs text-violet-100/85 font-medium leading-relaxed">
             For your account security, DealScreen only works inside the official Telegram Mini App.
           </p>
         </div>
         <a href="https://t.me/Dealsscreenbot" target="_blank" rel="noopener noreferrer"
-          class="w-full py-3.5 rounded-2xl bg-violet-700 text-white text-sm font-medium shadow-lg flex items-center justify-center gap-2 transition">
-          <i class="luci-telegram text-base"></i>
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-500 to-violet-700 text-white text-sm font-black shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-telegram text-base"></i>
           <span>Open in Telegram</span>
         </a>
         <button onclick="retryTelegramAuth()" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-extrabold transition">
-          <i class="luci-rotate-right mr-1.5 text-emerald-300"></i>Retry Verification
+          <i class="fa-solid fa-rotate-right mr-1.5 text-emerald-300"></i>Retry Verification
         </button>
       </div>
     </div>
@@ -95,9 +95,9 @@
   <div id="maintenance-screen" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] flex items-center justify-center p-5">
     <div class="w-full max-w-sm vibe-card rounded-3xl p-6 border border-amber-200 text-center space-y-3.5 animate-slide-up">
       <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-xl">
-        <i class="luci-wrench"></i>
+        <i class="fa-solid fa-wrench"></i>
       </div>
-      <h2 class="text-base font-semibold text-zinc-900">Scheduled Maintenance</h2>
+      <h2 class="text-base font-black text-zinc-900">Scheduled Maintenance</h2>
       <p id="maintenance-msg" class="text-xs text-zinc-600 font-medium leading-relaxed">
         DealScreen is undergoing quick maintenance. Please check back in a few minutes.
       </p>
@@ -110,7 +110,7 @@
     <header id="app-header" class="sticky top-0 z-30 glass border-b border-zinc-200/90 px-4 py-3">
       <div class="flex items-center justify-between gap-2">
         <button onclick="switchTab('explore')" class="flex items-center gap-2.5 text-left group">
-          <div id="brand-logo-wrap" class="w-9 h-9 rounded-2xl bg-zinc-200 flex items-center justify-center shadow-md ring-1 ring-zinc-300/30 transition overflow-hidden">
+          <div id="brand-logo-wrap" class="w-9 h-9 rounded-2xl hl-gradient flex items-center justify-center shadow-md shadow-violet-950/25 ring-1 ring-violet-300/30 group-active:scale-95 transition overflow-hidden">
             <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" aria-hidden="true">
               <defs>
                 <linearGradient id="dpLogoGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
@@ -124,31 +124,31 @@
             </svg>
           </div>
           <div>
-            <div id="brand-title-text" class="text-sm font-black tracking-tight text-zinc-900 leading-none">Deal<span class="text-zinc-700">Screen</span></div>
+            <div id="brand-title-text" class="text-sm font-black tracking-tight text-zinc-900 leading-none">Deal<span class="text-violet-600">Screen</span></div>
           </div>
         </button>
 
         <div class="flex items-center gap-2">
           <!-- Search Button -->
           <button onclick="toggleSearchBar()" id="header-search-btn" aria-label="Search" class="w-9 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/80 flex items-center justify-center transition">
-            <i class="luci-magnifying-glass text-xs"></i>
+            <i class="fa-solid fa-magnifying-glass text-xs"></i>
           </button>
 
           <!-- Paid Section Button -->
-          <button onclick="switchTab('paid')" id="header-paid-btn" class="relative px-4 h-9 rounded-xl hl-gradient hover:opacity-95 text-white text-xs font-extrabold flex items-center gap-2 shadow-md shadow-violet-950/20 transition">
-            <i class="luci-wallet text-sm text-violet-300"></i>
+          <button onclick="switchTab('paid')" id="header-paid-btn" class="relative px-3.5 h-9 rounded-xl hl-gradient hover:opacity-95 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md shadow-violet-950/20 transition">
+            <i class="fa-solid fa-wallet text-[11px] text-violet-300"></i>
             <span id="header-paid-label">Paid</span>
           </button>
         </div>
       </div>
 
       <!-- Collapsible Search Bar -->
-      <div id="search-bar-wrap" class="hidden mt-3 animate-fade-in">
+      <div id="search-bar-wrap" class="hidden mt-2.5 animate-fade-in">
         <div class="relative">
-          <i class="luci-magnifying-glass text-violet-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="search-input" type="text" oninput="handleSearchInput(this.value)" placeholder="Search offers, apps, sources..." class="w-full pl-10 pr-10 py-3 rounded-2xl bg-white border border-zinc-200 text-xs font-medium text-zinc-800 focus:outline-none focus:ring-2 focus:ring-violet-500/35" />
+          <i class="fa-solid fa-magnifying-glass text-violet-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" oninput="handleSearchInput(this.value)" placeholder="Search offers, apps, sources..." class="w-full pl-9 pr-9 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-medium text-zinc-800 focus:outline-none focus:ring-2 focus:ring-violet-500/35" />
           <button onclick="clearSearch()" id="search-clear-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-violet-600 text-xs">
-            <i class="luci-circle-xmark"></i>
+            <i class="fa-solid fa-circle-xmark"></i>
           </button>
         </div>
       </div>
@@ -173,15 +173,15 @@
 
       <!-- Latest / Paid / Sort / Filter Controls -->
       <section class="relative flex items-center gap-1.5">
-        <button id="home-latest-btn" onclick="setHomeOfferMode('latest')" class="shrink-0 px-3 py-2 rounded-xl bg-blue-900 text-white text-sm font-extrabold inline-flex items-center gap-1.5"><i class="luci-bolt text-sm"></i><span>Latest Offers</span></button>
-        <button id="home-paid-btn" onclick="setHomeOfferMode('paid')" class="shrink-0 px-3 py-2 rounded-xl bg-white border border-zinc-200 text-zinc-700 text-sm font-extrabold">₹ Paid Offers</button>
+        <button id="home-latest-btn" onclick="setHomeOfferMode('latest')" class="shrink-0 px-3 py-2 rounded-xl bg-blue-900 text-white text-[11px] font-extrabold inline-flex items-center gap-1.5"><i class="fa-solid fa-bolt text-[10px]"></i><span>Latest Offers</span></button>
+        <button id="home-paid-btn" onclick="setHomeOfferMode('paid')" class="shrink-0 px-3 py-2 rounded-xl bg-white border border-zinc-200 text-zinc-700 text-[11px] font-extrabold">₹ Paid Offers</button>
         <div class="ml-auto flex items-center gap-1.5 shrink-0">
           <div class="relative shrink-0">
-            <button onclick="toggleSortMenu()" id="sort-menu-btn" aria-label="Sort offers" class="w-9 h-9 rounded-xl bg-blue-900 text-white flex items-center justify-center"><i class="luci-arrow-down-wide-short text-xs"></i></button>
+            <button onclick="toggleSortMenu()" id="sort-menu-btn" aria-label="Sort offers" class="w-9 h-9 rounded-xl bg-blue-900 text-white flex items-center justify-center"><i class="fa-solid fa-arrow-down-wide-short text-xs"></i></button>
             <div id="sort-menu" class="hidden absolute right-0 top-11 z-30 min-w-40 p-1.5 rounded-xl bg-white border border-zinc-200 shadow-xl space-y-0.5"></div>
           </div>
-          <button onclick="openFilterModal()" id="open-filter-btn" class="shrink-0 px-3 py-2 rounded-xl bg-violet-100/90 border border-violet-300 text-zinc-900 text-sm font-extrabold flex items-center gap-1.5 shadow-xs hover:bg-violet-200/90 transition">
-          <i class="luci-sliders text-violet-700 text-[10px]"></i><span>Filter</span>
+          <button onclick="openFilterModal()" id="open-filter-btn" class="shrink-0 px-3 py-2 rounded-xl bg-violet-100/90 border border-violet-300 text-zinc-900 text-[11px] font-extrabold flex items-center gap-1.5 shadow-xs hover:bg-violet-200/90 transition">
+          <i class="fa-solid fa-sliders text-violet-700 text-[10px]"></i><span>Filter</span>
           <span id="active-filter-count" class="hidden px-1.5 py-0.5 rounded-full bg-violet-600 text-white text-[9px] font-black leading-none">0</span>
         </button>
         </div>
@@ -201,24 +201,24 @@
     <main id="tab-paid" class="hidden flex-1 px-4 pt-4 space-y-4">
       <div class="flex items-center gap-3">
         <button onclick="switchTab('explore')" aria-label="Back" class="w-9 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 flex items-center justify-center shrink-0 transition">
-          <i class="luci-arrow-left text-sm"></i>
+          <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
         <div>
           <h1 class="text-base font-black text-zinc-900 tracking-tight">Paid Tasks</h1>
-          <p class="text-sm font-medium text-zinc-500">Track submissions, verifications & payouts</p>
+          <p class="text-[11px] font-medium text-zinc-500">Track submissions, verifications & payouts</p>
         </div>
       </div>
 
       <!-- Global Red Alert Notice -->
       <div id="paid-global-alert" class="hidden p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-start gap-2.5">
-        <i class="luci-triangle-exclamation text-red-600 mt-0.5 shrink-0"></i>
+        <i class="fa-solid fa-triangle-exclamation text-red-600 mt-0.5 shrink-0"></i>
         <span id="paid-global-alert-text" class="leading-relaxed"></span>
       </div>
 
       <!-- Account / Device Blocked from Paid Offers Banner -->
       <div id="paid-blocked-banner" class="hidden p-5 rounded-3xl bg-red-50 border border-red-200 text-center space-y-2.5">
         <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto text-lg">
-          <i class="luci-shield-halved"></i>
+          <i class="fa-solid fa-shield-halved"></i>
         </div>
         <h2 class="text-sm font-black text-red-800">Paid Section Restricted</h2>
         <p id="paid-blocked-reason" class="text-xs text-red-700 leading-relaxed font-medium">
@@ -232,9 +232,9 @@
       <!-- Paid Sub-Tabs: Pending, Completed, Rejected -->
       <div id="paid-tabs-wrap" class="space-y-3">
         <div class="grid grid-cols-3 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
-          <button onclick="setPaidSubTab('pending')" id="ptab-pending" class="py-2 rounded-xl text-sm font-extrabold transition">Pending</button>
-          <button onclick="setPaidSubTab('completed')" id="ptab-completed" class="py-2 rounded-xl text-sm font-extrabold transition">Completed</button>
-          <button onclick="setPaidSubTab('rejected')" id="ptab-rejected" class="py-2 rounded-xl text-sm font-extrabold transition">Rejected</button>
+          <button onclick="setPaidSubTab('pending')" id="ptab-pending" class="py-2 rounded-xl text-[11px] font-extrabold transition">Pending</button>
+          <button onclick="setPaidSubTab('completed')" id="ptab-completed" class="py-2 rounded-xl text-[11px] font-extrabold transition">Completed</button>
+          <button onclick="setPaidSubTab('rejected')" id="ptab-rejected" class="py-2 rounded-xl text-[11px] font-extrabold transition">Rejected</button>
         </div>
 
         <div id="paid-list" class="space-y-3 pb-4"></div>
@@ -245,12 +245,12 @@
     <main id="tab-profile" class="hidden flex-1 px-4 pt-4 space-y-4">
       <!-- Profile Identity Card -->
       <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 flex items-center gap-3.5">
-        <div class="w-14 h-14 rounded-2xl bg-zinc-200 flex items-center justify-center text-lg font-semibold shrink-0 shadow-md ring-1 ring-zinc-300/30" id="profile-avatar">U</div>
+        <div class="w-14 h-14 rounded-2xl hl-gradient text-violet-300 flex items-center justify-center text-lg font-black shrink-0 shadow-md shadow-violet-950/20" id="profile-avatar">U</div>
         <div class="min-w-0 flex-1">
           <div class="text-sm font-black text-zinc-900 truncate" id="profile-name">Telegram User</div>
-          <div class="text-sm font-semibold text-zinc-500 mt-0.5" id="profile-tg-id">ID: --</div>
-          <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-bold" id="profile-device-badge">
-            <i class="luci-shield-halved"></i> Device Verified
+          <div class="text-[11px] font-semibold text-zinc-500 mt-0.5" id="profile-tg-id">ID: --</div>
+          <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold" id="profile-device-badge">
+            <i class="fa-solid fa-shield-halved"></i> Device Verified
           </div>
         </div>
       </div>
@@ -263,59 +263,56 @@
           <div class="text-[11px] font-bold text-violet-700">Paid Tasks</div>
           <div class="text-xl font-black text-zinc-900 mt-1" id="stat-paid-done">0</div>
         </div>
-        <div class="vibe-card rounded-3xl p-4 border border-zinc-200/80 bg-white">
+        <div class="vibe-card rounded-3xl p-4 border border-violet-200/80 bg-gradient-to-br from-white to-violet-50/60">
           <div class="text-[11px] font-bold text-violet-700">Total Withdrawn</div>
           <div class="text-xl font-black text-emerald-600 mt-1" id="stat-total-withdrawn">₹0</div>
         </div>
       </div>
 
       <!-- Compact Earnings History Button Below Stats Row -->
-      <button onclick="openEarningsHistoryPage()" class="w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-violet-50/70 border border-violet-200/90 text-zinc-900 text-xs font-extrabold shadow-2xs flex items-center justify-between transition">
-  <i class="luci-clock-rotate-left"></i>
-  <span>Earnings History</span>
-</button>
+      <button onclick="openEarningsHistoryPage()" class="w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-violet-50/70 border border-violet-200/90 text-zinc-900 text-xs font-extrabold shadow-2xs flex items-center justify-between transition active:scale-[0.99]">
         <span class="flex items-center gap-2">
           <span class="w-6 h-6 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center text-[11px]">
-            <i class="luci-clock-rotate-left"></i>
+            <i class="fa-solid fa-clock-rotate-left"></i>
           </span>
           <span>Earnings History</span>
         </span>
         <span class="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700">
           <span>View</span>
-          <i class="luci-chevron-right text-xs"></i>
+          <i class="fa-solid fa-chevron-right text-[9px]"></i>
         </span>
       </button>
 
       <!-- Refer & Earn Card (Above Terms & Conditions with Emerald/Teal Gradient) -->
-      <button onclick="openReferralPage()" class="w-full text-left rounded-3xl p-4 bg-emerald-600 text-white shadow-lg shadow-emerald-950/20 flex items-center justify-between gap-3 transition">
+      <button onclick="openReferralPage()" class="w-full text-left rounded-3xl p-4 refer-gradient text-white shadow-lg shadow-emerald-950/20 flex items-center justify-between gap-3 active:scale-[0.99] transition">
         <div class="flex items-center gap-3 min-w-0">
           <span class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-            <i class="luci-user-plus text-lg text-emerald-100"></i>
+            <i class="fa-solid fa-user-plus text-lg text-emerald-100"></i>
           </span>
           <span class="min-w-0">
             <span class="block text-sm font-black">Refer &amp; Earn</span>
             <span class="block text-[10px] font-semibold text-emerald-50/90 mt-0.5">Earn ₹50 when your friend completes a verified Paid task</span>
           </span>
         </div>
-        <i class="luci-chevron-right text-xs text-white/85"></i>
+        <i class="fa-solid fa-chevron-right text-xs text-white/85"></i>
       </button>
 
       <!-- Quick Links (Terms & Conditions, Privacy Policy, Telegram, Support) -->
       <div class="vibe-card rounded-3xl border border-zinc-200/90 overflow-hidden divide-y divide-zinc-100">
         <button onclick="openLegalPage('terms-page')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
           <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs"><i class="luci-file-contract"></i></span>
+            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-file-contract"></i></span>
             <span class="text-xs font-extrabold text-zinc-800">Terms & Conditions</span>
           </div>
-          <i class="luci-chevron-right text-[10px] text-zinc-400"></i>
+          <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400"></i>
         </button>
 
         <button onclick="openLegalPage('privacy-page')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
           <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-violet-100/80 text-violet-700 flex items-center justify-center text-xs"><i class="luci-user-shield"></i></span>
+            <span class="w-8 h-8 rounded-xl bg-violet-100/80 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-user-shield"></i></span>
             <span class="text-xs font-extrabold text-zinc-800">Privacy Policy</span>
           </div>
-          <i class="luci-chevron-right text-[10px] text-zinc-400"></i>
+          <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400"></i>
         </button>
 
         <button onclick="openTelegramChannel()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
@@ -323,15 +320,15 @@
             <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xs"><i class="fa-brands fa-telegram"></i></span>
             <span class="text-xs font-extrabold text-zinc-800">Join Telegram Channel</span>
           </div>
-          <i class="luci-arrow-up-right-from-square text-[10px] text-zinc-400"></i>
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-zinc-400"></i>
         </button>
 
         <button onclick="openSupportLink()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
           <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs"><i class="luci-headset"></i></span>
+            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-headset"></i></span>
             <span class="text-xs font-extrabold text-zinc-800">Contact Support</span>
           </div>
-          <i class="luci-arrow-up-right-from-square text-[10px] text-zinc-400"></i>
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-zinc-400"></i>
         </button>
       </div>
 
@@ -339,7 +336,7 @@
       <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2.5">
         <button onclick="toggleDeviceProtection()" class="w-full flex items-center justify-between gap-2 text-left">
           <div class="text-xs font-black text-zinc-800 flex items-center gap-1.5">
-            <i class="luci-fingerprint text-violet-600"></i> Device Protection
+            <i class="fa-solid fa-fingerprint text-violet-600"></i> Device Protection
           </div>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-violet-50 text-violet-700 text-[10px] font-extrabold">
             <span id="device-expand-label">Expand</span>
@@ -348,15 +345,15 @@
         </button>
         <div id="device-protection-body" class="hidden space-y-2.5 pt-2 border-t border-zinc-100 animate-fade-in">
           <div class="flex items-center justify-between">
-            <span class="text-sm font-bold text-zinc-500">Device ID</span>
-            <span class="text-sm font-bold text-violet-600" id="device-fp-short">--</span>
+            <span class="text-[11px] font-bold text-zinc-500">Device ID</span>
+            <span class="text-[10px] font-bold text-violet-600" id="device-fp-short">--</span>
           </div>
-          <p class="text-sm text-zinc-500 leading-relaxed">
+          <p class="text-[11px] text-zinc-500 leading-relaxed">
             One-Device-One-ID is active. Switching Wi-Fi or mobile data never flags genuine users.
           </p>
           <div class="flex items-center justify-between pt-1">
-            <span class="text-sm font-bold text-zinc-600">Warnings: <strong id="device-warn-count" class="text-zinc-900">0 / 3</strong></span>
-            <span class="text-sm font-bold text-emerald-600"><i class="luci-lock mr-1"></i>Protected</span>
+            <span class="text-[11px] font-bold text-zinc-600">Warnings: <strong id="device-warn-count" class="text-zinc-900">0 / 3</strong></span>
+            <span class="text-[10px] font-bold text-emerald-600"><i class="fa-solid fa-lock mr-1"></i>Protected</span>
           </div>
         </div>
       </div>
@@ -365,11 +362,11 @@
     <!-- Bottom Navigation (Explore & Profile only; Paid is in Header) -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass border-t border-zinc-200/90 p-1.5 grid grid-cols-2 gap-1.5 z-30">
       <button onclick="switchTab('explore')" id="nav-explore" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl transition">
-        <i class="luci-compass text-base"></i>
+        <i class="fa-solid fa-compass text-base"></i>
         <span id="nav-explore-label" class="text-[10px] font-extrabold">Explore</span>
       </button>
       <button onclick="switchTab('profile')" id="nav-profile" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl transition">
-        <i class="luci-user text-base"></i>
+        <i class="fa-solid fa-user text-base"></i>
         <span id="nav-profile-label" class="text-[10px] font-extrabold">Profile</span>
       </button>
     </nav>
@@ -381,12 +378,12 @@
       <!-- Top Bar -->
       <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
         <button onclick="closeTaskDetail()" class="w-9 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 flex items-center justify-center text-violet-700 transition">
-          <i class="luci-arrow-left text-sm"></i>
+          <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
-        <span class="text-sm font-extrabold text-zinc-700">Offer Details</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Offer Details</span>
         <div id="detail-social-actions" class="flex items-center gap-1.5" style="display:none;">
           <button onclick="shareCurrentTask()" aria-label="Share this task" title="Share task" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 flex items-center justify-center text-emerald-700 transition">
-            <i class="luci-share-nodes text-xs"></i>
+            <i class="fa-solid fa-share-nodes text-xs"></i>
           </button>
           <button onclick="toggleLikeCurrentDetail()" class="px-3 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 flex items-center gap-1.5 text-xs font-bold text-zinc-700 transition">
             <i id="detail-like-icon" class="fa-regular fa-heart text-zinc-500"></i>
@@ -409,25 +406,25 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-sm font-black text-zinc-900">Filter Offers</h3>
-          <p class="text-sm font-medium text-zinc-500">Narrow down offers by category, reward type, or tags</p>
+          <p class="text-[11px] font-medium text-zinc-500">Narrow down offers by category, reward type, or tags</p>
         </div>
         <button onclick="closeFilterModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
-          <i class="luci-xmark"></i>
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <div class="space-y-2">
-        <div class="text-sm font-black text-zinc-500">Category / Subject</div>
+        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500">Category / Subject</div>
         <div id="filter-subjects-grid" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <div class="space-y-2">
-        <div class="text-sm font-black text-zinc-500">Offer Type</div>
+        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500">Offer Type</div>
         <div id="filter-types-grid" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <div class="space-y-2">
-        <div class="text-sm font-black text-zinc-500">Tags</div>
+        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500">Tags</div>
         <div id="filter-elig-grid" class="flex flex-wrap gap-1.5"></div>
       </div>
 
@@ -447,18 +444,18 @@
     <div class="max-w-md mx-auto min-h-screen pb-10">
       <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
         <button onclick="closeReferralPage()" class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-          <i class="luci-arrow-left"></i>
+          <i class="fa-solid fa-arrow-left"></i>
         </button>
-        <span class="text-xs font-black text-zinc-800">Refer &amp; Earn</span>
+        <span class="text-xs font-black uppercase tracking-wider text-zinc-800">Refer &amp; Earn</span>
         <span class="w-9"></span>
       </div>
       <main class="p-4 space-y-4">
         <!-- Hero Card with Stats + Withdraw Button -->
         <section class="rounded-3xl p-5 text-white shadow-xl shadow-emerald-950/15"
           style="background:radial-gradient(circle at 90% 0%,rgba(167,243,208,.35),transparent 40%),linear-gradient(135deg,#047857,#0d9488 62%,#10b981);">
-          <div class="text-sm font-black text-emerald-100">Invite friends • Earn rewards</div>
+          <div class="text-[10px] font-black uppercase tracking-[.18em] text-emerald-100">Invite friends • Earn rewards</div>
           <div class="text-3xl font-black mt-2">₹50 <span class="text-sm font-bold text-emerald-50">per successful referral</span></div>
-          <p class="text-sm text-emerald-50/90 leading-relaxed mt-2">
+          <p class="text-[11px] text-emerald-50/95 leading-relaxed mt-2">
             Your friend must join using your referral link and complete any Paid task. You earn ₹50 commission after the task is verified—even if that task has no withdrawal option, and whether proof is required or not.
           </p>
           <div class="grid grid-cols-2 gap-2 mt-5">
@@ -473,8 +470,8 @@
           </div>
         </section>
         <!-- Separate Withdraw Button -->
-        <button id="referral-withdraw-trigger-btn" onclick="openReferralWithdrawModal()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2 transition">
-          <i class="luci-money-bill-transfer"></i>
+        <button id="referral-withdraw-trigger-btn" onclick="openReferralWithdrawModal()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2 active:scale-[0.99] transition">
+          <i class="fa-solid fa-money-bill-transfer"></i>
           <span>Withdraw</span>
         </button>
 
@@ -489,7 +486,7 @@
             <button onclick="copyReferralLink()" class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 shrink-0"><i class="fa-regular fa-copy"></i></button>
           </div>
           <button onclick="shareReferralLink()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black flex items-center justify-center gap-2">
-            <i class="luci-share-nodes"></i> Share referral link
+            <i class="fa-solid fa-share-nodes"></i> Share referral link
           </button>
         </section>
 
@@ -537,7 +534,7 @@
           <p class="text-[11px] font-bold text-emerald-600" id="referral-modal-available">Available: ₹0 (Min. ₹50)</p>
         </div>
         <button onclick="closeReferralWithdrawModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
-          <i class="luci-xmark"></i>
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
@@ -573,7 +570,7 @@
           <p class="text-[11px] font-semibold text-emerald-600" id="withdraw-modal-amount">₹0 Approved</p>
         </div>
         <button onclick="closeWithdrawModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
-          <i class="luci-xmark"></i>
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
@@ -620,19 +617,19 @@
     <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto animate-slide-up">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
-          <div class="text-sm font-black text-violet-600">Upload Task Proof</div>
+          <div class="text-[10px] font-black uppercase tracking-wider text-violet-600">Upload Task Proof</div>
           <h3 id="pm-offer-title" class="text-sm font-black text-zinc-900 leading-snug mt-0.5 line-clamp-2">Offer</h3>
           <div id="pm-offer-amount" class="text-xs font-black text-emerald-600 mt-0.5">₹0</div>
         </div>
         <button onclick="closeProofModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs shrink-0">
-          <i class="luci-xmark"></i>
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <label class="block p-4 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50/40 hover:bg-violet-50 text-center cursor-pointer transition">
         <input id="pm-file-input" type="file" accept="image/*" onchange="handleProofModalFileChange(this)" class="hidden" />
         <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center mx-auto mb-2">
-          <i class="luci-image"></i>
+          <i class="fa-solid fa-image"></i>
         </div>
         <div id="pm-file-label" class="text-xs font-extrabold text-zinc-700 truncate">Tap to choose screenshot image</div>
         <div class="text-[10px] font-medium text-zinc-400 mt-0.5">Image files only (PNG, JPG, WEBP)</div>
@@ -655,11 +652,11 @@
     <div class="w-full max-w-4xl bg-zinc-950 rounded-3xl overflow-hidden shadow-2xl border border-white/10 animate-slide-up">
       <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-zinc-900/90">
         <div class="min-w-0">
-          <div class="text-sm font-black text-amber-400">Video Process</div>
+          <div class="text-[10px] font-black uppercase tracking-wider text-amber-400">Video Process</div>
           <h3 id="video-modal-title" class="text-xs sm:text-sm font-black text-white truncate">Walkthrough</h3>
         </div>
         <button onclick="closeVideoModal()" aria-label="Close video" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm shrink-0 transition">
-          <i class="luci-xmark"></i>
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="w-full h-[68vh] sm:h-[78vh] bg-black">
@@ -672,7 +669,7 @@
   <div id="bypass-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-3xl p-5 space-y-3.5 text-center animate-slide-up">
       <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto text-lg">
-        <i class="luci-triangle-exclamation"></i>
+        <i class="fa-solid fa-triangle-exclamation"></i>
       </div>
       <h3 class="text-sm font-black text-stone-900" id="bypass-title">Security Warning</h3>
       <p class="text-xs text-stone-600 leading-relaxed" id="bypass-msg"></p>
@@ -686,7 +683,7 @@
   <div id="withdrawal-rejected-modal" onclick="if(event.target===this) closeWithdrawalRejectedModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
     <div class="w-full max-w-xs bg-white rounded-3xl p-5 border border-red-200 shadow-2xl text-center space-y-3 animate-slide-up">
       <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto text-lg">
-        <i class="luci-circle-xmark"></i>
+        <i class="fa-solid fa-circle-xmark"></i>
       </div>
       <div class="space-y-1">
         <h3 class="text-sm font-black text-zinc-900">Withdrawal Rejected</h3>
@@ -703,7 +700,7 @@
   <div id="withdrawal-success-modal" onclick="if(event.target===this) closeWithdrawalSuccessModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
     <div class="w-full max-w-xs bg-white rounded-3xl p-5 border border-emerald-200 shadow-2xl text-center space-y-3 animate-slide-up">
       <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-lg">
-        <i class="luci-gift"></i>
+        <i class="fa-solid fa-gift"></i>
       </div>
       <div class="space-y-1">
         <h3 class="text-sm font-black text-emerald-700">Congratulations!</h3>
@@ -723,18 +720,18 @@
       <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-8 h-8 rounded-xl hl-gradient text-violet-300 flex items-center justify-center text-xs shadow-sm">
-            <i class="luci-file-contract"></i>
+            <i class="fa-solid fa-file-contract"></i>
           </span>
-          <span class="text-xs font-black text-zinc-900">Deal<span class="text-zinc-700">Screen</span></span>
+          <span class="text-xs font-black tracking-tight text-zinc-900">Deal<span class="text-violet-600">Screen</span></span>
         </div>
-        <span class="px-2.5 py-1 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-[10px] font-extrabold">First-Time Setup</span>
+        <span class="px-2.5 py-1 rounded-full bg-violet-50 border border-violet-200 text-violet-700 text-[10px] font-extrabold uppercase tracking-wider">First-Time Setup</span>
       </div>
       <div class="p-4 pb-10 space-y-4 animate-slide-up">
         <div class="p-5 rounded-3xl hl-gradient text-white shadow-lg shadow-violet-950/20 border border-violet-700/40">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wider bg-violet-300 text-zinc-950">
-            <i class="luci-scale-balanced text-[9px]"></i> Please Read Before Continuing
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-300 text-zinc-950">
+            <i class="fa-solid fa-scale-balanced text-[9px]"></i> Please Read Before Continuing
           </span>
-          <h2 class="text-lg font-black mt-2.5">Terms & Conditions</h2>
+          <h2 class="text-lg font-black mt-2.5 tracking-tight">Terms & Conditions</h2>
           <p class="text-xs text-violet-100 mt-1 leading-relaxed">Review all conditions below and tap Agree at the bottom to start using DealScreen.</p>
         </div>
 
@@ -742,8 +739,8 @@
 
         <!-- Agree Button Placed After All Conditions -->
         <div class="pt-2">
-          <button onclick="acceptOnboardingTerms()" class="w-full py-3.5 rounded-2xl hl-gradient hover:opacity-95 text-white text-sm font-black shadow-lg shadow-violet-950/25 flex items-center justify-center gap-2 transition">
-            <i class="luci-circle-check text-emerald-300"></i>
+          <button onclick="acceptOnboardingTerms()" class="w-full py-3.5 rounded-2xl hl-gradient hover:opacity-95 text-white text-sm font-black shadow-lg shadow-violet-950/25 flex items-center justify-center gap-2 active:scale-[0.99] transition">
+            <i class="fa-solid fa-circle-check text-emerald-300"></i>
             <span>I Agree & Continue</span>
           </button>
         </div>
@@ -757,19 +754,19 @@
     <div class="max-w-md mx-auto min-h-screen flex flex-col">
       <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
         <button onclick="closeLegalPage('terms-page')" class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-violet-700">
-          <i class="luci-arrow-left text-sm"></i>
+          <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
-        <span class="text-xs font-extrabold tracking-wider text-zinc-700">Terms & Conditions</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Terms & Conditions</span>
         <span class="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs">
-          <i class="luci-file-contract"></i>
+          <i class="fa-solid fa-file-contract"></i>
         </span>
       </div>
       <div class="p-4 pb-10 space-y-4 animate-slide-up">
         <div class="p-5 rounded-3xl hl-gradient text-white shadow-lg shadow-violet-950/20 border border-violet-700/40">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wider bg-violet-300 text-zinc-950">
-            <i class="luci-scale-balanced text-[9px]"></i> Fair Use & Rewards Policy
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-300 text-zinc-950">
+            <i class="fa-solid fa-scale-balanced text-[9px]"></i> Fair Use & Rewards Policy
           </span>
-          <h2 class="text-lg font-black mt-2.5">Terms & Conditions</h2>
+          <h2 class="text-lg font-black mt-2.5 tracking-tight">Terms & Conditions</h2>
           <p class="text-xs text-violet-100 mt-1 leading-relaxed">Please review these terms before participating in free deals or selected Paid tasks.</p>
         </div>
         <div id="terms-page-body" class="space-y-3"></div>
@@ -782,17 +779,17 @@
     <div class="max-w-md mx-auto min-h-screen flex flex-col">
       <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
         <button onclick="closeLegalPage('privacy-page')" class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-violet-700">
-          <i class="luci-arrow-left text-sm"></i>
+          <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
-        <span class="text-xs font-extrabold tracking-wider text-zinc-700">Privacy Policy</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Privacy Policy</span>
         <span class="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs">
-          <i class="luci-user-shield"></i>
+          <i class="fa-solid fa-user-shield"></i>
         </span>
       </div>
       <div class="p-4 pb-10 space-y-4 animate-slide-up">
         <div class="p-5 rounded-3xl hl-gradient text-white shadow-lg shadow-violet-950/20 border border-violet-700/40">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wider bg-violet-300 text-zinc-950">
-            <i class="luci-lock text-[9px]"></i> 100% Transparent Data Policy
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-violet-300 text-zinc-950">
+            <i class="fa-solid fa-lock text-[9px]"></i> 100% Transparent Data Policy
           </span>
           <h2 class="text-lg font-black mt-2.5 tracking-tight">Privacy Policy</h2>
           <p class="text-xs text-violet-100 mt-1 leading-relaxed">Clear breakdown of what data we collect, why we collect it, and how we protect genuine users.</p>
@@ -807,9 +804,9 @@
     <div class="max-w-md mx-auto min-h-screen flex flex-col">
       <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
         <button onclick="closeWithdrawalHistoryPage()" class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-violet-700">
-          <i class="luci-arrow-left text-sm"></i>
+          <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
-        <span class="text-sm font-extrabold text-zinc-700">Withdrawal History</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Withdrawal History</span>
         <span id="wh-page-total-count" class="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 text-[10px] font-extrabold">0</span>
       </div>
       <div class="p-4 pb-10 space-y-4 animate-slide-up">
@@ -828,9 +825,9 @@
     <div class="max-w-md mx-auto min-h-screen flex flex-col">
       <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
         <button onclick="closeEarningsHistoryPage()" class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center text-violet-700">
-          <i class="luci-arrow-left text-sm"></i>
+          <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
-        <span class="text-sm font-extrabold text-zinc-700">Earnings History</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Earnings History</span>
         <span class="w-9"></span>
       </div>
       <div class="p-4 pb-10 space-y-4 animate-slide-up">
@@ -1872,9 +1869,9 @@
           return `
             <div onclick="handleBannerClick('__refer_earn__')" role="button" tabindex="0" class="min-w-full h-40 relative cursor-pointer select-none overflow-hidden" style="background:radial-gradient(circle at 85% 15%,rgba(167,243,208,.45),transparent 34%),linear-gradient(135deg,#064e3b 0%,#0d9488 58%,#10b981 100%)">
               <div class="absolute -right-5 -top-8 w-44 h-44 rounded-full border-[18px] border-white/10 pointer-events-none"></div>
-              <div class="absolute right-7 top-5 w-16 h-16 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center rotate-6 pointer-events-none"><i class="luci-users text-3xl text-emerald-50"></i></div>
+              <div class="absolute right-7 top-5 w-16 h-16 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center rotate-6 pointer-events-none"><i class="fa-solid fa-users text-3xl text-emerald-50"></i></div>
               <div class="absolute inset-0 flex flex-col justify-end p-4 pointer-events-none">
-                <span class="self-start mb-1.5 px-2 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-black tracking-wider border border-white/20 shadow-[0_0_12px_rgba(255,255,255,.35)]"><i class="luci-bolt mr-1"></i>LIVE OFFER</span>
+                <span class="self-start mb-1.5 px-2 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-black uppercase tracking-wider border border-white/20 shadow-[0_0_12px_rgba(255,255,255,.35)]"><i class="fa-solid fa-bolt mr-1"></i>LIVE OFFER</span>
                 <div class="text-xl font-black text-white leading-tight">REFER &amp; EARN ₹50</div>
                 <div class="text-[10px] font-semibold text-emerald-50 mt-1">Per successful referral · Verified Paid task required</div>
                 <div class="text-[9px] font-medium text-white/80 mt-1">One reward per referred user · Self/duplicate accounts not eligible</div>
@@ -1887,7 +1884,7 @@
           <div onclick="handleBannerClick('${escHtml(b.offerId || "")}')" class="min-w-full h-40 relative cursor-pointer select-none" style="background:${gradCss}">
             ${b.imageUrl ? `<img src="${escHtml(b.imageUrl)}" draggable="false" alt="${escHtml(b.title)}" class="w-full h-40 object-cover block pointer-events-none" />` : ""}
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col justify-end p-4 pointer-events-none">
-              ${b.badge ? `<span class="self-start mb-1.5 px-2 py-0.5 rounded-full bg-red-600 text-white text-[9px] font-black tracking-wider shadow-sm">${escHtml(b.badge)}</span>` : ""}
+              ${b.badge ? `<span class="self-start mb-1.5 px-2 py-0.5 rounded-full bg-red-600 text-white text-[9px] font-black uppercase tracking-wider shadow-sm">${escHtml(b.badge)}</span>` : ""}
               <div class="text-sm font-black text-white leading-snug line-clamp-1">${escHtml(b.title)}</div>
               ${b.subtitle ? `<div class="text-[11px] font-medium text-white/85 line-clamp-1 mt-0.5">${escHtml(b.subtitle)}</div>` : ""}
             </div>
@@ -1896,7 +1893,7 @@
       }).join("");
 
       dots.innerHTML = banners.map((_, idx) => `
-        <button onclick="event.stopPropagation(); goToBanner(${idx})" aria-label="Slide ${idx + 1}" class="h-1.5 rounded-full transition-colors ${idx === ui.bannerIndex ? "w-5 bg-violet-300" : "w-1.5 bg-white/50"}"></button>
+        <button onclick="event.stopPropagation(); goToBanner(${idx})" aria-label="Slide ${idx + 1}" class="h-1.5 rounded-full transition-all ${idx === ui.bannerIndex ? "w-5 bg-violet-300" : "w-1.5 bg-white/50"}"></button>
       `).join("");
 
       updateBannerTransform(false);
@@ -1912,7 +1909,7 @@
       track.style.transform = "translateX(-" + (ui.bannerIndex * 100) + "%)";
       if (dots) {
         dots.querySelectorAll("button").forEach((b, idx) => {
-          b.className = "h-1.5 rounded-full transition-colors " + (idx === ui.bannerIndex ? "w-5 bg-violet-300" : "w-1.5 bg-white/50");
+          b.className = "h-1.5 rounded-full transition-all " + (idx === ui.bannerIndex ? "w-5 bg-violet-300" : "w-1.5 bg-white/50");
         });
       }
     }
@@ -2238,7 +2235,7 @@
       strip.innerHTML = chips.map((c) => `
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 text-[10px] font-extrabold">
           ${escHtml(c.label)}
-          <button onclick="removeSingleFilter('${c.key}')" class="hover:text-red-600"><i class="luci-xmark"></i></button>
+          <button onclick="removeSingleFilter('${c.key}')" class="hover:text-red-600"><i class="fa-solid fa-xmark"></i></button>
         </span>
       `).join("") + `<button onclick="resetAllFilters()" class="text-[10px] font-extrabold text-violet-700 underline ml-1">Clear</button>`;
     }
@@ -2319,7 +2316,7 @@
       if (all.length === 0) {
         feed.innerHTML = `
           <div class="vibe-card rounded-3xl p-10 text-center border border-zinc-200/80 space-y-2">
-            <i class="luci-box-open text-violet-300 text-3xl"></i>
+            <i class="fa-solid fa-box-open text-violet-300 text-3xl"></i>
             <div class="text-sm font-black text-zinc-700">No offers available</div>
             <p class="text-[11px] font-medium text-zinc-400">There are no offers matching this selection right now.</p>
           </div>
@@ -2342,16 +2339,14 @@
         const gradCss = GRADIENT_CSS[o.bannerGradient] || GRADIENT_CSS.violet;
 
         return `
-          <article onclick="openTaskDetail('${escHtml(o.id)}')" class="vibe-card rounded-3xl overflow-hidden border border-zinc-200/90 cursor-pointer transition">
-  <i class="luci-arrow-up-right-from-square text-[10px]"></i>
-</article>
+          <article onclick="openTaskDetail('${escHtml(o.id)}')" class="vibe-card rounded-3xl overflow-hidden border border-zinc-200/90 cursor-pointer active:scale-[0.99] transition">
             <div class="relative h-44" style="background:${gradCss}">
               ${o.bannerUrl
                 ? `<img src="${escHtml(o.bannerUrl)}" alt="${escHtml(o.title)}" class="w-full h-44 object-cover block" />`
                 : `<div class="w-full h-44 flex items-center justify-center px-6 text-center text-white font-black text-sm tracking-tight">${o.bannerFallbackText ? formatInlineRichText(o.bannerFallbackText) : escHtml(o.title)}</div>`}
               ${o.isPaid ? `
                 <span class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-black shadow-md shadow-emerald-950/30">
-                  <i class="luci-wallet text-[10px]"></i>
+                  <i class="fa-solid fa-wallet text-[10px]"></i>
                   <span>₹${escHtml(o.paidAmount)}</span>
                 </span>
               ` : ""}
@@ -2383,7 +2378,7 @@
         if (ui.currentPage > 1) {
           html += `
             <button onclick="goToPage(${ui.currentPage - 1})" aria-label="Previous page" class="w-9 h-9 rounded-full bg-white border border-zinc-200 text-zinc-700 text-xs font-extrabold flex items-center justify-center hover:bg-violet-50 transition">
-              <i class="luci-arrow-left text-[10px]"></i>
+              <i class="fa-solid fa-arrow-left text-[10px]"></i>
             </button>
           `;
         }
@@ -2420,7 +2415,7 @@
         if (ui.currentPage < totalPages) {
           html += `
             <button onclick="goToPage(${ui.currentPage + 1})" aria-label="Next page" class="w-9 h-9 rounded-full bg-white border border-zinc-200 text-zinc-700 text-xs font-extrabold flex items-center justify-center hover:bg-violet-50 transition">
-              <i class="luci-arrow-right text-[10px]"></i>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </button>
           `;
         }
@@ -2656,9 +2651,9 @@
         const btnHtml = stepObj.buttonUrl ? `
           <div class="pt-2">
             <button type="button" onclick="event.stopPropagation(); openStepActionUrl('${escHtml(stepObj.buttonUrl)}')"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl hl-gradient text-white text-[11px] font-extrabold shadow-xs transition">
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl hl-gradient text-white text-[11px] font-extrabold shadow-xs active:scale-[0.98] transition">
               <span>${escHtml(btnLabel)}</span>
-              <i class="luci-arrow-up-right-from-square text-[10px]"></i>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
             </button>
           </div>
         ` : "";
@@ -2672,10 +2667,10 @@
 
       const embedUrl = getYoutubeEmbed(offer.videoUrl);
       const videoBarHtml = embedUrl ? `
-        <button onclick="openVideoModal('${escHtml(offer.id)}')" class="w-full rounded-2xl px-3.5 py-2.5 bg-emerald-600 shadow-md shadow-emerald-950/20 flex items-center justify-between gap-3 transition text-left">
+        <button onclick="openVideoModal('${escHtml(offer.id)}')" class="w-full rounded-2xl px-3.5 py-2.5 bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 shadow-md shadow-rose-500/20 flex items-center justify-between gap-3 active:scale-[0.985] transition text-left">
           <div class="flex items-center gap-3 min-w-0">
             <span class="w-9 h-9 rounded-full bg-white text-rose-600 flex items-center justify-center text-xs shrink-0 shadow-sm">
-              <i class="luci-play ml-0.5"></i>
+              <i class="fa-solid fa-play ml-0.5"></i>
             </span>
             <div class="min-w-0">
               <div class="text-xs font-black text-white leading-tight">Video Process</div>
@@ -2684,15 +2679,15 @@
           </div>
           <span class="px-3 py-1.5 rounded-full bg-white/20 border border-white/30 text-white text-[10px] font-black flex items-center gap-1 shrink-0">
             <span>Watch</span>
-            <i class="luci-chevron-right text-[8px]"></i>
+            <i class="fa-solid fa-chevron-right text-[8px]"></i>
           </span>
         </button>
       ` : "";
 
       const returnRibbonHtml = (offer.isPaid && !isPaidBlocked && hasReturned && (!existingSub || existingSub.status === "started" || existingSub.status === "rejected")) ? `
-        <div class="p-3 rounded-2xl bg-violet-700 text-white flex items-center justify-between gap-2.5 shadow-md shadow-violet-950/20">
+        <div class="p-3 rounded-2xl bg-gradient-to-r from-violet-950 to-violet-700 text-white flex items-center justify-between gap-2.5 shadow-md shadow-violet-950/20">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
             <span class="text-[11px] font-extrabold truncate">Task Started • Upload proof to claim ₹${escHtml(offer.paidAmount)}</span>
           </div>
           <button onclick="openProofModal('${escHtml(offer.id)}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-red-600 text-white text-[10px] font-black">Upload</button>
@@ -2702,7 +2697,7 @@
       const paidBlockedHtml = isPaidBlocked ? `
         <div class="p-4 rounded-3xl bg-red-50 border border-red-200 text-center space-y-2">
           <div class="w-10 h-10 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto">
-            <i class="luci-shield-halved"></i>
+            <i class="fa-solid fa-shield-halved"></i>
           </div>
           <div class="text-xs font-black text-red-800">Paid Offers Restricted</div>
           <p class="text-[11px] text-red-700 font-medium leading-relaxed">
@@ -2717,27 +2712,27 @@
         if (existingSub && existingSub.status === "pending") {
           proofSectionHtml = `
             <div class="p-3.5 rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-violet-900"><i class="luci-clock text-violet-600 mr-1.5"></i>Proof Submitted • Under Review</div>
+              <div class="text-xs font-extrabold text-violet-900"><i class="fa-solid fa-clock text-violet-600 mr-1.5"></i>Proof Submitted • Under Review</div>
               <button onclick="closeTaskDetail(); switchTab('paid')" class="text-[11px] font-black text-violet-700 underline shrink-0">View Paid</button>
             </div>
           `;
         } else if (existingSub && existingSub.status === "approved") {
           proofSectionHtml = `
             <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-emerald-800"><i class="luci-circle-check text-emerald-600 mr-1.5"></i>Proof Verified</div>
+              <div class="text-xs font-extrabold text-emerald-800"><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>Proof Verified</div>
               ${canWithdraw ? `<button onclick="openWithdrawModal('${escHtml(existingSub.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-black shrink-0">Withdraw</button>` : ""}
             </div>
           `;
         } else if (existingSub && existingSub.status === "withdraw_requested") {
           proofSectionHtml = `
             <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-800">
-              <i class="luci-clock text-emerald-600 mr-1.5"></i>Withdrawal Requested • Processing
+              <i class="fa-solid fa-clock text-emerald-600 mr-1.5"></i>Withdrawal Requested • Processing
             </div>
           `;
         } else if (existingSub && existingSub.status === "completed") {
           proofSectionHtml = `
             <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-800">
-              <i class="luci-circle-check text-emerald-600 mr-1.5"></i>Reward Paid & Completed
+              <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>Reward Paid & Completed
             </div>
           `;
         } else if (existingSub && existingSub.status === "rejected" && triesLeft <= 0) {
@@ -2751,19 +2746,19 @@
             <div class="vibe-card rounded-3xl border border-zinc-200/90 overflow-hidden">
               <button onclick="toggleProofShutter()" class="w-full px-4 py-3.5 flex items-center justify-between bg-red-50/70 hover:bg-red-50 transition text-left">
                 <div class="flex items-center gap-2.5">
-                  <span class="w-8 h-8 rounded-xl bg-red-600 text-white flex items-center justify-center text-xs"><i class="luci-upload"></i></span>
+                  <span class="w-8 h-8 rounded-xl bg-red-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-upload"></i></span>
                   <div>
                     <div class="text-xs font-black text-red-700">Upload Task Proof</div>
                     <div class="text-[10px] font-semibold text-red-600/80">Tap to open upload option</div>
                   </div>
                 </div>
-                <i class="luci- ${ui.proofShutterExpanded ? "fa-chevron-up" : "fa-chevron-down"} text-red-600 text-xs"></i>
+                <i class="fa-solid ${ui.proofShutterExpanded ? "fa-chevron-up" : "fa-chevron-down"} text-red-600 text-xs"></i>
               </button>
               ${ui.proofShutterExpanded ? `
                 <div class="p-4 border-t border-zinc-100 space-y-2.5 animate-fade-in">
-                  <p class="text-[11px] text-zinc-500 font-medium">Upload your clear screenshot proof to verify and claim your <strong class="text-emerald-600">₹${escHtml(offer.paidAmount)}</strong> reward.</p>
+                  <p class="text-[11px] text-zinc-500 font-medium">Upload your clear screenshot proof to verify and unlock your <strong class="text-emerald-600">₹${escHtml(offer.paidAmount)}</strong> reward.</p>
                   <button onclick="openProofModal('${escHtml(offer.id)}')" class="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm transition">
-                    <i class="luci-cloud-arrow-up mr-1.5"></i>Upload Proof Screenshot
+                    <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>Upload Proof Screenshot
                   </button>
                 </div>
               ` : ""}
@@ -2774,13 +2769,13 @@
             <div class="vibe-card rounded-3xl p-4 border border-red-200/90 space-y-3">
               <div class="flex items-center justify-between">
                 <div class="text-xs font-black text-zinc-900 flex items-center gap-1.5">
-                  <i class="luci-file-arrow-up text-red-600"></i> Upload Task Proof
+                  <i class="fa-solid fa-file-arrow-up text-red-600"></i> Upload Task Proof
                 </div>
                 <span class="text-xs font-black text-emerald-600">₹${escHtml(offer.paidAmount)}</span>
               </div>
               <p class="text-[11px] text-zinc-500 font-medium leading-relaxed">Completed the steps? Tap below to upload your screenshot proof for verification.</p>
               <button onclick="openProofModal('${escHtml(offer.id)}')" class="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-sm transition">
-                <i class="luci-cloud-arrow-up mr-1.5"></i>Upload Proof Screenshot
+                <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>Upload Proof Screenshot
               </button>
             </div>
           `;
@@ -2800,7 +2795,7 @@
                 ${offer.sourceName ? `<span class="text-[11px] font-bold text-zinc-500">Source: <strong class="text-violet-700">${escHtml(offer.sourceName)}</strong></span>` : ""}
                 ${offer.isPaid ? `
                   <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-black shadow-xs">
-                    <i class="luci-wallet text-[10px]"></i>
+                    <i class="fa-solid fa-wallet text-[10px]"></i>
                     <span>₹${escHtml(offer.paidAmount)}</span>
                   </span>
                 ` : ""}
@@ -2824,9 +2819,9 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="w-7 h-7 rounded-xl hl-gradient text-white flex items-center justify-center text-xs">
-                <i class="luci-list-check"></i>
+                <i class="fa-solid fa-list-check"></i>
               </span>
-              <span class="text-xs font-black tracking-wider text-zinc-800">How to Complete</span>
+              <span class="text-xs font-black uppercase tracking-wider text-zinc-800">How to Complete</span>
             </div>
             ${offer.isPaid && Number(offer.paidAmount) > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-extrabold">₹${escHtml(offer.paidAmount)}</span>` : ""}
           </div>
@@ -2835,7 +2830,7 @@
           </div>
           ${hasMoreThanThreeSteps ? `
             <button onclick="toggleInstructions()" class="w-full py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-[11px] font-extrabold transition">
-              ${ui.instructionsExpanded ? 'Show Less <i class="luci-chevron-up ml-1 text-[9px]"></i>' : `View More (${allSteps.length - 3} more) <i class="luci-chevron-down ml-1 text-[9px]"></i>`}
+              ${ui.instructionsExpanded ? 'Show Less <i class="fa-solid fa-chevron-up ml-1 text-[9px]"></i>' : `View More (${allSteps.length - 3} more) <i class="fa-solid fa-chevron-down ml-1 text-[9px]"></i>`}
             </button>
           ` : ""}
         </div>
@@ -2846,7 +2841,7 @@
           Paid Offers Restricted on This Account
         </button>
       ` : `
-        <button onclick="startOffer('${escHtml(offer.id)}')" class="w-full py-3.5 rounded-2xl hl-gradient hover:opacity-95 text-white text-sm font-black shadow-lg shadow-violet-950/25 flex items-center justify-center gap-2 transition">
+        <button onclick="startOffer('${escHtml(offer.id)}')" class="w-full py-3.5 rounded-2xl hl-gradient hover:opacity-95 text-white text-sm font-black shadow-lg shadow-violet-950/25 flex items-center justify-center gap-2 active:scale-[0.99] transition">
           <span>Start Offer</span>
         </button>
       `;
@@ -3009,7 +3004,7 @@
                 <label class="block p-3 rounded-xl border border-dashed border-violet-300 bg-zinc-50 hover:bg-violet-50/50 text-center cursor-pointer transition">
                   <input type="file" accept="image/*" onchange="handleCustomFieldImage(${idx}, this)" class="hidden" />
                   <span id="pm-cf-img-lbl-${idx}" class="text-[11px] font-bold text-violet-700">
-                    <i class="luci-image mr-1"></i>${escHtml(f.placeholder || "Choose photo from gallery")}
+                    <i class="fa-solid fa-image mr-1"></i>${escHtml(f.placeholder || "Choose photo from gallery")}
                   </span>
                 </label>
               </div>
@@ -3100,7 +3095,7 @@
       if (!file || !file.type.startsWith("image/")) return;
       compressImageFile(file, function (dataUrl) {
         ui.proofCustomImages[idx] = dataUrl;
-        if (lbl) lbl.innerHTML = `<i class="luci-circle-check text-emerald-600 mr-1"></i>${escHtml(file.name)}`;
+        if (lbl) lbl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>${escHtml(file.name)}`;
       });
     };
 
@@ -3269,7 +3264,7 @@
       if (filtered.length === 0) {
         listEl.innerHTML = `
           <div class="vibe-card rounded-3xl p-8 text-center border border-zinc-200/90 space-y-1.5">
-            <i class="luci-wallet text-violet-300 text-2xl"></i>
+            <i class="fa-solid fa-wallet text-violet-300 text-2xl"></i>
             <div class="text-xs font-black text-zinc-700">No tasks in ${escHtml(ui.paidSubTab)}</div>
             <p class="text-[11px] text-zinc-500">Start a Paid offer from Explore to track it here.</p>
           </div>
@@ -3289,7 +3284,7 @@
           statusBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold">Proof Needed</span>`;
           actionHtml = `
             <button onclick="event.stopPropagation(); openProofModal('${escHtml(s.offerId)}')" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
-              <i class="luci-cloud-arrow-up mr-1.5"></i>Upload Proof
+              <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>Upload Proof
             </button>
           `;
         } else if (s.status === "pending" || s.status === "hold") {
@@ -3298,14 +3293,14 @@
           statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Verified</span>`;
           noticeHtml = `
             <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-start gap-2">
-              <i class="luci-circle-check text-emerald-600 mt-0.5 shrink-0"></i>
+              <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 shrink-0"></i>
               <span>${escHtml(s.managerNote || (canWithdraw ? "Proof verified! Tap Withdraw to claim your reward." : "Proof verified! Reward credited to your account."))}</span>
             </div>
           `;
           if (canWithdraw) {
             actionHtml = `
               <button onclick="event.stopPropagation(); openWithdrawModal('${escHtml(s.id)}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition">
-                <i class="luci-money-bill-transfer mr-1.5"></i>Withdraw ₹${escHtml(s.amount)}
+                <i class="fa-solid fa-money-bill-transfer mr-1.5"></i>Withdraw ₹${escHtml(s.amount)}
               </button>
             `;
           }
@@ -3323,7 +3318,7 @@
           noticeHtml = "";
           actionHtml = `
             <button onclick="event.stopPropagation(); openProofModal('${escHtml(s.offerId)}')" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
-              <i class="luci-rotate-right mr-1.5"></i>Re-upload Proof (${left} tries left)
+              <i class="fa-solid fa-rotate-right mr-1.5"></i>Re-upload Proof (${left} tries left)
             </button>
           `;
         } else if (s.status === "completed") {
@@ -3624,7 +3619,7 @@ if (triggerBtn) {
   triggerBtn.disabled = !hasSuccessfulReferral;
   triggerBtn.setAttribute("aria-disabled", String(!hasSuccessfulReferral));
   triggerBtn.className = hasSuccessfulReferral
-    ? "w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2 transition"
+    ? "w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2 active:scale-[0.99] transition"
     : "w-full py-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-700/80 shadow-inner cursor-not-allowed text-xs font-black flex items-center justify-center gap-2 transition";
 }
       
@@ -3796,7 +3791,7 @@ if (triggerBtn) {
         if (completedTasks.length === 0) {
           bodyEl.innerHTML = `
             <div class="vibe-card rounded-3xl p-8 text-center border border-zinc-200/90 space-y-1.5">
-              <i class="luci-circle-check text-emerald-300 text-2xl"></i>
+              <i class="fa-solid fa-circle-check text-emerald-300 text-2xl"></i>
               <div class="text-xs font-black text-zinc-700">No completed paid tasks yet</div>
               <p class="text-[11px] text-zinc-500">Approved & completed Paid tasks will appear here.</p>
             </div>
@@ -3824,7 +3819,7 @@ if (triggerBtn) {
         if (rejectedItems.length === 0) {
           bodyEl.innerHTML = `
             <div class="vibe-card rounded-3xl p-8 text-center border border-zinc-200/90 space-y-1.5">
-              <i class="luci-circle-xmark text-red-300 text-2xl"></i>
+              <i class="fa-solid fa-circle-xmark text-red-300 text-2xl"></i>
               <div class="text-xs font-black text-zinc-700">No rejected items</div>
               <p class="text-[11px] text-zinc-500">Rejected tasks or withdrawals will show here.</p>
             </div>
@@ -3854,7 +3849,7 @@ if (triggerBtn) {
       if (wds.length === 0) {
         bodyEl.innerHTML = `
           <div class="vibe-card rounded-3xl p-8 text-center border border-zinc-200/90 space-y-1.5">
-            <i class="luci-money-bill-transfer text-violet-300 text-2xl"></i>
+            <i class="fa-solid fa-money-bill-transfer text-violet-300 text-2xl"></i>
             <div class="text-xs font-black text-zinc-700">No withdrawals yet</div>
             <p class="text-[11px] text-zinc-500">Your withdrawal requests and payouts will appear here.</p>
           </div>
@@ -3919,7 +3914,7 @@ if (triggerBtn) {
       if (filtered.length === 0) {
         bodyEl.innerHTML = `
           <div class="vibe-card rounded-3xl p-8 text-center border border-zinc-200/90 space-y-1.5">
-            <i class="luci-clock-rotate-left text-violet-300 text-2xl"></i>
+            <i class="fa-solid fa-clock-rotate-left text-violet-300 text-2xl"></i>
             <div class="text-xs font-black text-zinc-700">No ${escHtml(activeTab)} withdrawals</div>
             <p class="text-[11px] text-zinc-500">All withdrawal records will appear here.</p>
           </div>
@@ -3974,10 +3969,10 @@ if (triggerBtn) {
       if (badgeEl) {
         if (state.userProfile.blocked) {
           badgeEl.className = "mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700";
-          badgeEl.innerHTML = '<i class="luci-shield-halved"></i> Paid Offers Restricted';
+          badgeEl.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Paid Offers Restricted';
         } else {
           badgeEl.className = "mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700";
-          badgeEl.innerHTML = '<i class="luci-shield-halved"></i> Device Verified';
+          badgeEl.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Device Verified';
         }
       }
 
@@ -4301,7 +4296,7 @@ if (triggerBtn) {
       authenticateTelegramSession();
     }
   </script>
-  <button id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top" class="hidden fixed right-4 bottom-24 z-40 w-10 h-10 rounded-full bg-blue-900 text-white shadow-lg items-center justify-center"><i class="luci-arrow-up text-sm"></i></button>
+  <button id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top" class="hidden fixed right-4 bottom-24 z-40 w-10 h-10 rounded-full bg-blue-900 text-white shadow-lg items-center justify-center"><i class="fa-solid fa-arrow-up text-sm"></i></button>
   <script>
     (function(){
       const btn = document.getElementById('scroll-top-btn');
@@ -4314,7 +4309,7 @@ if (triggerBtn) {
   <div id="tg-not-available-modal" onclick="if(event.target===this) closeTgNotAvailableModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="relative w-full max-w-xs bg-white rounded-3xl p-5 border border-zinc-200 shadow-2xl text-center space-y-3 animate-slide-up">
       <button onclick="closeTgNotAvailableModal()" aria-label="Close" class="w-8 h-8 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center text-xs absolute top-3 right-3">
-        <i class="luci-xmark"></i>
+        <i class="fa-solid fa-xmark"></i>
       </button>
       <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center mx-auto text-lg">
         <i class="fa-brands fa-telegram"></i>
