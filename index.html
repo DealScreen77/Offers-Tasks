@@ -23,8 +23,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .glass { background: #ffffff; backdrop-filter: none; -webkit-backdrop-filter: none; }
     .vibe-card { background: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06); }
-    .ds-submit-btn { background: #166534; background-image: none !important; box-shadow: none !important; }
-    .ds-submit-btn { background: #166534; color: #ffffff; border: 0; box-shadow: none; }
+    .ds-submit-btn { background: #166534; background-image: none !important; color: #ffffff; border: 0; box-shadow: none !important; }
     .ds-submit-btn:hover { background: #14532d; }
     .ds-submit-btn:disabled { background: #dcfce7; color: #166534; cursor: not-allowed; }
     .ds-back-btn { width: 36px; height: 36px; border-radius: 12px; background: #166534; color: #ffffff; border: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -171,132 +170,6 @@
     @keyframes logoPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
     .animate-logo-soft { animation: logoPulse 2.2s ease-in-out infinite; }
     em { font-style: normal; }
-  
-    /* DEALSCREEN ASTRYX-INSPIRED COMPATIBILITY LAYER — CSS ONLY */
-    :root {
-      --dsx-bg: #f7f8fa;
-      --dsx-surface: #ffffff;
-      --dsx-surface-muted: #f4f6f8;
-      --dsx-text: #18181b;
-      --dsx-text-muted: #667085;
-      --dsx-border: #e6e9ee;
-      --dsx-accent: #166534;
-      --dsx-accent-soft: #eaf5ee;
-      --dsx-radius-sm: 10px;
-      --dsx-radius-md: 14px;
-      --dsx-radius-lg: 18px;
-      --dsx-radius-xl: 22px;
-      --dsx-shadow-card: 0 1px 2px rgba(16,24,40,.04), 0 5px 16px rgba(16,24,40,.045);
-      --dsx-shadow-float: 0 12px 32px rgba(16,24,40,.12);
-      --dsx-focus: 0 0 0 3px rgba(22,101,52,.20);
-    }
-
-    /* Keep the existing mobile app shell and all existing utility/layout classes. */
-    #user-app {
-      background: var(--dsx-bg);
-      color: var(--dsx-text);
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-    }
-
-    #app-header {
-      background: rgba(255,255,255,.96) !important;
-      border-bottom: 1px solid var(--dsx-border) !important;
-      box-shadow: 0 1px 0 rgba(16,24,40,.025);
-      backdrop-filter: saturate(150%) blur(14px);
-      -webkit-backdrop-filter: saturate(150%) blur(14px);
-    }
-
-    #user-app .vibe-card {
-      background: var(--dsx-surface);
-      border: 1px solid rgba(230,233,238,.9);
-      border-radius: var(--dsx-radius-lg);
-      box-shadow: var(--dsx-shadow-card);
-    }
-
-    #user-app .ds-bottom-nav {
-      background: rgba(255,255,255,.97);
-      border-top: 1px solid var(--dsx-border);
-      box-shadow: 0 -5px 20px rgba(16,24,40,.035);
-      padding-top: 7px;
-      padding-bottom: max(7px, env(safe-area-inset-bottom));
-      backdrop-filter: saturate(150%) blur(16px);
-      -webkit-backdrop-filter: saturate(150%) blur(16px);
-    }
-
-    #user-app .ds-nav-btn {
-      border-radius: 13px;
-      min-height: 46px;
-      transition: background-color .16s ease, color .16s ease, transform .16s ease;
-    }
-    #user-app .ds-nav-btn:active { transform: scale(.97); }
-
-    #user-app .banner-viewport {
-      border-radius: var(--dsx-radius-lg);
-      overflow: hidden;
-    }
-
-    #user-app input:not([type="checkbox"]):not([type="radio"]),
-    #user-app textarea,
-    #user-app select {
-      border-radius: var(--dsx-radius-md);
-      border-color: var(--dsx-border);
-      transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
-    }
-    #user-app input:not([type="checkbox"]):not([type="radio"]):focus,
-    #user-app textarea:focus,
-    #user-app select:focus {
-      outline: none;
-      border-color: var(--dsx-accent) !important;
-      box-shadow: var(--dsx-focus);
-    }
-
-    #user-app button,
-    #user-app [role="button"] {
-      -webkit-tap-highlight-color: transparent;
-    }
-    #user-app button:focus-visible,
-    #user-app a:focus-visible,
-    #user-app [role="button"]:focus-visible {
-      outline: 2px solid var(--dsx-accent);
-      outline-offset: 2px;
-    }
-
-    #user-app .ds-submit-btn {
-      border-radius: var(--dsx-radius-md);
-      font-weight: 650;
-      letter-spacing: .005em;
-      box-shadow: 0 1px 2px rgba(16,24,40,.08);
-      transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease;
-    }
-    #user-app .ds-submit-btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
-
-    #user-app .ds-back-btn {
-      border-radius: 12px;
-      transition: transform .15s ease, filter .15s ease;
-    }
-    #user-app .ds-back-btn:active { transform: scale(.96); }
-
-    #user-app .ds-amount-pill {
-      border-radius: 999px;
-      padding: 4px 9px;
-      letter-spacing: .005em;
-    }
-
-    #user-app .ds-red-ticker { border-radius: 7px; }
-
-    /* Respect reduced-motion preferences without changing app interactions. */
-    @media (prefers-reduced-motion: reduce) {
-      #user-app *,
-      #user-app *::before,
-      #user-app *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-      }
-    }
-
   </style>
 </head>
 <body class="bg-[#f7f8fa] text-zinc-900 min-h-screen antialiased">
@@ -547,7 +420,7 @@
     <!-- ==================== TAB 3: PROFILE (unslop-ind clean cards) ==================== -->
     <main id="tab-profile" class="hidden flex-1 px-3.5 pt-3.5 space-y-3.5">
       <!-- Username box (unslop-ind design style) -->
-      <section class="vibe-card rounded-3xl p-4 border border-zinc-200/90 flex items-center gap-3.5">
+      <section class="vibe-card rounded-3xl p-4  flex items-center gap-3.5">
         <div class="w-14 h-14 rounded-2xl bg-zinc-200 text-zinc-800 flex items-center justify-center text-lg font-semibold shrink-0" id="profile-avatar">U</div>
         <div class="min-w-0 flex-1">
           <div class="text-sm font-bold text-zinc-900 truncate" id="profile-name">Telegram User</div>
@@ -560,19 +433,19 @@
 
       <!-- The four boxes with Refer & Earn button (no .vibe-card on green button!) -->
       <section class="grid grid-cols-2 gap-3">
-        <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90">
+        <div class="vibe-card rounded-3xl p-4 ">
           <div class="text-[11px] font-medium text-zinc-500">Available balance</div>
           <div class="text-xl font-bold text-[#166534] mt-1" id="profile-available-balance">₹0</div>
         </div>
-        <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90">
+        <div class="vibe-card rounded-3xl p-4 ">
           <div class="text-[11px] font-medium text-zinc-500">Total earned</div>
           <div class="text-xl font-bold text-zinc-900 mt-1" id="profile-total-earned">₹0</div>
         </div>
-        <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90">
+        <div class="vibe-card rounded-3xl p-4 ">
           <div class="text-[11px] font-medium text-zinc-500">Total withdrawn</div>
           <div class="text-xl font-bold text-zinc-900 mt-1" id="stat-total-withdrawn">₹0</div>
         </div>
-        <button onclick="openReferralPage()" class="rounded-3xl p-4 text-left bg-emerald-600 hover:bg-emerald-700 text-white transition flex flex-col justify-between">
+        <button onclick="openReferralPage()" class="rounded-3xl p-4 text-left bg-[#166534] hover:bg-[#14532d] text-white transition flex flex-col justify-between">
           <div class="text-[11px] font-medium text-emerald-50">Invite friends</div>
           <div class="text-base font-bold mt-1">Refer &amp; Earn</div>
           <div class="text-[10px] font-medium text-emerald-50 mt-1 inline-flex items-center gap-1">Earn ₹50 <i class="fa-solid fa-arrow-right text-[9px]"></i></div>
@@ -580,7 +453,7 @@
       </section>
 
       <!-- Quick Links -->
-      <section class="vibe-card rounded-3xl border border-zinc-200/90 overflow-hidden">
+      <section class="vibe-card rounded-3xl  overflow-hidden">
         <button onclick="openLegalPage('terms-page')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-zinc-50 transition text-left">
           <span class="flex items-center gap-3 text-xs font-semibold text-zinc-800"><i class="fa-solid fa-file-contract text-zinc-500 w-4 text-center"></i>Terms &amp; Conditions</span>
           <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400"></i>
@@ -600,7 +473,7 @@
       </section>
 
       <!-- Device Protection -->
-      <section class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2.5">
+      <section class="vibe-card rounded-3xl p-4  space-y-2.5">
         <button onclick="toggleDeviceProtection()" class="w-full flex items-center justify-between gap-2 text-left">
           <span class="text-xs font-semibold text-zinc-800 flex items-center gap-2">
             <i class="fa-solid fa-fingerprint text-zinc-600"></i> Device Protection
@@ -710,7 +583,7 @@
         <span class="absolute left-1/2 -translate-x-1/2 text-xs font-semibold text-zinc-800 pointer-events-none">Refer &amp; Earn</span>
       </div>
       <main class="p-3.5 space-y-3.5">
-        <section class="rounded-2xl p-5 text-white bg-emerald-700">
+        <section class="rounded-2xl p-5 text-white bg-[#166534]">
           <div class="text-[11px] font-medium text-emerald-100">Invite friends • Earn rewards</div>
           <div class="text-2xl font-bold mt-1.5">₹50 <span class="text-xs font-normal text-emerald-50">per successful referral</span></div>
           <p class="text-[11px] text-emerald-50 leading-relaxed mt-2">
@@ -851,7 +724,7 @@
         <div class="min-w-0">
           <div class="text-[11px] text-zinc-500 lowercase">upload task proof</div>
           <h3 id="pm-offer-title" class="text-xs font-medium text-zinc-900 leading-snug mt-0.5 line-clamp-2 lowercase">offer</h3>
-          <div id="pm-offer-amount" class="mt-1 ds-amount-pill px-2 py-0.5 text-[11px]">₹0</div>
+          <div id="pm-offer-amount" class="mt-1"></div>
         </div>
         <button onclick="closeProofModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs shrink-0">
           <i class="fa-solid fa-xmark"></i>
@@ -1179,6 +1052,13 @@
         return `<blockquote class=\"pl-3 border-l-2 border-zinc-300 text-zinc-600 ${extraClass || "text-xs leading-relaxed"}\">${formatInlineRichText(cleanQuote)}</blockquote>`;
       }
       return `<p class=\"${extraClass || "text-xs text-zinc-700 leading-relaxed"}\">${formatInlineRichText(trimmed)}</p>`;
+    }
+
+    function numOr(val, fallback, minVal) {
+      if (val === "" || val == null) return fallback;
+      const n = Number(val);
+      const lo = minVal != null ? minVal : 0;
+      return (Number.isFinite(n) && n >= lo) ? n : fallback;
     }
 
     function formatCount(n) {
@@ -1790,9 +1670,9 @@
           state.settings.supportLink = cfg.settings.supportBotLink || BOT_LINK;
           if (cfg.settings.taskTimers) {
             state.settings.taskTimers = {
-              hideHours: Number(cfg.settings.taskTimers.hideHours) || 72,
-              firstReturnBonusHours: Number(cfg.settings.taskTimers.firstReturnBonusHours) || 24,
-              restartBonusHours: Number(cfg.settings.taskTimers.restartBonusHours) || 48
+              hideHours: numOr(cfg.settings.taskTimers.hideHours, 72, 1),
+              firstReturnBonusHours: numOr(cfg.settings.taskTimers.firstReturnBonusHours, 24, 0),
+              restartBonusHours: numOr(cfg.settings.taskTimers.restartBonusHours, 48, 0)
             };
           }
           if (cfg.settings.defaultMessages) {
@@ -1880,7 +1760,9 @@
             amount: Number(s.rewardAmount != null ? s.rewardAmount : s.amount) || 0,
             status: s.status || "pending",
             tries: Number(s.tries) || 0,
+            withdrawalEnabled: s.withdrawalEnabled === true,
             screenshotUrl: s.screenshotUrl || "",
+            customImages: (s.customImages && typeof s.customImages === "object") ? s.customImages : {},
             answers: s.answers || {},
             managerNote: s.rejectReason || s.managerNote || "",
             withdrawMethod: s.withdrawMethod || "",
@@ -2079,12 +1961,15 @@
       const paidWithdrawals = (state.withdrawals || []).filter((w) => w.status === "paid" || w.status === "completed");
       const totalWithdrawn = paidWithdrawals.reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
 
-      const availableWallet = Number(state.userProfile?.wallet || 0);
+      const pendingTaskWithdraw = (state.withdrawals || [])
+        .filter((w) => w.type !== "referral" && !["rejected", "paid", "completed"].includes(w.status))
+        .reduce((n, w) => n + (Number(w.amount) || 0), 0);
+      const availableWallet = Math.max(0, (Number(state.userProfile?.wallet) || 0) - pendingTaskWithdraw);
       const pendingRefWithdraw = (state.withdrawals || [])
         .filter((w) => w.type === "referral" && !["rejected", "paid", "completed"].includes(w.status))
         .reduce((n, w) => n + (Number(w.amount) || 0), 0);
       const availableRef = Math.max(0, (Number(state.userProfile?.referralBalance) || 0) - pendingRefWithdraw);
-      const available = Math.max(availableWallet, 0) + availableRef;
+      const available = availableWallet + availableRef;
 
       return { available, availableWallet, availableRef, totalEarned, totalWithdrawn };
     }
@@ -2221,21 +2106,7 @@
       renderSortBar();
       renderOffersFeed();
 
-      const hint = $("search-page-hint");
-      const results = $("search-results");
-      const feed = $("offers-feed");
-      if (hint) {
-        hint.textContent = trimmed.length >= 3
-          ? ("Showing results for \"" + trimmed + "\"")
-          : "Type at least 3 letters to search";
-      }
-      if (results) {
-        if (trimmed.length >= 3 && feed) {
-          results.innerHTML = feed.innerHTML;
-        } else {
-          results.innerHTML = "";
-        }
-      }
+      syncSearchResultsView();
     };
 
     window.clearSearch = function () {
@@ -2281,11 +2152,8 @@
     function syncBannerGlobalTicker() {
       const ticker = $("banner-global-alert");
       const span = $("banner-global-alert-text");
-      const text = ((state.settings && state.settings.globalAlert) || "").trim();
-      if (ticker && span) {
-        span.textContent = text;
-        ticker.classList.toggle("hidden", !text);
-      }
+      if (span) span.textContent = "";
+      if (ticker) ticker.classList.add("hidden");
     }
 
     function renderBanners() {
@@ -2299,12 +2167,11 @@
       if (ui.bannerIndex >= banners.length) ui.bannerIndex = 0;
 
       syncBannerGlobalTicker();
-      const globalAlertText = ((state.settings && state.settings.globalAlert) || "").trim();
 
       track.innerHTML = banners.map((b) => {
         if (b.permanentReferral) {
           return `
-            <div onclick="handleBannerClick('__refer_earn__')" role="button" tabindex="0" class="min-w-full relative cursor-pointer select-none overflow-hidden bg-emerald-700 px-4 py-3 flex flex-col justify-center">
+            <div onclick="handleBannerClick('__refer_earn__')" role="button" tabindex="0" class="min-w-full relative cursor-pointer select-none overflow-hidden bg-[#166534] px-4 py-3 flex flex-col justify-center">
               <div class="text-base font-bold text-white leading-tight">Refer &amp; Earn ₹50</div>
               <div class="text-[11px] text-emerald-50 mt-0.5 line-clamp-1">Per verified referral • Paid task required</div>
               <div class="text-[9px] text-emerald-100 mt-1">Conditions apply</div>
@@ -2312,11 +2179,11 @@
           `;
         }
         const bgCol = GRADIENT_CSS[b.gradient] || "#334155";
-        const alertMsg = (b.alertMessage || globalAlertText || "").trim();
+        const alertMsg = (b.alertMessage || "").trim();
         return `
           <div onclick="handleBannerClick('${escHtml(b.offerId || "")}')" class="min-w-full relative cursor-pointer select-none overflow-hidden" style="background:${bgCol}">
             ${b.imageUrl ? `<img src="${escHtml(b.imageUrl)}" draggable="false" alt="${escHtml(b.title)}" class="w-full h-full object-cover block pointer-events-none" />` : ""}
-            ${(!globalAlertText && alertMsg) ? `<div class="ds-red-ticker"><span class="ds-ticker-track">${escHtml(alertMsg)}</span></div>` : ""}
+            ${alertMsg ? `<div class="ds-red-ticker"><span class="ds-ticker-track">${escHtml(alertMsg)}</span></div>` : ""}
             <div class="absolute inset-0 bg-black/30 flex flex-col justify-end p-3 pointer-events-none">
               ${(!alertMsg && b.badge) ? `<span class="self-start mb-1 px-2 py-0.5 rounded bg-red-600 text-white text-[9px] font-semibold tracking-wide">${escHtml(b.badge)}</span>` : ""}
               <div class="text-xs font-semibold text-white leading-snug line-clamp-1">${escHtml(b.title)}</div>
@@ -2498,7 +2365,7 @@
       // Non-paid tasks: auto-remove after 72 hrs from start (with +24h / +48h extensions)
       const rec = (state.userActivity.startedOffers || {})[o.id];
       if (rec && rec.started && rec.startedAt) {
-        const deadlineAt = Number(rec.deadlineAt || (Number(rec.startedAt) + (timers.hideHours || 72) * 3600000));
+        const deadlineAt = Number(rec.deadlineAt || (Number(rec.startedAt) + numOr(timers.hideHours, 72, 1) * 3600000));
         if (nowMs >= deadlineAt) return true;
       }
       return false;
@@ -2760,6 +2627,31 @@
       return list;
     }
 
+    function syncSearchResultsView() {
+      const screen = $("search-screen");
+      const hint = $("search-page-hint");
+      const results = $("search-results");
+      const feed = $("offers-feed");
+      const pageInp = $("search-page-input");
+      const topInp = $("search-input");
+      const raw = (screen && !screen.classList.contains("hidden") && pageInp)
+        ? pageInp.value
+        : ((topInp && topInp.value) || ui.searchQuery || "");
+      const trimmed = String(raw || "").trim();
+      if (hint) {
+        hint.textContent = trimmed.length >= 3
+          ? ("Showing results for \"" + trimmed + "\"")
+          : "Type at least 3 letters to search";
+      }
+      if (results) {
+        if (trimmed.length >= 3 && feed) {
+          results.innerHTML = feed.innerHTML;
+        } else {
+          results.innerHTML = "";
+        }
+      }
+    }
+
     function renderOffersFeed() {
       const feed = $("offers-feed");
       const pagBar = $("pagination-bar");
@@ -2775,6 +2667,7 @@
           </div>
         `;
         pagBar.classList.add("hidden");
+        syncSearchResultsView();
         return;
       }
 
@@ -2786,7 +2679,6 @@
       const likedIds = (state.userActivity && state.userActivity.likedOfferIds) || [];
 
       const startedMap = (state.userActivity && state.userActivity.startedOffers) || {};
-      const globalAlert = ((state.settings && state.settings.globalAlert) || "").trim();
 
       feed.innerHTML = pageItems.map((o) => {
         const showViews = (o.viewsCount || 0) >= 50;
@@ -2796,7 +2688,7 @@
         const isStarted = !!(startedMap[o.id] && startedMap[o.id].started);
         const cardAlert = (o.alertMessage || "").trim();
         const showCardAlert = !!cardAlert;
-        const hideAmount = isStarted || showCardAlert || !!globalAlert;
+        const hideAmount = isStarted || showCardAlert;
 
         return `
           <article onclick="openTaskDetail('${escHtml(o.id)}')" class="vibe-card rounded-2xl overflow-hidden cursor-pointer transition">
@@ -2831,7 +2723,7 @@
 
         if (ui.currentPage > 1) {
           html += `
-            <button onclick="goToPage(${ui.currentPage - 1})" aria-label="Previous page" class="w-9 h-9 rounded-full bg-white border border-zinc-200 text-zinc-700 text-xs font-extrabold flex items-center justify-center hover:bg-zinc-50 transition">
+            <button onclick="goToPage(${ui.currentPage - 1})" aria-label="Previous page" class="w-9 h-9 rounded-full bg-white border border-zinc-200 text-zinc-700 text-xs font-medium flex items-center justify-center hover:bg-zinc-50 transition">
               <i class="fa-solid fa-arrow-left text-[10px]"></i>
             </button>
           `;
@@ -2859,7 +2751,7 @@
             `;
           } else {
             html += `
-              <button onclick="goToPage(${item})" class="w-9 h-9 rounded-full text-xs font-extrabold flex items-center justify-center transition ${item === ui.currentPage ? "bg-blue-100 text-blue-800 border border-blue-200" : "bg-white border border-zinc-200 text-zinc-700"}">
+              <button onclick="goToPage(${item})" class="w-9 h-9 rounded-full text-xs font-medium flex items-center justify-center transition ${item === ui.currentPage ? "bg-blue-100 text-blue-800 border border-blue-200" : "bg-white border border-zinc-200 text-zinc-700"}">
                 ${item}
               </button>
             `;
@@ -2868,7 +2760,7 @@
 
         if (ui.currentPage < totalPages) {
           html += `
-            <button onclick="goToPage(${ui.currentPage + 1})" aria-label="Next page" class="w-9 h-9 rounded-full bg-white border border-zinc-200 text-zinc-700 text-xs font-extrabold flex items-center justify-center hover:bg-zinc-50 transition">
+            <button onclick="goToPage(${ui.currentPage + 1})" aria-label="Next page" class="w-9 h-9 rounded-full bg-white border border-zinc-200 text-zinc-700 text-xs font-medium flex items-center justify-center hover:bg-zinc-50 transition">
               <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </button>
           `;
@@ -2876,6 +2768,7 @@
 
         pagBar.innerHTML = html;
       }
+      syncSearchResultsView();
     }
 
     window.goToPage = function (p) {
@@ -2966,8 +2859,8 @@
       if (startRec && startRec.started) {
         if (!offer.isPaid && !startRec.extendedOnce) {
           // First time user clicks same non-paid banner after starting -> +24 hrs
-          const baseDeadline = Number(startRec.deadlineAt || (Number(startRec.startedAt || Date.now()) + (timers.hideHours || 72) * 3600000));
-          startRec.deadlineAt = Math.max(baseDeadline, Date.now()) + (timers.firstReturnBonusHours || 24) * 3600000;
+          const baseDeadline = Number(startRec.deadlineAt || (Number(startRec.startedAt || Date.now()) + numOr(timers.hideHours, 72, 1) * 3600000));
+          startRec.deadlineAt = Math.max(baseDeadline, Date.now()) + numOr(timers.firstReturnBonusHours, 24, 0) * 3600000;
           startRec.extendedOnce = true;
         }
         if (startRec.awaitingReturn) {
@@ -3199,8 +3092,18 @@
           `;
         } else if (existingSub && existingSub.status === "rejected" && triesLeft <= 0) {
           proofSectionHtml = `
-            <div class="p-3 rounded-xl bg-red-50 text-red-700 text-xs">
-              Maximum proof attempts reached for this task.
+            <div class="p-3 rounded-xl bg-red-50 text-red-700 text-xs space-y-1">
+              <div>Maximum proof attempts reached for this task.</div>
+              ${existingSub.managerNote ? `<div class="text-[11px] opacity-90">${escHtml(existingSub.managerNote)}</div>` : ""}
+            </div>
+          `;
+        } else if (existingSub && existingSub.status === "rejected" && triesLeft > 0) {
+          proofSectionHtml = `
+            <div class="rounded-xl bg-white p-3.5 space-y-2">
+              <div class="px-3 py-2 rounded-xl bg-red-50 text-red-700 text-[11px]">${escHtml(existingSub.managerNote || "Proof could not be verified. Please re-upload.")}</div>
+              <button onclick="openProofModal('${escHtml(offer.id)}')" class="w-full py-2.5 rounded-xl bg-white border border-zinc-200 text-zinc-800 text-xs font-normal">
+                upload proof (${triesLeft} left)
+              </button>
             </div>
           `;
         } else if (isSecondOrMoreReturn) {
@@ -3218,15 +3121,6 @@
                   </button>
                 </div>
               ` : ""}
-            </div>
-          `;
-        } else if (existingSub && existingSub.status === "rejected" && triesLeft > 0) {
-          proofSectionHtml = `
-            <div class="rounded-xl bg-white p-3.5 space-y-2">
-              <div class="px-3 py-2 rounded-xl bg-red-50 text-red-700 text-[11px]">${escHtml(existingSub.managerNote || "Proof could not be verified. Please re-upload.")}</div>
-              <button onclick="openProofModal('${escHtml(offer.id)}')" class="w-full py-2.5 rounded-xl bg-white border border-zinc-200 text-zinc-800 text-xs font-normal">
-                upload proof (${triesLeft} left)
-              </button>
             </div>
           `;
         } else if (hasReturned) {
@@ -3349,11 +3243,11 @@
       const nowMs = Date.now();
       const timers = (state.settings && state.settings.taskTimers) || { hideHours: 72, firstReturnBonusHours: 24, restartBonusHours: 48 };
       const priorStarts = Number(prev.startCount || 0);
-      let deadlineAt = Number(prev.deadlineAt || (nowMs + (timers.hideHours || 72) * 3600000));
+      let deadlineAt = Number(prev.deadlineAt || (nowMs + numOr(timers.hideHours, 72, 1) * 3600000));
       let extensionHours = 0;
       if (priorStarts >= 1) {
-        // Restarting same task adds +48 hrs
-        extensionHours = timers.restartBonusHours || 48;
+        // Restarting same task adds restartBonusHours (supports 0)
+        extensionHours = numOr(timers.restartBonusHours, 48, 0);
         deadlineAt = Math.max(deadlineAt, nowMs) + extensionHours * 3600000;
       }
       state.userActivity.startedOffers[offerId] = {
@@ -3380,6 +3274,7 @@
               taskTitle: offer.title,
               offerLogo: offer.logoUrl,
               rewardAmount: offer.paidAmount,
+              withdrawalEnabled: !!offer.withdrawalEnabled,
               status: "started",
               tries: 0,
               screenshotUrl: "",
@@ -3477,7 +3372,7 @@
       const submitBtn = $("pm-submit-btn");
 
       if (titleEl) titleEl.textContent = offer.title;
-      if (amtEl) amtEl.textContent = "₹" + offer.paidAmount;
+      if (amtEl) amtEl.innerHTML = renderAmountBadge(offer, "px-2 py-0.5 text-[11px]");
       if (fileInput) fileInput.value = "";
       if (fileLabel) fileLabel.textContent = "tap to choose screenshot";
       if (preview) { preview.src = ""; preview.classList.add("hidden"); }
@@ -3531,20 +3426,21 @@
       if (errEl) errEl.classList.add("hidden");
     };
 
-    function compressImageFile(file, callback) {
+    function compressImageFile(file, callback, maxWidthOpt, qualityOpt) {
       const reader = new FileReader();
       reader.onload = function (ev) {
         const img = new Image();
         img.onload = function () {
           try {
-            const maxW = 720;
+            const maxW = maxWidthOpt || 720;
+            const qual = qualityOpt || 0.7;
             const scale = img.width > maxW ? (maxW / img.width) : 1;
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            callback(canvas.toDataURL("image/jpeg", 0.7));
+            callback(canvas.toDataURL("image/jpeg", qual));
           } catch (e) {
             callback(ev.target.result);
           }
@@ -3593,7 +3489,7 @@
         ui.proofCustomImages[idx] = dataUrl;
         const cfShort = String(Math.floor(10000 + Math.random() * 89999)) + ".jpg";
         if (lbl) lbl.innerHTML = `<i class="fa-solid fa-check text-emerald-700 mr-1"></i>${cfShort}`;
-      });
+      }, 540, 0.6);
     };
 
     window.submitProofModal = async function () {
@@ -3611,6 +3507,8 @@
       }
 
       const answers = {};
+      const customImages = {};
+      let estBytes = (ui.proofModalImageData || "").length;
       const fields = offer.customFields || [];
       for (let i = 0; i < fields.length; i++) {
         const f = fields[i];
@@ -3624,7 +3522,13 @@
             }
             return;
           }
-          if (imgVal) answers[heading] = "[Photo Attached]";
+          if (imgVal) {
+            answers[heading] = "[Photo Attached]";
+            if (estBytes + imgVal.length < 820000) {
+              customImages[heading] = imgVal;
+              estBytes += imgVal.length;
+            }
+          }
         } else {
           const inp = $("pm-cf-" + i);
           const val = inp ? inp.value.trim() : "";
@@ -3664,9 +3568,11 @@
           taskTitle: offer.title,
           offerLogo: offer.logoUrl,
           rewardAmount: offer.paidAmount,
+          withdrawalEnabled: !!offer.withdrawalEnabled,
           status: "pending",
           tries: currentTries + 1,
           screenshotUrl: ui.proofModalImageData,
+          customImages: customImages,
           answers: answers,
           rejectReason: "",
           submittedAt: "Just now",
@@ -3776,7 +3682,7 @@
           id: s.offerId,
           isPaid: true,
           paidAmount: s.amount,
-          withdrawalEnabled: true
+          withdrawalEnabled: s.withdrawalEnabled === true
         };
         const maxTries = Number(offer.maxAttempts) || 3;
         const logoUrl = s.offerLogo || offer.logoUrl || "https://placehold.co/80x80/1d4ed8/ffffff?text=DS";
@@ -3913,16 +3819,30 @@
       popup.onclick = (e) => { if (e.target === popup) popup.classList.add("hidden"); };
     }
 
+    function isMethodAllowedByAdmin(keyword) {
+      const methods = state.withdrawalSettings && Array.isArray(state.withdrawalSettings.methods) ? state.withdrawalSettings.methods : [];
+      if (!methods.length) return true;
+      const match = methods.find((m) => String(m && m.name || "").toLowerCase().includes(keyword));
+      if (!match) return true;
+      return match.enabled !== false;
+    }
+
     function applyWithdrawSource(srcKey) {
       const sources = getWithdrawableSources();
       const chosen = sources.find((x) => x.key === srcKey) || sources[0];
       if (!chosen) return;
       ui.withdrawSourceType = chosen.type;
       ui.withdrawSubId = chosen.type === "task" ? chosen.subId : null;
+      const feePct = Math.max(0, Math.min(100, Number(state.withdrawalSettings.feePercent) || 0));
+      const netAmt = feePct > 0 ? Math.max(0, chosen.amount * (1 - feePct / 100)) : chosen.amount;
       const amtEl = $("withdraw-modal-amount");
       const fixedVal = $("withdraw-fixed-amount-value");
-      if (amtEl) amtEl.textContent = fmtRupee(chosen.amount) + " available (" + chosen.title + ")";
-      if (fixedVal) fixedVal.textContent = fmtRupee(chosen.amount);
+      if (amtEl) {
+        amtEl.textContent = feePct > 0
+          ? `${fmtRupee(chosen.amount)} available • ${feePct}% fee (receive ${fmtRupee(netAmt)})`
+          : `${fmtRupee(chosen.amount)} available (${chosen.title})`;
+      }
+      if (fixedVal) fixedVal.textContent = feePct > 0 ? `${fmtRupee(chosen.amount)} (net ${fmtRupee(netAmt)})` : fmtRupee(chosen.amount);
     }
 
     window.onWithdrawSourceChange = function (srcKey) {
@@ -3970,10 +3890,31 @@
         noticeEl.classList.toggle("hidden", !full);
       }
 
+      const upiAllowed = isMethodAllowedByAdmin("upi");
+      const brands = [
+        { name: "Amazon Pay", id: "gc-amazon", kw: "amazon" },
+        { name: "Google Play", id: "gc-gplay", kw: "google play" },
+        { name: "PhonePe", id: "gc-phonepe", kw: "phonepe" }
+      ];
+      const enabledBrands = brands.filter((b) => isMethodAllowedByAdmin(b.kw));
+      const gcAllowed = enabledBrands.length > 0;
+      brands.forEach((b) => {
+        const el = $(b.id);
+        if (el) el.classList.toggle("hidden", !isMethodAllowedByAdmin(b.kw));
+      });
+      const upiTab = $("wmethod-upi");
+      const gcTab = $("wmethod-giftcard");
+      if (upiTab) upiTab.classList.toggle("hidden", !upiAllowed);
+      if (gcTab) gcTab.classList.toggle("hidden", !gcAllowed);
+      if (!upiAllowed && !gcAllowed) {
+        referralToast("Withdrawals are temporarily paused.");
+        return;
+      }
+
       applyWithdrawSource(matchKey);
       hideWithdrawError();
-      setWithdrawMethod("upi");
-      selectGiftBrand("Amazon Pay");
+      setWithdrawMethod(upiAllowed ? "upi" : "giftcard");
+      if (enabledBrands.length) selectGiftBrand(enabledBrands[0].name);
 
       const modal = $("withdraw-modal");
       if (modal) modal.classList.remove("hidden");
@@ -4033,18 +3974,26 @@
       let amount = 0;
       let offerTitle = "Referral Earnings";
 
+      const maxAmt = Number(state.withdrawalSettings.maxAmount) || 0;
       if (isReferral) {
         const totals = getUserTotals();
         amount = totals.availableRef;
         if (amount < 50) return showWithdrawShortError("Minimum referral payout is ₹50.");
+        if (maxAmt > 0 && amount > maxAmt) return showWithdrawShortError("Maximum withdrawal is ₹" + maxAmt + ".");
       } else {
         sub = (state.submissions || []).find((s) => s.id === ui.withdrawSubId);
         if (!sub) return showWithdrawShortError("Select a reward to withdraw.");
+        if ((state.withdrawals || []).some((w) => w.submissionId === sub.id && w.status === "pending")) {
+          return showWithdrawShortError("Withdrawal already requested.");
+        }
         amount = Number(sub.amount) || 0;
         offerTitle = sub.offerTitle || "Task Reward";
         const minAmt = Number(state.withdrawalSettings.minAmount) || 0;
         if (amount < minAmt) return showWithdrawShortError("Minimum withdrawal is ₹" + minAmt + ".");
+        if (maxAmt > 0 && amount > maxAmt) return showWithdrawShortError("Maximum withdrawal is ₹" + maxAmt + ".");
       }
+      const feePct = Math.max(0, Math.min(100, Number(state.withdrawalSettings.feePercent) || 0));
+      const netAmount = feePct > 0 ? Math.max(0, Number((amount * (1 - feePct / 100)).toFixed(2))) : amount;
 
       let methodLabel = "";
       let destination = "";
@@ -4083,6 +4032,8 @@
           submissionId: sub ? sub.id : "",
           offerTitle: offerTitle,
           amount: amount,
+          feePercent: feePct,
+          netAmount: netAmount,
           method: methodLabel,
           destination: destination,
           status: "pending",
@@ -4201,14 +4152,16 @@
         } else {
           const visibleRefs = ui.referralHistoryExpanded ? allRefs : allRefs.slice(0, 2);
           listEl.innerHTML = visibleRefs.map(r => `
-            <div class="rounded-2xl bg-zinc-50 border border-zinc-200/70 p-3 flex items-center justify-between gap-2">
+            <div class="rounded-2xl bg-zinc-50 p-3 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-zinc-800 truncate">${escHtml(r.referredName)}</div>
-                <div class="text-[9px] text-zinc-500 font-semibold">${r.status === "completed" || r.status === "rewarded" ? "Paid task verified • ₹50 commission" : "Waiting for a verified Paid task"}</div>
+                <div class="text-xs font-semibold text-zinc-800 truncate">${escHtml(r.referredName)}</div>
+                <div class="text-[10px] text-zinc-500">${r.status === "completed" || r.status === "rewarded" ? "Paid task verified • ₹50 commission" : "Waiting for a verified Paid task"}</div>
               </div>
               <div class="text-right shrink-0">
-                <div class="text-xs font-black ${r.status === "completed" || r.status === "rewarded" ? "text-emerald-600" : "text-zinc-500"}">${r.status === "completed" || r.status === "rewarded" ? "+₹50" : "₹50"}</div>
-                <div class="text-[9px] font-bold text-zinc-500">${r.status === "completed" || r.status === "rewarded" ? "Commission earned" : r.status === "rejected" ? "Not eligible" : "Pending review"}</div>
+                ${r.status === "completed" || r.status === "rewarded"
+                  ? `<span class="ds-amount-pill px-2 py-0.5 text-[11px]">+₹50</span>`
+                  : `<div class="text-xs font-medium text-zinc-500">₹50</div>`}
+                <div class="text-[9px] font-medium text-zinc-500 mt-0.5">${r.status === "completed" || r.status === "rewarded" ? "Commission earned" : r.status === "rejected" ? "Not eligible" : "Pending review"}</div>
               </div>
             </div>`).join("");
           if (shutterBtn) {
@@ -4318,7 +4271,7 @@
           bodyEl.innerHTML = `
             <div class="vibe-card rounded-2xl p-8 text-center space-y-1.5">
               <i class="fa-solid fa-circle-check text-emerald-300 text-2xl"></i>
-              <div class="text-xs font-black text-zinc-700">No completed paid tasks yet</div>
+              <div class="text-xs font-semibold text-zinc-700">No completed paid tasks yet</div>
               <p class="text-[11px] text-zinc-500">Approved & completed Paid tasks will appear here.</p>
             </div>
           `;
@@ -4327,12 +4280,12 @@
         bodyEl.innerHTML = completedTasks.map((s) => `
           <div class="vibe-card rounded-2xl p-3.5 flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-xs font-black text-zinc-900 truncate">${escHtml(s.offerTitle || "Paid Task")}</div>
+              <div class="text-xs font-semibold text-zinc-900 truncate">${escHtml(s.offerTitle || "Paid Task")}</div>
               <div class="text-[10px] font-semibold text-zinc-500 mt-0.5">${escHtml(s.createdAt || "Recently")}</div>
             </div>
             <div class="text-right shrink-0">
               <div class="text-xs font-semibold text-[#166534] bg-[#dcfce7] px-2 py-0.5 rounded-full">+₹${escHtml(s.amount || 0)}</div>
-              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-medium bg-emerald-50 text-emerald-700">
                 ${s.status === "completed" ? "Completed" : "Verified"}
               </span>
             </div>
@@ -4346,7 +4299,7 @@
           bodyEl.innerHTML = `
             <div class="vibe-card rounded-2xl p-8 text-center space-y-1.5">
               <i class="fa-solid fa-circle-xmark text-red-300 text-2xl"></i>
-              <div class="text-xs font-black text-zinc-700">No rejected items</div>
+              <div class="text-xs font-semibold text-zinc-700">No rejected items</div>
               <p class="text-[11px] text-zinc-500">Rejected tasks or withdrawals will show here.</p>
             </div>
           `;
@@ -4356,15 +4309,15 @@
           <div class="vibe-card rounded-2xl p-3.5 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-black text-zinc-900 truncate">${escHtml(item.title)}</div>
+                <div class="text-xs font-semibold text-zinc-900 truncate">${escHtml(item.title)}</div>
                 <div class="text-[10px] font-semibold text-zinc-500 truncate mt-0.5">${escHtml(item.subtitle || (item.kind === "withdrawal" ? "Withdrawal" : "Paid Task"))}</div>
               </div>
               <div class="text-right shrink-0">
                 <div class="text-xs font-semibold text-red-700">₹${escHtml(item.amount)}</div>
-                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-red-50 text-red-700 border border-red-200">Rejected</span>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-medium bg-red-50 text-red-700">Rejected</span>
               </div>
             </div>
-            <div class="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200/80 px-2.5 py-1.5 rounded-xl">
+            <div class="text-[10px] font-bold text-red-700 bg-red-50  px-2.5 py-1.5 rounded-xl">
               Reason: ${escHtml(item.reason)}
             </div>
           </div>
@@ -4376,7 +4329,7 @@
         bodyEl.innerHTML = `
           <div class="vibe-card rounded-2xl p-8 text-center space-y-1.5">
             <i class="fa-solid fa-money-bill-transfer text-zinc-300 text-2xl"></i>
-            <div class="text-xs font-black text-zinc-700">No withdrawals yet</div>
+            <div class="text-xs font-semibold text-zinc-700">No withdrawals yet</div>
             <p class="text-[11px] text-zinc-500">Your withdrawal requests and payouts will appear here.</p>
           </div>
         `;
@@ -4388,26 +4341,26 @@
         const isRejected = h.status === "rejected";
         const badgeText = isCompleted ? "Completed" : isRejected ? "Rejected" : "Processing";
         const badgeClass = isCompleted
-          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+          ? "bg-emerald-50 text-emerald-700"
           : isRejected
-            ? "bg-red-50 text-red-700 border border-red-200"
-            : "bg-white text-zinc-500 border border-zinc-200";
+            ? "bg-red-50 text-red-700"
+            : "bg-zinc-100 text-zinc-600";
 
         return `
           <div class="vibe-card rounded-2xl p-3.5 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-black text-zinc-900 truncate">${escHtml(h.offerTitle || "Withdrawal")}</div>
+                <div class="text-xs font-semibold text-zinc-900 truncate">${escHtml(h.offerTitle || "Withdrawal")}</div>
                 <div class="text-[10px] font-semibold text-zinc-500 truncate mt-0.5">${escHtml(h.method || "UPI")} • ${escHtml(h.destination || "")}</div>
                 ${h.requestedAt ? `<div class="text-[10px] font-medium text-zinc-400 mt-0.5">${escHtml(h.requestedAt)}</div>` : ""}
               </div>
               <div class="text-right shrink-0">
                 <div class="text-xs font-semibold text-[#166534] bg-[#dcfce7] px-2 py-0.5 rounded-full">₹${escHtml(h.amount || 0)}</div>
-                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold ${badgeClass}">${badgeText}</span>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-medium ${badgeClass}">${badgeText}</span>
               </div>
             </div>
-            ${h.utr ? `<div class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1.5 rounded-xl">UTR / Ref: ${escHtml(h.utr)}</div>` : ""}
-            ${h.rejectReason ? `<div class="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200/80 px-2.5 py-1.5 rounded-xl">Reason: ${escHtml(h.rejectReason)}</div>` : ""}
+            ${h.utr ? `<div class="text-[10px] font-bold text-emerald-700 bg-emerald-50  px-2.5 py-1.5 rounded-xl">UTR / Ref: ${escHtml(h.utr)}</div>` : ""}
+            ${h.rejectReason ? `<div class="text-[10px] font-bold text-red-700 bg-red-50  px-2.5 py-1.5 rounded-xl">Reason: ${escHtml(h.rejectReason)}</div>` : ""}
           </div>
         `;
       }).join("");
@@ -4441,7 +4394,7 @@
         bodyEl.innerHTML = `
           <div class="vibe-card rounded-2xl p-8 text-center space-y-1.5">
             <i class="fa-solid fa-clock-rotate-left text-zinc-300 text-2xl"></i>
-            <div class="text-xs font-black text-zinc-700">No ${escHtml(activeTab)} withdrawals</div>
+            <div class="text-xs font-semibold text-zinc-700">No ${escHtml(activeTab)} withdrawals</div>
             <p class="text-[11px] text-zinc-500">All withdrawal records will appear here.</p>
           </div>
         `;
@@ -4453,26 +4406,26 @@
         const isRejected = h.status === "rejected";
         const badgeText = isCompleted ? "Completed" : isRejected ? "Rejected" : "Processing";
         const badgeClass = isCompleted
-          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+          ? "bg-emerald-50 text-emerald-700"
           : isRejected
-            ? "bg-red-50 text-red-700 border border-red-200"
-            : "bg-white text-zinc-500 border border-zinc-200";
+            ? "bg-red-50 text-red-700"
+            : "bg-zinc-100 text-zinc-600";
 
         return `
           <div class="vibe-card rounded-2xl p-3.5 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-black text-zinc-900 truncate">${escHtml(h.offerTitle || "Withdrawal")}</div>
+                <div class="text-xs font-semibold text-zinc-900 truncate">${escHtml(h.offerTitle || "Withdrawal")}</div>
                 <div class="text-[10px] font-semibold text-zinc-500 truncate mt-0.5">${escHtml(h.method || "UPI")} • ${escHtml(h.destination || "")}</div>
                 ${h.requestedAt ? `<div class="text-[10px] font-medium text-zinc-400 mt-0.5">${escHtml(h.requestedAt)}</div>` : ""}
               </div>
               <div class="text-right shrink-0">
                 <div class="text-xs font-semibold text-[#166534] bg-[#dcfce7] px-2 py-0.5 rounded-full">₹${escHtml(h.amount || 0)}</div>
-                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold ${badgeClass}">${badgeText}</span>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[9px] font-medium ${badgeClass}">${badgeText}</span>
               </div>
             </div>
-            ${h.utr ? `<div class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1.5 rounded-xl">UTR / Ref: ${escHtml(h.utr)}</div>` : ""}
-            ${h.rejectReason ? `<div class="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200/80 px-2.5 py-1.5 rounded-xl">Reason: ${escHtml(h.rejectReason)}</div>` : ""}
+            ${h.utr ? `<div class="text-[10px] font-bold text-emerald-700 bg-emerald-50  px-2.5 py-1.5 rounded-xl">UTR / Ref: ${escHtml(h.utr)}</div>` : ""}
+            ${h.rejectReason ? `<div class="text-[10px] font-bold text-red-700 bg-red-50  px-2.5 py-1.5 rounded-xl">Reason: ${escHtml(h.rejectReason)}</div>` : ""}
           </div>
         `;
       }).join("");
@@ -4745,7 +4698,7 @@
           <div class="vibe-card rounded-2xl p-3.5 space-y-2">
             <div class="flex items-start gap-2.5">
               <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-semibold flex items-center justify-center shrink-0 mt-0.5">${escHtml(numBadge)}</span>
-              <h3 class="text-xs font-black text-zinc-900 leading-snug pt-0.5">${escHtml(cleanTitle)}</h3>
+              <h3 class="text-xs font-semibold text-zinc-900 leading-snug pt-0.5">${escHtml(cleanTitle)}</h3>
             </div>
             <div class="pl-8 space-y-1.5 text-xs text-zinc-600 leading-relaxed font-medium">
               ${bodyLines.map((l) => renderFormattedLine(l, "text-xs text-zinc-600 leading-relaxed font-medium")).join("")}
