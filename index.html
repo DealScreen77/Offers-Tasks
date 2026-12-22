@@ -32,6 +32,15 @@
     .animate-fade-in { animation: fadeIn 0.18s ease-out forwards; }
     @keyframes profileWithdrawalPulse { 0%, 100% { opacity: 1; } 50% { opacity: .48; } }
     .animate-profile-withdrawal-alert { animation: profileWithdrawalPulse 1.35s ease-in-out infinite; }
+  
+    /* Requested compact layout refinements; existing brand colours are preserved. */
+    #banner-viewport { min-height: 128px; }
+    #banner-track > * { min-height: 128px; }
+    #tab-explore button, #tab-profile button { -webkit-tap-highlight-color: transparent; }
+    #tab-explore button:active, #tab-profile button:active { filter: brightness(.96); }
+    #search-screen input { font-weight: 500; }
+    #search-screen .offer-card, #search-screen [data-offer-card] { box-shadow: none; }
+
   </style>
 </head>
 <body class="bg-[#F7F6FA] text-stone-900 min-h-screen antialiased">
@@ -130,14 +139,8 @@
 
         <div class="flex items-center gap-2">
           <!-- Search Button -->
-          <button onclick="toggleSearchBar()" id="header-search-btn" aria-label="Search" class="w-9 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/80 flex items-center justify-center transition">
+          <button onclick="toggleSearchBar()" id="header-search-btn" aria-label="Search" class="w-10 h-10 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white flex items-center justify-center transition">
             <i class="fa-solid fa-magnifying-glass text-xs"></i>
-          </button>
-
-          <!-- Paid Section Button -->
-          <button onclick="switchTab('paid')" id="header-paid-btn" class="relative px-3.5 h-9 rounded-xl hl-gradient hover:opacity-95 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md shadow-violet-950/20 transition">
-            <i class="fa-solid fa-wallet text-[11px] text-violet-300"></i>
-            <span id="header-paid-label">Paid</span>
           </button>
         </div>
       </div>
@@ -153,6 +156,24 @@
         </div>
       </div>
     </header>
+    <!-- Dedicated search page -->
+    <section id="search-screen" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
+      <div class="max-w-md mx-auto min-h-screen flex flex-col">
+        <div class="sticky top-0 z-10 bg-white px-4 py-3 flex items-center gap-3 border-b border-zinc-200">
+          <button onclick="closeSearchPage()" aria-label="Back" class="w-9 h-9 rounded-xl text-zinc-700 flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+            <input id="search-page-input" type="search" oninput="handleSearchInput(this.value)" placeholder="Search offers, apps, sources..." class="w-full rounded-xl bg-white border border-zinc-200 pl-9 pr-9 py-3 text-sm text-zinc-900 outline-none focus:border-zinc-400" />
+            <button onclick="clearSearch()" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400"><i class="fa-solid fa-circle-xmark"></i></button>
+          </div>
+        </div>
+        <div class="px-4 py-3">
+          <p id="search-page-hint" class="text-xs text-zinc-500 mb-3">Search available offers</p>
+          <div id="search-results" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
 
     <!-- ==================== TAB 1: EXPLORE ==================== -->
     <main id="tab-explore" class="flex-1 px-4 pt-3.5 space-y-3.5">
@@ -204,7 +225,7 @@
           <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
         <div>
-          <h1 class="text-base font-black text-zinc-900 tracking-tight">Paid Tasks</h1>
+          <h1 class="text-base font-semibold text-zinc-900 tracking-tight">My Offers</h1>
           <p class="text-[11px] font-medium text-zinc-500">Track submissions, verifications & payouts</p>
         </div>
       </div>
@@ -241,133 +262,121 @@
       </div>
     </main>
 
+    <!-- ==================== WALLET TAB ==================== -->
+    <main id="tab-wallet" class="hidden flex-1 px-4 pt-4 space-y-3.5">
+      <h1 class="text-base font-semibold text-zinc-900">Wallet</h1>
+      <section class="vibe-card rounded-2xl p-4 space-y-3">
+        <div>
+          <div class="text-xs font-medium text-zinc-500">Total available balance</div>
+          <div id="wallet-available-balance" class="text-2xl font-semibold text-emerald-700 mt-1">₹0</div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <div class="rounded-xl bg-emerald-50 p-3">
+            <div class="text-[11px] font-medium text-zinc-500">Total earned</div>
+            <div id="wallet-total-earned" class="text-base font-semibold text-zinc-900 mt-1">₹0</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50 p-3">
+            <div class="text-[11px] font-medium text-zinc-500">Total withdrawn</div>
+            <div id="wallet-total-withdrawn" class="text-base font-semibold text-zinc-900 mt-1">₹0</div>
+          </div>
+        </div>
+        <button onclick="openWalletWithdrawPage()" class="w-full rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white py-3 text-sm font-medium transition">Withdraw</button>
+      </section>
+      <section class="vibe-card rounded-2xl overflow-hidden">
+        <button onclick="openEarningsHistoryPage()" class="w-full px-4 py-4 flex items-center justify-between text-left">
+          <span class="text-sm font-medium text-zinc-800"><i class="fa-solid fa-clock-rotate-left text-zinc-500 mr-2"></i>Earnings history</span>
+          <i class="fa-solid fa-chevron-right text-xs text-zinc-400"></i>
+        </button>
+        <button onclick="openWithdrawalHistoryPage()" class="w-full px-4 py-4 flex items-center justify-between text-left">
+          <span class="text-sm font-medium text-zinc-800"><i class="fa-solid fa-money-bill-transfer text-zinc-500 mr-2"></i>Withdrawal history</span>
+          <i class="fa-solid fa-chevron-right text-xs text-zinc-400"></i>
+        </button>
+      </section>
+      <p class="text-xs text-zinc-500 leading-relaxed">Approved task rewards become available for withdrawal according to the offer's payout settings.</p>
+    </main>
+
     <!-- ==================== TAB 3: PROFILE ==================== -->
-    <main id="tab-profile" class="hidden flex-1 px-4 pt-4 space-y-4">
-      <!-- Profile Identity Card -->
-      <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 flex items-center gap-3.5">
-        <div class="w-14 h-14 rounded-2xl hl-gradient text-violet-300 flex items-center justify-center text-lg font-black shrink-0 shadow-md shadow-violet-950/20" id="profile-avatar">U</div>
+    <main id="tab-profile" class="hidden flex-1 px-4 pt-4 space-y-3.5">
+      <!-- Profile identity -->
+      <section class="vibe-card rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center text-lg font-semibold shrink-0" id="profile-avatar">U</div>
         <div class="min-w-0 flex-1">
-          <div class="text-sm font-black text-zinc-900 truncate" id="profile-name">Telegram User</div>
-          <div class="text-[11px] font-semibold text-zinc-500 mt-0.5" id="profile-tg-id">ID: --</div>
-          <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold" id="profile-device-badge">
+          <div class="text-sm font-semibold text-zinc-900 truncate" id="profile-name">Telegram User</div>
+          <div class="text-xs font-medium text-zinc-500 mt-1" id="profile-tg-id">ID: --</div>
+          <div class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700" id="profile-device-badge">
             <i class="fa-solid fa-shield-halved"></i> Device Verified
           </div>
         </div>
-      </div>
+      </section>
 
-
-
-      <!-- Stats Row -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90">
-          <div class="text-[11px] font-bold text-violet-700">Paid Tasks</div>
-          <div class="text-xl font-black text-zinc-900 mt-1" id="stat-paid-done">0</div>
+      <!-- Four compact profile tiles -->
+      <section class="grid grid-cols-2 gap-2.5">
+        <div class="vibe-card rounded-2xl p-3.5">
+          <div class="text-[11px] font-medium text-zinc-500">Available balance</div>
+          <div class="text-lg font-semibold text-emerald-700 mt-1" id="profile-available-balance">₹0</div>
         </div>
-        <div class="vibe-card rounded-3xl p-4 border border-violet-200/80 bg-gradient-to-br from-white to-violet-50/60">
-          <div class="text-[11px] font-bold text-violet-700">Total Withdrawn</div>
-          <div class="text-xl font-black text-emerald-600 mt-1" id="stat-total-withdrawn">₹0</div>
+        <div class="vibe-card rounded-2xl p-3.5">
+          <div class="text-[11px] font-medium text-zinc-500">Total earned</div>
+          <div class="text-lg font-semibold text-zinc-900 mt-1" id="profile-total-earned">₹0</div>
         </div>
-      </div>
-
-      <!-- Compact Earnings History Button Below Stats Row -->
-      <button onclick="openEarningsHistoryPage()" class="w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-violet-50/70 border border-violet-200/90 text-zinc-900 text-xs font-extrabold shadow-2xs flex items-center justify-between transition active:scale-[0.99]">
-        <span class="flex items-center gap-2">
-          <span class="w-6 h-6 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center text-[11px]">
-            <i class="fa-solid fa-clock-rotate-left"></i>
-          </span>
-          <span>Earnings History</span>
-        </span>
-        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700">
-          <span>View</span>
-          <i class="fa-solid fa-chevron-right text-[9px]"></i>
-        </span>
-      </button>
-
-      <!-- Refer & Earn Card (Above Terms & Conditions with Emerald/Teal Gradient) -->
-      <button onclick="openReferralPage()" class="w-full text-left rounded-3xl p-4 refer-gradient text-white shadow-lg shadow-emerald-950/20 flex items-center justify-between gap-3 active:scale-[0.99] transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-user-plus text-lg text-emerald-100"></i>
-          </span>
-          <span class="min-w-0">
-            <span class="block text-sm font-black">Refer &amp; Earn</span>
-            <span class="block text-[10px] font-semibold text-emerald-50/90 mt-0.5">Earn ₹50 when your friend completes a verified Paid task</span>
-          </span>
+        <div class="vibe-card rounded-2xl p-3.5">
+          <div class="text-[11px] font-medium text-zinc-500">Total withdrawn</div>
+          <div class="text-lg font-semibold text-zinc-900 mt-1" id="stat-total-withdrawn">₹0</div>
         </div>
-        <i class="fa-solid fa-chevron-right text-xs text-white/85"></i>
-      </button>
-
-      <!-- Quick Links (Terms & Conditions, Privacy Policy, Telegram, Support) -->
-      <div class="vibe-card rounded-3xl border border-zinc-200/90 overflow-hidden divide-y divide-zinc-100">
-        <button onclick="openLegalPage('terms-page')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
-          <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-file-contract"></i></span>
-            <span class="text-xs font-extrabold text-zinc-800">Terms & Conditions</span>
-          </div>
-          <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400"></i>
+        <button onclick="openReferralPage()" class="vibe-card rounded-2xl p-3.5 text-left bg-emerald-600 text-white">
+          <div class="text-[11px] font-medium text-emerald-50">Invite friends</div>
+          <div class="text-base font-semibold mt-1">Refer &amp; Earn</div>
+          <div class="text-[10px] font-medium text-emerald-50 mt-1">Earn rewards <i class="fa-solid fa-arrow-right ml-1"></i></div>
         </button>
+      </section>
 
-        <button onclick="openLegalPage('privacy-page')" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
-          <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-violet-100/80 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-user-shield"></i></span>
-            <span class="text-xs font-extrabold text-zinc-800">Privacy Policy</span>
-          </div>
-          <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400"></i>
+      <!-- Quick links -->
+      <section class="vibe-card rounded-2xl overflow-hidden">
+        <button onclick="openLegalPage('terms-page')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-zinc-50 transition">
+          <span class="flex items-center gap-3 text-sm font-medium text-zinc-800"><i class="fa-solid fa-file-contract text-zinc-500"></i>Terms &amp; Conditions</span>
+          <i class="fa-solid fa-chevron-right text-xs text-zinc-400"></i>
         </button>
+        <button onclick="openLegalPage('privacy-page')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-zinc-50 transition">
+          <span class="flex items-center gap-3 text-sm font-medium text-zinc-800"><i class="fa-solid fa-user-shield text-zinc-500"></i>Privacy Policy</span>
+          <i class="fa-solid fa-chevron-right text-xs text-zinc-400"></i>
+        </button>
+        <button onclick="openTelegramChannel()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-zinc-50 transition">
+          <span class="flex items-center gap-3 text-sm font-medium text-zinc-800"><i class="fa-brands fa-telegram text-zinc-500"></i>Join Telegram Channel</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs text-zinc-400"></i>
+        </button>
+        <button onclick="openSupportLink()" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-zinc-50 transition">
+          <span class="flex items-center gap-3 text-sm font-medium text-zinc-800"><i class="fa-solid fa-headset text-zinc-500"></i>Contact Support</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs text-zinc-400"></i>
+        </button>
+      </section>
 
-        <button onclick="openTelegramChannel()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
-          <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xs"><i class="fa-brands fa-telegram"></i></span>
-            <span class="text-xs font-extrabold text-zinc-800">Join Telegram Channel</span>
-          </div>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-zinc-400"></i>
+      <!-- Device protection -->
+      <section class="vibe-card rounded-2xl p-4 space-y-2.5">
+        <button onclick="toggleDeviceProtection()" class="w-full flex items-center justify-between text-left">
+          <span class="text-sm font-medium text-zinc-800"><i class="fa-solid fa-fingerprint text-violet-600 mr-2"></i>Device Protection</span>
+          <span class="text-xs font-medium text-zinc-500"><span id="device-expand-label">Expand</span> <i id="device-expand-icon" class="fa-solid fa-chevron-down ml-1"></i></span>
         </button>
-
-        <button onclick="openSupportLink()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-violet-50/40 transition text-left">
-          <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center text-xs"><i class="fa-solid fa-headset"></i></span>
-            <span class="text-xs font-extrabold text-zinc-800">Contact Support</span>
-          </div>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-zinc-400"></i>
-        </button>
-      </div>
-
-      <!-- One-Device-One-ID Security Card (Auto-collapses on tab leave) -->
-      <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2.5">
-        <button onclick="toggleDeviceProtection()" class="w-full flex items-center justify-between gap-2 text-left">
-          <div class="text-xs font-black text-zinc-800 flex items-center gap-1.5">
-            <i class="fa-solid fa-fingerprint text-violet-600"></i> Device Protection
-          </div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-violet-50 text-violet-700 text-[10px] font-extrabold">
-            <span id="device-expand-label">Expand</span>
-            <i id="device-expand-icon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
-          </span>
-        </button>
-        <div id="device-protection-body" class="hidden space-y-2.5 pt-2 border-t border-zinc-100 animate-fade-in">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-zinc-500">Device ID</span>
-            <span class="text-[10px] font-bold text-violet-600" id="device-fp-short">--</span>
-          </div>
-          <p class="text-[11px] text-zinc-500 leading-relaxed">
-            One-Device-One-ID is active. Switching Wi-Fi or mobile data never flags genuine users.
-          </p>
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-[11px] font-bold text-zinc-600">Warnings: <strong id="device-warn-count" class="text-zinc-900">0 / 3</strong></span>
-            <span class="text-[10px] font-bold text-emerald-600"><i class="fa-solid fa-lock mr-1"></i>Protected</span>
-          </div>
+        <div id="device-protection-body" class="hidden space-y-2 pt-2">
+          <div class="flex items-center justify-between text-xs"><span class="text-zinc-500">Device ID</span><span class="font-medium text-zinc-700" id="device-fp-short">--</span></div>
+          <p class="text-xs text-zinc-500 leading-relaxed">One-Device-One-ID is active. Switching Wi-Fi or mobile data never flags genuine users.</p>
+          <div class="flex items-center justify-between text-xs"><span class="text-zinc-500">Warnings: <strong id="device-warn-count" class="text-zinc-800">0 / 3</strong></span><span class="font-medium text-emerald-700"><i class="fa-solid fa-lock mr-1"></i>Protected</span></div>
         </div>
-      </div>
+      </section>
     </main>
 
-    <!-- Bottom Navigation (Explore & Profile only; Paid is in Header) -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass border-t border-zinc-200/90 p-1.5 grid grid-cols-2 gap-1.5 z-30">
-      <button onclick="switchTab('explore')" id="nav-explore" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl transition">
-        <i class="fa-solid fa-compass text-base"></i>
-        <span id="nav-explore-label" class="text-[10px] font-extrabold">Explore</span>
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass border-t border-zinc-200/90 px-1.5 py-1.5 grid grid-cols-4 gap-1 z-30">
+      <button onclick="switchTab('explore')" id="nav-explore" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl transition text-zinc-400">
+        <i class="fa-regular fa-house text-base"></i><span id="nav-explore-label" class="text-[10px] font-medium">Explore</span>
       </button>
-      <button onclick="switchTab('profile')" id="nav-profile" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl transition">
-        <i class="fa-solid fa-user text-base"></i>
-        <span id="nav-profile-label" class="text-[10px] font-extrabold">Profile</span>
+      <button onclick="switchTab('myoffers')" id="nav-myoffers" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl transition text-zinc-400">
+        <i class="fa-regular fa-rectangle-list text-base"></i><span class="text-[10px] font-medium">My Offers</span>
+      </button>
+      <button onclick="switchTab('wallet')" id="nav-wallet" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl transition text-zinc-400">
+        <i class="fa-solid fa-wallet text-base"></i><span class="text-[10px] font-medium">Wallet</span>
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl transition text-zinc-400">
+        <i class="fa-regular fa-user text-base"></i><span id="nav-profile-label" class="text-[10px] font-medium">Profile</span>
       </button>
     </nav>
   </div>
@@ -1759,11 +1768,16 @@
       ui.currentPage = 1;
       const input = $("search-input");
       if (input) input.value = "";
+      const pageInput = $("search-page-input");
+      if (pageInput) pageInput.value = "";
+      const results = $("search-results");
+      if (results) results.innerHTML = "";
       const clearBtn = $("search-clear-btn");
       if (clearBtn) clearBtn.classList.add("hidden");
     }
 
     window.switchTab = function (tab) {
+      if (tab === "myoffers") tab = "paid";
       if (tab !== "profile") {
         collapseDeviceProtection();
         ui.withdrawalHistoryExpanded = false;
@@ -1776,50 +1790,109 @@
       const header = $("app-header");
       if (header) header.classList.toggle("hidden", tab !== "explore");
 
-      ["explore", "paid", "profile"].forEach((t) => {
+      ["explore", "paid", "wallet", "profile"].forEach((t) => {
         const el = $("tab-" + t);
         if (el) el.classList.toggle("hidden", t !== tab);
       });
 
-      const navExplore = $("nav-explore");
-      const navProfile = $("nav-profile");
-      if (navExplore) {
-        navExplore.className = tab === "explore"
-          ? "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200/80 transition"
-          : "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-zinc-400 hover:text-zinc-600 transition";
-      }
-      if (navProfile) {
-        navProfile.className = tab === "profile"
-          ? "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200/80 transition"
-          : "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-zinc-400 hover:text-zinc-600 transition";
-      }
+      const navMap = { explore: "nav-explore", paid: "nav-myoffers", wallet: "nav-wallet", profile: "nav-profile" };
+      Object.entries(navMap).forEach(([key, id]) => {
+        const el = $(id);
+        if (!el) return;
+        const active = tab === key;
+        el.className = active
+          ? "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl bg-violet-50 text-violet-700 transition"
+          : "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-zinc-400 hover:text-zinc-600 transition";
+        const icon = el.querySelector("i");
+        if (icon && key === "explore") icon.className = active ? "fa-solid fa-house text-base" : "fa-regular fa-house text-base";
+        if (icon && key === "profile") icon.className = active ? "fa-solid fa-user text-base" : "fa-regular fa-user text-base";
+      });
 
       if (tab === "explore") renderExplore();
       if (tab === "paid") renderPaidSection();
+      if (tab === "wallet") renderWalletTab();
       if (tab === "profile") renderProfile();
       try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
     };
 
+    function renderWalletTab() {
+      const balance = Number(state.userProfile?.wallet ?? state.userProfile?.balance ?? 0) || 0;
+      const earned = Number(state.userProfile?.earned ?? state.userProfile?.totalEarned ?? 0) || 0;
+      const paidWithdrawals = (state.withdrawals || []).filter((w) => w.status === "paid" || w.status === "completed");
+      const withdrawn = paidWithdrawals.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const fmt = (value) => "₹" + value.toFixed(2).replace(/\.00$/, "");
+      const ids = {
+        "wallet-available-balance": balance,
+        "wallet-total-earned": earned,
+        "wallet-total-withdrawn": withdrawn,
+        "profile-available-balance": balance,
+        "profile-total-earned": earned
+      };
+      Object.entries(ids).forEach(([id, value]) => {
+        const el = $(id);
+        if (el) el.textContent = fmt(value);
+      });
+    }
+
+    window.openWalletWithdrawPage = function () {
+      const eligible = (state.submissions || []).find((sub) => {
+        if (sub.status !== "approved") return false;
+        const offer = (state.offers || []).find((item) => item.id === sub.offerId);
+        return isWithdrawAllowedForOffer(offer);
+      });
+      if (eligible) {
+        openWithdrawModal(eligible.id);
+        return;
+      }
+      const message = "No approved rewards are currently available for withdrawal.";
+      if (typeof window.showToast === "function") window.showToast(message);
+      else window.alert(message);
+    };
+
     // ==================== SEARCH BAR ====================
     window.toggleSearchBar = function () {
-      const wrap = $("search-bar-wrap");
-      if (!wrap) return;
-      const willShow = wrap.classList.contains("hidden");
-      wrap.classList.toggle("hidden", !willShow);
-      if (willShow) {
-        const input = $("search-input");
-        if (input) setTimeout(() => input.focus(), 50);
-      }
+      const page = $("search-screen");
+      if (!page) return;
+      page.classList.remove("hidden");
+      const input = $("search-page-input");
+      if (input) setTimeout(() => input.focus(), 60);
+      const hint = $("search-page-hint");
+      if (hint) hint.textContent = ui.searchQuery ? "Search results" : "Search available offers";
+      const results = $("search-results");
+      const feed = $("offers-feed");
+      if (results && feed && ui.searchQuery) results.innerHTML = feed.innerHTML;
+    };
+
+    window.closeSearchPage = function () {
+      const page = $("search-screen");
+      if (page) page.classList.add("hidden");
+      ui.searchQuery = "";
+      const oldInput = $("search-input");
+      const pageInput = $("search-page-input");
+      if (oldInput) oldInput.value = "";
+      if (pageInput) pageInput.value = "";
+      ui.currentPage = 1;
+      renderSortBar();
+      renderOffersFeed();
     };
 
     window.handleSearchInput = function (val) {
       const typedQuery = String(val || "").trim();
-      ui.searchQuery = typedQuery.length >= 3 ? typedQuery : "";
+      ui.searchQuery = typedQuery;
       ui.currentPage = 1;
       const clearBtn = $("search-clear-btn");
       if (clearBtn) clearBtn.classList.toggle("hidden", !typedQuery);
+      const hint = $("search-page-hint");
+      if (hint) hint.textContent = typedQuery ? "Results for “" + typedQuery + "”" : "Search available offers";
       renderSortBar();
       renderOffersFeed();
+      const results = $("search-results");
+      const feed = $("offers-feed");
+      if (results) {
+        results.innerHTML = typedQuery
+          ? (feed ? feed.innerHTML : '<p class="text-sm text-zinc-500 py-8 text-center">No matching offers found.</p>')
+          : "";
+      }
     };
 
     window.clearSearch = function () {
@@ -3953,6 +4026,18 @@ if (triggerBtn) {
     }
 
     function renderProfile() {
+      const profileBalance = $("profile-available-balance");
+      const profileEarned = $("profile-total-earned");
+      if (profileBalance) {
+        const balanceValue = Number(state.userProfile?.wallet ?? state.userProfile?.balance ?? 0);
+        profileBalance.textContent = "₹" + (Number.isFinite(balanceValue) ? balanceValue.toFixed(2).replace(/\.00$/, "") : "0");
+      }
+      if (profileEarned) {
+        const earnedValue = Number(state.userProfile?.earned ?? state.userProfile?.totalEarned ?? 0);
+        profileEarned.textContent = "₹" + (Number.isFinite(earnedValue) ? earnedValue.toFixed(2).replace(/\.00$/, "") : "0");
+      }
+
+      renderWalletTab();
       const nameEl = $("profile-name");
       const idEl = $("profile-tg-id");
       const avatarEl = $("profile-avatar");
@@ -4321,5 +4406,14 @@ if (triggerBtn) {
     </div>
   </div>
 
+
+<script>
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      const page = document.getElementById("search-screen");
+      if (page && !page.classList.contains("hidden") && typeof window.closeSearchPage === "function") window.closeSearchPage();
+    }
+  });
+</script>
 </body>
 </html>
