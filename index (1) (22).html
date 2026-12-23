@@ -246,18 +246,6 @@
         </button>
       </div>
 
-      <!-- Paid Sub-Tabs: Pending, Completed, Rejected -->
-      <div id="paid-tabs-wrap" class="space-y-3">
-        <div class="grid grid-cols-3 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
-          <button onclick="setPaidSubTab('pending')" id="ptab-pending" class="py-2 rounded-xl text-[11px] font-extrabold transition">Pending</button>
-          <button onclick="setPaidSubTab('completed')" id="ptab-completed" class="py-2 rounded-xl text-[10px] font-extrabold transition">Approved</button>
-          <button onclick="setPaidSubTab('rejected')" id="ptab-rejected" class="py-2 rounded-xl text-[11px] font-extrabold transition">Rejected</button>
-        </div>
-
-        <div id="paid-list" class="space-y-3 pb-4"></div>
-      </div>
-    </main>
-
     <!-- ==================== TAB 3: PROFILE ==================== -->
     <main id="tab-profile" class="hidden flex-1 px-4 pt-4 space-y-4">
       <!-- Profile Identity Card -->
@@ -484,12 +472,6 @@
             </div>
           </div>
         </section>
-        <!-- Separate Withdraw Button -->
-        <button id="referral-withdraw-trigger-btn" onclick="openReferralWithdrawModal()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2 active:scale-[0.99] transition">
-          <i class="fa-solid fa-money-bill-transfer"></i>
-          <span>Withdraw</span>
-        </button>
-
         <!-- Share Link Card -->
         <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
           <div>
