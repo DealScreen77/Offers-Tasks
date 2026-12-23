@@ -32,6 +32,46 @@
     .animate-fade-in { animation: fadeIn 0.18s ease-out forwards; }
     @keyframes profileWithdrawalPulse { 0%, 100% { opacity: 1; } 50% { opacity: .48; } }
     .animate-profile-withdrawal-alert { animation: profileWithdrawalPulse 1.35s ease-in-out infinite; }
+        /* Expanding bottom navigation */
+    .ds-bottom-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border-top: 1px solid #eceef2;
+      padding: 6px 8px;
+    }
+    .ds-nav-btn {
+      flex: 0.9;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 7px 4px;
+      border-radius: 14px;
+      color: #6b7280;
+      background: transparent;
+      border: 0;
+      transition: flex 0.22s ease, background-color 0.18s ease, color 0.18s ease;
+      overflow: hidden;
+    }
+    .ds-nav-btn .ds-nav-label {
+      display: none;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .ds-nav-btn.active {
+      flex: 1.85;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .ds-nav-btn.active .ds-nav-label {
+      display: block;
+    }
   </style>
 </head>
 <body class="bg-[#F7F6FA] text-stone-900 min-h-screen antialiased">
