@@ -399,15 +399,23 @@
       </div>
     </main>
 
-    <!-- Bottom Navigation (Explore & Profile only; Paid is in Header) -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass border-t border-zinc-200/90 p-1.5 grid grid-cols-2 gap-1.5 z-30">
-      <button onclick="switchTab('explore')" id="nav-explore" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl transition">
-        <i class="fa-solid fa-compass text-base"></i>
-        <span id="nav-explore-label" class="text-[10px] font-extrabold">Explore</span>
+  <!-- Bottom Navigation: Explore -> My Offers -> Wallet -> Profile (Inline SVGs, expanding active tab) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md ds-bottom-nav z-30">
+      <button onclick="switchTab('explore')" id="nav-explore" class="ds-nav-btn active" aria-label="Explore">
+        <span class="ds-nav-icon" id="nav-explore-icon"></span>
+        <span id="nav-explore-label" class="ds-nav-label">Explore</span>
       </button>
-      <button onclick="switchTab('profile')" id="nav-profile" class="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl transition">
-        <i class="fa-solid fa-user text-base"></i>
-        <span id="nav-profile-label" class="text-[10px] font-extrabold">Profile</span>
+      <button onclick="switchTab('myoffers')" id="nav-myoffers" class="ds-nav-btn" aria-label="My Offers">
+        <span class="ds-nav-icon" id="nav-myoffers-icon"></span>
+        <span class="ds-nav-label">My Offers</span>
+      </button>
+      <button onclick="switchTab('wallet')" id="nav-wallet" class="ds-nav-btn" aria-label="Wallet">
+        <span class="ds-nav-icon" id="nav-wallet-icon"></span>
+        <span class="ds-nav-label">Wallet</span>
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="ds-nav-btn" aria-label="Profile">
+        <span class="ds-nav-icon" id="nav-profile-icon"></span>
+        <span id="nav-profile-label" class="ds-nav-label">Profile</span>
       </button>
     </nav>
   </div>
