@@ -348,26 +348,44 @@
       </div>
     </main>
 
-  <!-- Bottom Navigation: Explore -> My Offers -> Wallet -> Profile (Inline SVGs, expanding active tab) -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md ds-bottom-nav z-30">
-      <button onclick="switchTab('explore')" id="nav-explore" class="ds-nav-btn active" aria-label="Explore">
-        <span class="ds-nav-icon" id="nav-explore-icon"></span>
-        <span id="nav-explore-label" class="ds-nav-label">Explore</span>
+    <!-- ==================== TAB 4: WALLET ==================== -->
+    <main id="tab-wallet" class="hidden flex-1 px-4 pt-4 space-y-4 pb-24">
+      <h1 class="text-xl font-black text-zinc-900">Wallet</h1>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-white rounded-2xl p-3 border border-zinc-200"><div class="text-[10px] font-bold text-zinc-500">Total Earned</div><div id="w-total-earned" class="text-sm font-black text-zinc-900 mt-1">₹0</div></div>
+        <div class="bg-white rounded-2xl p-3 border border-zinc-200"><div class="text-[10px] font-bold text-zinc-500">Available</div><div id="w-available" class="text-sm font-black text-emerald-600 mt-1">₹0</div></div>
+        <div class="bg-white rounded-2xl p-3 border border-zinc-200"><div class="text-[10px] font-bold text-zinc-500">Pending</div><div id="w-pending" class="text-sm font-black text-amber-600 mt-1">₹0</div></div>
+      </div>
+
+      <button onclick="openSimpleWithdrawPage()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white text-xs font-black">Withdraw</button>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
+        <button onclick="setWalletSubTab('earnings')" id="wtab-earnings" class="py-2 rounded-xl text-xs font-extrabold transition">Earnings</button>
+        <button onclick="setWalletSubTab('withdraw')" id="wtab-withdraw" class="py-2 rounded-xl text-xs font-extrabold transition">Withdraw</button>
+      </div>
+      <div id="wallet-list" class="space-y-2"></div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md glass border-t border-zinc-200/90 p-1.5 grid grid-cols-4 gap-1 z-30">
+      <button onclick="switchTab('explore')" id="nav-explore" class="w-full flex flex-col items-center gap-0.5 py-2 rounded-2xl transition">
+        <i id="nav-explore-icon" class="fa-solid fa-compass text-base"></i>
+        <span class="text-[10px] font-extrabold">Explore</span>
       </button>
-      <button onclick="switchTab('myoffers')" id="nav-myoffers" class="ds-nav-btn" aria-label="My Offers">
-        <span class="ds-nav-icon" id="nav-myoffers-icon"></span>
-        <span class="ds-nav-label">My Offers</span>
+      <button onclick="switchTab('paid')" id="nav-paid" class="w-full flex flex-col items-center gap-0.5 py-2 rounded-2xl transition">
+        <i id="nav-paid-icon" class="fa-regular fa-rectangle-list text-base"></i>
+        <span class="text-[10px] font-extrabold">My Offers</span>
       </button>
-      <button onclick="switchTab('wallet')" id="nav-wallet" class="ds-nav-btn" aria-label="Wallet">
-        <span class="ds-nav-icon" id="nav-wallet-icon"></span>
-        <span class="ds-nav-label">Wallet</span>
+      <button onclick="switchTab('wallet')" id="nav-wallet" class="w-full flex flex-col items-center gap-0.5 py-2 rounded-2xl transition">
+        <i id="nav-wallet-icon" class="fa-solid fa-wallet text-base"></i>
+        <span class="text-[10px] font-extrabold">Wallet</span>
       </button>
-      <button onclick="switchTab('profile')" id="nav-profile" class="ds-nav-btn" aria-label="Profile">
-        <span class="ds-nav-icon" id="nav-profile-icon"></span>
-        <span id="nav-profile-label" class="ds-nav-label">Profile</span>
+      <button onclick="switchTab('profile')" id="nav-profile" class="w-full flex flex-col items-center gap-0.5 py-2 rounded-2xl transition">
+        <i id="nav-profile-icon" class="fa-regular fa-user text-base"></i>
+        <span class="text-[10px] font-extrabold">Profile</span>
       </button>
     </nav>
-  </div>
 
   <!-- ==================== FULL-SCREEN TASK DETAILS SCREEN ==================== -->
   <div id="task-detail-screen" class="hidden fixed inset-0 z-40 bg-[#F7F6FA] overflow-y-auto">
