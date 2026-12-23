@@ -1797,9 +1797,6 @@
         collapseDeviceProtection();
         ui.withdrawalHistoryExpanded = false;
       }
-      if (tab === "explore") {
-        resetFiltersState();
-      }
       ui.activeTab = tab;
 
       const header = $("app-header");
@@ -1814,6 +1811,11 @@
 
       if (tab === "explore") renderExplore();
       if (tab === "paid") renderPaidSection();
+      if (tab === "myoffers") {
+        $("tab-paid")?.classList.remove("hidden");
+        renderPaidSection();
+      }
+      if (tab === "wallet") renderWallet();
       if (tab === "profile") renderProfile();
       try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
     };
