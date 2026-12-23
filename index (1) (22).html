@@ -1811,6 +1811,36 @@
       if (clearBtn) clearBtn.classList.add("hidden");
     }
 
+        const NAV_SVGS = {
+      explore: {
+        outline: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>',
+        filled: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 2.3a1 1 0 0 0-1.2 0l-9 7.2a1 1 0 0 0-.4.8V20a2 2 0 0 0 2 2h5.5v-6.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V22H20a2 2 0 0 0 2-2v-9.7a1 1 0 0 0-.4-.8l-9-7.2z"/></svg>'
+      },
+      myoffers: {
+        outline: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+        filled: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4V7a4 4 0 0 0-4-4H7zm1 5h8a1 1 0 1 1 0 2H8a1 1 0 0 1 0-2zm0 4h8a1 1 0 1 1 0 2H8a1 1 0 0 1 0-2zm0 4h5a1 1 0 1 1 0 2H8a1 1 0 0 1 0-2z"/></svg>'
+      },
+      wallet: {
+        outline: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2z"/><circle cx="17" cy="14" r="1.2"/></svg>',
+        filled: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-7a3 3 0 0 0-3-3h-1V6a2 2 0 0 0-2-2H5zm11 4H5a1 1 0 0 1 0-2h11v2zm1 5.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>'
+      },
+      profile: {
+        outline: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>',
+        filled: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M4 20.5a8 8 0 0 1 16 0 .5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5z"/></svg>'
+      }
+    };
+
+    function syncBottomNav(activeKey) {
+      const map = { explore: "nav-explore", myoffers: "nav-myoffers", wallet: "nav-wallet", profile: "nav-profile" };
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = $(id);
+        const iconSlot = $(id + "-icon");
+        const active = key === activeKey;
+        if (btn) btn.classList.toggle("active", active);
+        if (iconSlot && NAV_SVGS[key]) iconSlot.innerHTML = active ? NAV_SVGS[key].filled : NAV_SVGS[key].outline;
+      });
+    }
+
     window.switchTab = function (tab) {
       if (tab !== "profile") {
         collapseDeviceProtection();
@@ -1824,23 +1854,12 @@
       const header = $("app-header");
       if (header) header.classList.toggle("hidden", tab !== "explore");
 
-      ["explore", "paid", "profile"].forEach((t) => {
+      ["explore", "paid", "myoffers", "wallet", "profile"].forEach((t) => {
         const el = $("tab-" + t);
         if (el) el.classList.toggle("hidden", t !== tab);
       });
 
-      const navExplore = $("nav-explore");
-      const navProfile = $("nav-profile");
-      if (navExplore) {
-        navExplore.className = tab === "explore"
-          ? "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200/80 transition"
-          : "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-zinc-400 hover:text-zinc-600 transition";
-      }
-      if (navProfile) {
-        navProfile.className = tab === "profile"
-          ? "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200/80 transition"
-          : "w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-zinc-400 hover:text-zinc-600 transition";
-      }
+      syncBottomNav(tab);
 
       if (tab === "explore") renderExplore();
       if (tab === "paid") renderPaidSection();
