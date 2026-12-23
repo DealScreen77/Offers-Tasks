@@ -32,14 +32,15 @@
     .animate-fade-in { animation: fadeIn 0.18s ease-out forwards; }
     @keyframes profileWithdrawalPulse { 0%, 100% { opacity: 1; } 50% { opacity: .48; } }
     .animate-profile-withdrawal-alert { animation: profileWithdrawalPulse 1.35s ease-in-out infinite; }
-        /* Expanding bottom navigation */
+    /* Expanding bottom navigation — Purple Theme */
     .ds-bottom-nav {
       display: flex;
       align-items: center;
       gap: 4px;
-      background: #ffffff;
-      border-top: 1px solid #eceef2;
+      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
       padding: 6px 8px;
+      box-shadow: 0 -4px 16px -4px rgba(76, 29, 149, 0.35);
     }
     .ds-nav-btn {
       flex: 0.9;
@@ -51,7 +52,7 @@
       gap: 2px;
       padding: 7px 4px;
       border-radius: 14px;
-      color: #6b7280;
+      color: rgba(237, 233, 254, 0.8);
       background: transparent;
       border: 0;
       transition: flex 0.22s ease, background-color 0.18s ease, color 0.18s ease;
@@ -60,14 +61,14 @@
     .ds-nav-btn .ds-nav-label {
       display: none;
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
       line-height: 1.1;
       white-space: nowrap;
     }
     .ds-nav-btn.active {
       flex: 1.85;
-      background: #eff6ff;
-      color: #1d4ed8;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
     }
     .ds-nav-btn.active .ds-nav-label {
       display: block;
@@ -145,7 +146,7 @@
   </div>
 
   <!-- ==================== USER MINI APP SHELL ==================== -->
-  <div id="user-app" class="hidden max-w-md mx-auto min-h-screen bg-[#F7F6FA] flex flex-col relative pb-20 shadow-sm">
+  <div id="user-app" class="hidden max-w-md mx-auto min-h-screen bg-[#F7F6FA] flex flex-col relative pb-16 shadow-sm">
     <!-- Top Sticky Header (Shown only on Explore tab) -->
     <header id="app-header" class="sticky top-0 z-30 glass border-b border-zinc-200/90 px-4 py-3">
       <div id="header-main-row" class="flex items-center justify-between gap-2">
@@ -168,16 +169,16 @@
       <div id="search-bar-wrap" class="hidden relative animate-fade-in">
         <div class="relative w-full">
           <i class="fa-solid fa-magnifying-glass text-violet-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="search-input" type="text" onfocus="setKeyboardOpen(true)" onblur="setTimeout(()=>setKeyboardOpen(false),150)" oninput="handleSearchInput(this.value)" placeholder="Search task title (3+ letters)..." class="w-full pl-9 pr-9 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-medium text-zinc-800 focus:outline-none focus:ring-2 focus:ring-violet-500/35" />
-          <button onclick="closeSearchBar()" id="search-clear-btn" aria-label="Close search" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-violet-600 text-xs"><i class="fa-solid fa-circle-xmark"></i></button>
+          <input id="search-input" type="text" onfocus="setKeyboardOpen(true)" oninput="handleSearchInput(this.value)" placeholder="Search task title (3+ letters)..." class="w-full pl-9 pr-9 py-2 rounded-2xl bg-white border border-zinc-200 text-xs font-medium text-zinc-800 focus:outline-none focus:ring-2 focus:ring-violet-500/35" />
+          <button type="button" onclick="clearAndCloseSearch()" id="search-clear-btn" aria-label="Clear and close search" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center text-[11px]"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
     </header>
     <!-- ==================== TAB 1: EXPLORE ==================== -->
-    <main id="tab-explore" class="flex-1 px-4 pt-3.5 space-y-3.5">
+    <main id="tab-explore" class="flex-1 px-3 pt-2.5 space-y-2.5">
 
       <!-- Trending Auto-Swipe Banner Carousel -->
-      <section id="banner-section" class="space-y-2 -mx-2">
+      <section id="banner-section" class="space-y-1.5">
         <div id="banner-viewport" class="banner-viewport relative overflow-hidden rounded-3xl shadow-sm border border-violet-900/15 bg-violet-950 cursor-grab active:cursor-grabbing">
           <div id="banner-track" class="flex transition-transform duration-500 ease-out"></div>
           <div id="banner-dots" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10"></div>
@@ -210,16 +211,16 @@
       <div id="active-filters-strip" class="hidden flex flex-wrap items-center gap-1.5"></div>
 
       <!-- Offers Feed (8 offers per page) -->
-      <section id="offers-feed" class="space-y-3 -mx-2"></section>
+      <section id="offers-feed" class="space-y-2.5"></section>
 
       <!-- Pagination Controls -->
       <section id="pagination-bar" class="hidden flex items-center justify-center gap-1.5 pt-1 pb-4"></section>
     </main>
 
     <!-- ==================== TAB 2: PAID SECTION ==================== -->
-        <main id="tab-myoffers" class="hidden flex-1 px-4 pt-4 space-y-4">
-      <div class="pt-1">
-        <h1 class="text-xl font-black text-zinc-900 tracking-tight">My Offers</h1>
+    <main id="tab-myoffers" class="hidden flex-1 px-3 pt-3 space-y-3">
+      <div class="text-center pb-0.5">
+        <h1 class="text-base font-black text-zinc-900 tracking-tight">My Offers</h1>
       </div>
 
       <!-- Global Red Alert Notice -->
@@ -264,7 +265,10 @@
     </main>
     
     <!-- ==================== TAB 3: PROFILE ==================== -->
-    <main id="tab-profile" class="hidden flex-1 px-4 pt-4 space-y-4">
+    <main id="tab-profile" class="hidden flex-1 px-3 pt-3 space-y-3">
+      <div class="text-center pb-0.5">
+        <h1 class="text-base font-black text-zinc-900 tracking-tight">Profile</h1>
+      </div>
       <!-- Profile Identity Card -->
       <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 flex items-center gap-3.5">
         <div class="w-14 h-14 rounded-2xl hl-gradient text-violet-300 flex items-center justify-center text-lg font-black shrink-0 shadow-md shadow-violet-950/20" id="profile-avatar">U</div>
@@ -354,7 +358,7 @@
     </main>
 
     <!-- ==================== TAB 4: WALLET ==================== -->
-    <main id="tab-wallet" class="hidden flex-1 px-4 pt-4 space-y-4 pb-24">
+    <main id="tab-wallet" class="hidden flex-1 px-3 pt-3 space-y-3 pb-16">
       <!-- Wallet Summary Card (matches Profile & Home vibe-card style) -->
       <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-3.5">
         <div class="flex items-center gap-3">
@@ -376,9 +380,8 @@
             <div id="w-pending" class="text-base font-black text-amber-600 mt-0.5">₹0</div>
           </div>
         </div>
-        <button onclick="openSimpleWithdrawPage()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2 active:scale-[0.99] transition">
-          <i class="fa-solid fa-money-bill-transfer"></i>
-          <span>Withdraw</span>
+        <button onclick="openSimpleWithdrawPage()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 active:scale-[0.99] transition">
+          Withdraw
         </button>
       </div>
 
@@ -437,7 +440,7 @@
         <button onclick="closeTaskDetail()" class="w-9 h-9 rounded-xl bg-violet-50 hover:bg-violet-100 flex items-center justify-center text-violet-700 transition">
           <i class="fa-solid fa-arrow-left text-sm"></i>
         </button>
-        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Offer Details</span>
+        <span class="text-sm font-black text-zinc-900 tracking-tight">Offer Details</span>
         <div id="detail-social-actions" class="flex items-center gap-1.5" style="display:none;">
           <button onclick="shareCurrentTask()" aria-label="Share this task" title="Share task" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 flex items-center justify-center text-emerald-700 transition">
             <i class="fa-solid fa-share-nodes text-xs"></i>
@@ -1953,9 +1956,24 @@
       }
     };
 
-    window.clearSearch = function () {
-      closeSearchBar();
+    window.clearAndCloseSearch = function () {
+      const inp = $("search-input");
+      if (inp) { inp.value = ""; inp.blur(); }
+      ui.searchQuery = "";
+      $("search-bar-wrap")?.classList.add("hidden");
+      $("header-main-row")?.classList.remove("hidden");
+      setKeyboardOpen(false);
     };
+    window.clearSearch = window.clearAndCloseSearch;
+
+    document.addEventListener("click", function (e) {
+      const wrap = $("search-bar-wrap");
+      const btn = $("header-search-btn");
+      if (!wrap || wrap.classList.contains("hidden")) return;
+      if (!wrap.contains(e.target) && !(btn && btn.contains(e.target))) {
+        clearAndCloseSearch();
+      }
+    });
 
     // ==================== TRENDING BANNERS ====================
     function getTrendingBanners() {
@@ -2194,7 +2212,11 @@
       const isFilteringOrSorting = (ui.sortBy !== "latest") || (ui.filters.subject !== "all") || (ui.filters.type !== "all") || (ui.filters.elig !== "all") || !!ui.searchQuery;
       const isLatestActive = (ui.homeOfferMode === "latest") && !isFilteringOrSorting;
       if (latestBtn) latestBtn.className = "shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 " + (isLatestActive ? "bg-blue-900 text-white" : "bg-white border border-zinc-200 text-zinc-700");
-      const hasWithdrawablePaidOffer = (state.offers || []).some((o) => !!o.isPaid && Number(o.paidAmount) > 0 && isWithdrawAllowedForOffer(o));
+      const sectionOffers = (state.offers || []).filter((o) =>
+        (ui.selectedSubject === "all" || o.subjectId === ui.selectedSubject) &&
+        (ui.selectedSubsection === "all" || o.subsection === ui.selectedSubsection)
+      );
+      const hasWithdrawablePaidOffer = sectionOffers.some((o) => !!o.isPaid && Number(o.paidAmount) > 0 && isWithdrawAllowedForOffer(o));
       if (paidBtn) {
         paidBtn.classList.toggle("hidden", !hasWithdrawablePaidOffer);
         paidBtn.className = (hasWithdrawablePaidOffer ? "" : "hidden ") + "shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold " + (ui.homeOfferMode === "paid" ? "bg-blue-900 text-white" : "bg-white border border-zinc-200 text-zinc-700");
@@ -3389,79 +3411,26 @@
       listEl.innerHTML = filtered.map((s) => {
         const offer = (state.offers || []).find((o) => o.id === s.offerId);
         const maxTries = offer ? (offer.maxAttempts || 3) : 3;
-        const canWithdraw = isWithdrawAllowedForOffer(offer);
-        let statusBadge = "";
-        let noticeHtml = "";
-        let actionHtml = "";
+        const logoSrc = (offer && offer.logoUrl) || s.offerLogo || "https://placehold.co/80x80/4c1d95/ffffff?text=DS";
+        const amt = Number(s.amount) || 0;
+        const isPendingTab = ui.paidSubTab === "pending";
+        const canUpload = s.status === "started" || (s.status === "rejected" && (s.tries || 0) < maxTries);
 
-        if (s.status === "started") {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold">Proof Needed</span>`;
-          actionHtml = `
-            <button onclick="event.stopPropagation(); openProofModal('${escHtml(s.offerId)}')" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
-              <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>Upload Proof
-            </button>
-          `;
-        } else if (s.status === "pending" || s.status === "hold") {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 text-[10px] font-extrabold">Under Review</span>`;
-        } else if (s.status === "approved") {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Verified</span>`;
-          noticeHtml = `
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold flex items-start gap-2">
-              <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 shrink-0"></i>
-              <span>${escHtml(s.managerNote || (canWithdraw ? "Proof verified! Tap Withdraw to claim your reward." : "Proof verified! Reward credited to your account."))}</span>
-            </div>
-          `;
-        } else if (s.status === "withdraw_requested") {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Payout Processing</span>`;
-          noticeHtml = `
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
-              Withdrawal requested via <strong>${escHtml(s.withdrawMethod)}</strong> (${escHtml(s.withdrawDetails)}).
-            </div>
-          `;
-        } else if (s.status === "rejected" && (s.tries || 0) < maxTries) {
-          const left = Math.max(0, maxTries - (s.tries || 1));
-          statusBadge = `<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold">Action Needed (${left} left)</span>`;
-          // Rejection warning and manager message are shown on the photo banner below.
-          noticeHtml = "";
-          actionHtml = `
-            <button onclick="event.stopPropagation(); openProofModal('${escHtml(s.offerId)}')" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
-              <i class="fa-solid fa-rotate-right mr-1.5"></i>Re-upload Proof (${left} tries left)
-            </button>
-          `;
-        } else if (s.status === "completed") {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Completed</span>`;
-          noticeHtml = `
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
-              Paid via <strong>${escHtml(s.withdrawMethod || "UPI")}</strong> (${escHtml(s.withdrawDetails || "Verified")}).
-            </div>
-          `;
-        } else {
-          statusBadge = `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold">Rejected (${maxTries}/${maxTries})</span>`;
-          if (s.managerNote) {
-            noticeHtml = `
-              <div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold">
-                ${escHtml(s.managerNote)}
-              </div>
-            `;
-          }
-        }
+        const actionHtml = isPendingTab && canUpload ? `
+          <button type="button" onclick="event.stopPropagation(); openProofModal('${escHtml(s.offerId)}')" class="w-full py-2 rounded-xl bg-white hover:bg-zinc-50 border border-zinc-300 text-zinc-900 text-xs font-extrabold transition">
+            Upload Proof
+          </button>
+        ` : "";
 
         return `
-          <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-3">
-            <div onclick="openTaskDetail('${escHtml(s.offerId)}', true)" class="cursor-pointer">
-
-              <div class="flex items-start justify-between gap-2 pt-2.5">
-                <div class="min-w-0 flex-1">
-                  <div class="text-xs font-black text-zinc-900 leading-snug line-clamp-2">${escHtml(s.offerTitle)}</div>
-                  <div class="flex items-center gap-2 mt-1.5">
-                    ${statusBadge}
-                    <span class="text-[10px] font-semibold text-zinc-400">${escHtml(s.createdAt || "")}</span>
-                  </div>
-                </div>
-                <span class="text-xs font-black text-emerald-600 shrink-0">₹${escHtml(s.amount)}</span>
+          <div class="vibe-card rounded-2xl p-3 border border-zinc-200/90 space-y-2.5">
+            <div ${isPendingTab ? `onclick="openTaskDetail('${escHtml(s.offerId)}', true)" class="flex items-center gap-3 cursor-pointer"` : `class="flex items-center gap-3"`}>
+              <img src="${escHtml(logoSrc)}" onerror="this.src='https://placehold.co/80x80/4c1d95/ffffff?text=DS'" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-zinc-200" />
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-black text-zinc-900 leading-snug line-clamp-2">${escHtml(s.offerTitle)}</div>
               </div>
+              ${amt > 0 ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-black shrink-0">₹${escHtml(amt)}</span>` : ""}
             </div>
-            ${noticeHtml}
             ${actionHtml}
           </div>
         `;
@@ -4400,14 +4369,32 @@ if (triggerBtn) {
 
     window.setWalletSubTab = function (t) { ui.walletSubTab = t; renderWallet(); };
 
+    window.setSimpleWithdrawMethod = function (method) {
+      const isUpi = method === "UPI";
+      $("sw-section-upi")?.classList.toggle("hidden", !isUpi);
+      $("sw-section-gc")?.classList.toggle("hidden", isUpi);
+      const uTab = $("swtab-upi"), gTab = $("swtab-gc");
+      if (uTab) uTab.className = isUpi ? "py-2 rounded-xl text-xs font-extrabold hl-gradient text-white transition" : "py-2 rounded-xl text-xs font-extrabold text-zinc-600 transition";
+      if (gTab) gTab.className = !isUpi ? "py-2 rounded-xl text-xs font-extrabold hl-gradient text-white transition" : "py-2 rounded-xl text-xs font-extrabold text-zinc-600 transition";
+      $("sw-err")?.classList.add("hidden");
+    };
+
+    window.closeSimpleWithdrawPopup = function () {
+      $("simple-withdraw-page")?.classList.add("hidden");
+      $("sw-err")?.classList.add("hidden");
+    };
+
     window.openSimpleWithdrawPage = function () {
+      const minAmt = Math.max(10, Number(state.withdrawalSettings.minAmount) || 10);
       const approvedAvail = getApprovedWalletBalance();
-      if (approvedAvail < 10) {
-        alert("Minimum ₹10 from approved tasks is required in your wallet before withdrawing.");
+      if (approvedAvail < minAmt) {
+        alert(`Minimum ₹${minAmt} from approved tasks is required in your wallet before withdrawing.`);
         return;
       }
+      if ($("sw-avail-label")) $("sw-avail-label").textContent = "₹" + approvedAvail;
+      if ($("sw-min-label")) $("sw-min-label").textContent = "₹" + minAmt;
+      setSimpleWithdrawMethod("UPI");
       $("simple-withdraw-page")?.classList.remove("hidden");
-      $("sw-err")?.classList.add("hidden");
     };
 
     function renderWallet() {
@@ -4445,20 +4432,34 @@ if (triggerBtn) {
     window.submitSimpleWithdraw = async function (method) {
       const err = $("sw-err");
       const isUpi = method === "UPI";
+      const minAmt = Math.max(10, Number(state.withdrawalSettings.minAmount) || 10);
+      const approvedAvail = getApprovedWalletBalance();
       const amount = Number($(isUpi ? "sw-upi-amt" : "sw-gc-amt")?.value || 0);
       const dest = String($(isUpi ? "sw-upi-id" : "sw-gc-mail")?.value || "").trim();
       const fail = (m) => { if (err) { err.textContent = m; err.classList.remove("hidden"); } };
       if (err) err.classList.add("hidden");
-      if (getApprovedWalletBalance() < 10) return fail("Minimum ₹10 from approved tasks is required to withdraw.");
-      if (!Number.isFinite(amount) || amount < 10) return fail("Minimum withdrawal is ₹10.");
-      if (!dest) return fail(isUpi ? "Enter a valid UPI ID." : "Enter a valid Gmail address.");
-      await addDoc(collection(db, "withdrawals"), {
-        uid: state.uid, userId: state.currentUser.id, userName: state.currentUser.name,
-        type: "wallet", offerTitle: "Wallet Withdrawal", amount, method, destination: dest,
-        status: "pending", utr: "", rejectReason: "", requestedAt: "Just now", createdAtMs: Date.now()
-      });
-      $("simple-withdraw-page")?.classList.add("hidden");
-      renderWallet();
+      if (approvedAvail < minAmt) return fail(`Minimum ₹${minAmt} from approved tasks is required to withdraw.`);
+      if (!Number.isFinite(amount) || amount < minAmt) return fail(`Minimum withdrawal is ₹${minAmt}.`);
+      if (amount > approvedAvail) return fail(`Available balance is ₹${approvedAvail}.`);
+      if (isUpi && !/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(dest)) return fail("Enter a valid UPI ID (e.g. name@okaxis).");
+      if (!isUpi && !/^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(dest)) return fail("Enter a valid Gmail address ending in @gmail.com.");
+      const btn = $(isUpi ? "sw-upi-btn" : "sw-gc-btn");
+      if (btn) btn.disabled = true;
+      try {
+        await addDoc(collection(db, "withdrawals"), {
+          uid: state.uid, userId: state.currentUser.id, userName: state.currentUser.name,
+          type: "wallet", offerTitle: "Wallet Withdrawal", amount, method, destination: dest,
+          status: "pending", utr: "", rejectReason: "", requestedAt: "Just now", createdAtMs: Date.now()
+        });
+        if ($(isUpi ? "sw-upi-amt" : "sw-gc-amt")) $(isUpi ? "sw-upi-amt" : "sw-gc-amt").value = "";
+        if ($(isUpi ? "sw-upi-id" : "sw-gc-mail")) $(isUpi ? "sw-upi-id" : "sw-gc-mail").value = "";
+        closeSimpleWithdrawPopup();
+        renderWallet();
+      } catch (e) {
+        fail("Could not submit withdrawal. Please try again.");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     };
 
     // ==================== BOOTSTRAP ====================
@@ -4484,30 +4485,43 @@ if (triggerBtn) {
       updateScrollTop();
     })();
   </script>
-            <div id="simple-withdraw-page" class="hidden fixed inset-0 z-50 bg-white overflow-y-auto">
-    <div class="max-w-md mx-auto p-4 space-y-4">
-      <div class="flex items-center gap-3">
-        <button onclick="$('simple-withdraw-page').classList.add('hidden')" class="w-9 h-9 rounded-xl bg-zinc-100 text-zinc-700 flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-        <h2 class="text-base font-black text-zinc-900">Withdraw</h2>
+  <!-- ==================== SIMPLE WITHDRAW POPUP MODAL ==================== -->
+  <div id="simple-withdraw-page" onclick="if(event.target===this) closeSimpleWithdrawPopup()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-4 space-y-3 animate-slide-up shadow-2xl">
+      <div class="flex items-center justify-between gap-2 pb-1 border-b border-zinc-100">
+        <span class="w-8"></span>
+        <h2 class="text-sm font-black text-zinc-900 text-center">Withdraw</h2>
+        <button type="button" onclick="closeSimpleWithdrawPopup()" aria-label="Close" class="w-8 h-8 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div class="text-xs font-bold text-zinc-500">Minimum Withdrawal: <strong class="text-zinc-900">₹10</strong></div>
 
-      <div class="grid grid-cols-2 gap-3 items-stretch">
-        <div class="p-3.5 rounded-2xl border border-zinc-200 bg-white flex flex-col justify-between min-h-[190px] space-y-2">
-          <div class="text-xs font-black text-zinc-900">UPI Withdraw</div>
-          <input id="sw-upi-amt" type="number" min="10" placeholder="Amount (₹10+)" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />
-          <input id="sw-upi-id" type="text" placeholder="name@upi" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />
-          <button onclick="submitSimpleWithdraw('UPI')" class="w-full py-2 rounded-xl bg-zinc-900 text-white text-xs font-extrabold">Request UPI</button>
-        </div>
-
-        <div class="p-3.5 rounded-2xl border border-zinc-200 bg-white flex flex-col justify-between min-h-[190px] space-y-2">
-          <div class="text-xs font-black text-zinc-900">Gift Card</div>
-          <input id="sw-gc-amt" type="number" min="10" placeholder="Amount (₹10+)" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />
-          <input id="sw-gc-mail" type="email" placeholder="name@gmail.com" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs" />
-          <button onclick="submitSimpleWithdraw('Gift Card')" class="w-full py-2 rounded-xl bg-zinc-900 text-white text-xs font-extrabold">Request Card</button>
-        </div>
+      <div class="flex items-center justify-between text-[11px] font-bold px-1">
+        <span class="text-zinc-500">Available: <strong id="sw-avail-label" class="text-emerald-600">₹0</strong></span>
+        <span class="text-zinc-500">Min: <strong id="sw-min-label" class="text-zinc-900">₹10</strong></span>
       </div>
-      <div id="sw-err" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold"></div>
+
+      <!-- Simple Section Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-2xl">
+        <button type="button" id="swtab-upi" onclick="setSimpleWithdrawMethod('UPI')" class="py-2 rounded-xl text-xs font-extrabold hl-gradient text-white transition">UPI</button>
+        <button type="button" id="swtab-gc" onclick="setSimpleWithdrawMethod('Gift Card')" class="py-2 rounded-xl text-xs font-extrabold text-zinc-600 transition">Gift Card</button>
+      </div>
+
+      <!-- UPI Section -->
+      <div id="sw-section-upi" class="space-y-2.5">
+        <input id="sw-upi-amt" type="number" min="10" placeholder="Enter amount (₹)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
+        <input id="sw-upi-id" type="text" placeholder="Enter UPI ID (e.g. name@upi)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
+        <button type="button" id="sw-upi-btn" onclick="submitSimpleWithdraw('UPI')" class="w-full py-2.5 rounded-2xl refer-gradient text-white text-xs font-black">Request UPI Withdrawal</button>
+      </div>
+
+      <!-- Gift Card Section -->
+      <div id="sw-section-gc" class="hidden space-y-2.5">
+        <input id="sw-gc-amt" type="number" min="10" placeholder="Enter amount (₹)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
+        <input id="sw-gc-mail" type="email" placeholder="Enter Gmail (e.g. name@gmail.com)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
+        <button type="button" id="sw-gc-btn" onclick="submitSimpleWithdraw('Gift Card')" class="w-full py-2.5 rounded-2xl refer-gradient text-white text-xs font-black">Request Gift Card</button>
+      </div>
+
+      <div id="sw-err" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold"></div>
     </div>
   </div>
   <!-- ==================== TELEGRAM CHANNEL NOT AVAILABLE MODAL ==================== -->
