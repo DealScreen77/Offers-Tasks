@@ -18,8 +18,8 @@
 
   <style>
 
-    .refer-gradient { display:none !important; }
-    #referral-page { display:none !important; }
+    /* refer-gradient enabled */
+    /* referral-page enabled */
     #profile-logo-crop-modal { background:rgba(9,20,42,.82); }
 
     * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -288,19 +288,42 @@
         </div>
       </div>
 
-      <!-- Started Tasks: live list of offers the user has started -->
-      <section class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-3" id="profile-started-tasks-card">
-        <div class="flex items-center justify-between gap-2">
+      <!-- Started Tasks Button (Opens Full-Screen Started Tasks Page) -->
+      <button type="button" onclick="openStartedTasksPage()" class="w-full vibe-card rounded-3xl p-4 border border-zinc-200/90 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </span>
           <div class="min-w-0">
-            <h3 class="text-xs font-black text-zinc-900">Started Tasks</h3>
-            <p class="text-[10px] font-medium text-zinc-500 mt-0.5">Continue a task you have already started.</p>
+            <div class="text-xs font-black text-zinc-900">Started Tasks</div>
+            <div class="text-[10px] font-medium text-zinc-500 mt-0.5">View &amp; continue all tasks you started</div>
           </div>
-          <span id="profile-started-count" class="shrink-0 px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 text-[10px] font-black">0 tasks</span>
         </div>
-        <div id="profile-started-tasks-list" class="space-y-2.5">
-          <div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3 text-[11px] text-zinc-500 text-center">You haven't started any tasks yet.</div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="profile-started-count" class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 text-[10px] font-black">0 tasks</span>
+          <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400"></i>
         </div>
-      </section>
+      </button>
+
+      <!-- Stylish Refer & Earn Box (Above Conditions / Quick Links) -->
+      <button type="button" onclick="openReferralPage()" class="w-full rounded-3xl p-4 text-white text-left shadow-lg shadow-emerald-950/15 active:scale-[0.99] transition relative overflow-hidden"
+        style="background:radial-gradient(circle at 90% 10%,rgba(167,243,208,.4),transparent 42%),linear-gradient(135deg,#047857 0%,#0d9488 55%,#10b981 100%);">
+        <div class="flex items-center justify-between gap-3 relative z-10">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-gift"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-black uppercase tracking-wider text-emerald-100">Refer &amp; Earn • ₹5 Both</div>
+              <div class="text-sm font-black text-white leading-tight mt-0.5">Invite Friends &amp; Earn ₹5 UPI</div>
+              <div id="profile-refer-status-hint" class="text-[10px] font-semibold text-emerald-50/90 mt-0.5">Tap to check eligibility &amp; start referring</div>
+            </div>
+          </div>
+          <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-xs shrink-0">
+            <i class="fa-solid fa-chevron-right"></i>
+          </span>
+        </div>
+      </button>
 
       <!-- Quick Links (Terms & Conditions, Privacy Policy, Telegram, Support) -->
       <div class="vibe-card rounded-3xl border border-zinc-200/90 overflow-hidden divide-y divide-zinc-100">
@@ -659,6 +682,7 @@
 
     const WORKER_URL = "https://dealsscreen.techyrewardstechnical.workers.dev";
     const BOT_LINK = "https://t.me/Dealsscreenbot";
+    const SUPPORT_BOT_LINK = "https://t.me/dealscreensupportbot";
     const LOCAL_PREFS_KEY = "dealscreen_user_prefs_v1";
     const TERMS_FLAG_KEY = "dealscreen_terms_accepted_v2";
     const SEEN_WD_ALERTS_KEY = "dealscreen_seen_wd_alerts_v1";
@@ -902,6 +926,7 @@
         warnings: 0,
         blocked: false,
         blockReason: "",
+        referEligible: false,
         topInterests: [],
         activity: []
       },
@@ -933,8 +958,13 @@
       referrals: [],
       settings: {
         globalAlert: "",
+        referGateMessage: "Complete at least one paid task and verify by customer support to be eligible for the Refer & Earn program.",
+        referVibeMessage: "Good vibes only! Verify your completed task with our team and grab ₹5 straight to your UPI!",
+        customPopupEnabled: false,
+        customPopupTitle: "Notice",
+        customPopupMessage: "",
         telegramChannel: BOT_LINK,
-        supportLink: BOT_LINK,
+        supportLink: SUPPORT_BOT_LINK,
         termsText: getDefaultTermsText(),
         privacyText: getDefaultPrivacyText()
       },
@@ -1278,6 +1308,7 @@
           warnings: Number(existing.warnings) || 0,
           blocked: !!existing.blocked,
           blockReason: existing.blockReason || "",
+          referEligible: !!existing.referEligible,
           topInterests: Array.isArray(existing.topInterests) ? existing.topInterests : [],
           activity: Array.isArray(existing.activity) ? existing.activity : []
         };
@@ -1303,7 +1334,7 @@
             referrerUid,
             referredName: state.currentUser.name || "Telegram User",
             status: "pending",
-            rewardAmount: 50,
+            rewardAmount: 5,
             source: parsedStart.offerId ? "task_share" : "referral_link",
             sharedTaskId: parsedStart.offerId || "",
             createdAtMs: Date.now()
@@ -1400,8 +1431,14 @@
 
         if (cfg.settings) {
           state.settings.globalAlert = normalizeBrandTitle(cfg.settings.globalAlert || "");
+          if (cfg.settings.referGateMessage) state.settings.referGateMessage = cfg.settings.referGateMessage;
+          if (cfg.settings.referVibeMessage) state.settings.referVibeMessage = cfg.settings.referVibeMessage;
+          state.settings.customPopupEnabled = !!cfg.settings.customPopupEnabled;
+          state.settings.customPopupTitle = cfg.settings.customPopupTitle || "Notice";
+          state.settings.customPopupMessage = cfg.settings.customPopupMessage || "";
+          maybeShowAdminCustomPopup();
           state.settings.telegramChannel = cfg.settings.telegramChannelLink || BOT_LINK;
-          state.settings.supportLink = cfg.settings.supportBotLink || BOT_LINK;
+          state.settings.supportLink = cfg.settings.supportBotLink || SUPPORT_BOT_LINK;
         }
 
         applyBrandingToShell();
@@ -1457,6 +1494,7 @@
           warnings: Number(u.warnings) || 0,
           blocked: !!u.blocked,
           blockReason: u.blockReason || "",
+          referEligible: !!u.referEligible,
           topInterests: Array.isArray(u.topInterests) ? u.topInterests : [],
           activity: Array.isArray(u.activity) ? u.activity : []
         };
@@ -1534,7 +1572,7 @@
             referredUid: r.referredUid || docSnap.id,
             referredName: r.referredName || "New user",
             status: r.status || "pending",
-            rewardAmount: 50,
+            rewardAmount: 5,
             createdAtMs: Number(r.createdAtMs) || 0
           });
         });
@@ -3411,7 +3449,65 @@
       window.__referralToastTimer = setTimeout(() => toast.classList.add("hidden"), 2400);
     }
 
-    window.openReferralPage = function () { return; /* Referral feature removed from user app. */
+    
+    window.openStartedTasksPage = function () {
+      renderProfileStartedTasks();
+      const page = $("started-tasks-page");
+      if (page) {
+        page.classList.remove("hidden");
+        page.scrollTop = 0;
+      }
+    };
+
+    window.closeStartedTasksPage = function () {
+      const page = $("started-tasks-page");
+      if (page) page.classList.add("hidden");
+    };
+
+    window.closeReferGateModal = function () {
+      $("refer-gate-modal")?.classList.add("hidden");
+    };
+
+    window.openReferVibeModal = function () {
+      const msgEl = $("refer-vibe-msg");
+      if (msgEl) msgEl.textContent = state.settings.referVibeMessage || "Good vibes only! Verify your completed task with our team and grab ₹5 straight to your UPI!";
+      $("refer-vibe-modal")?.classList.remove("hidden");
+    };
+
+    window.closeReferVibeModal = function () {
+      $("refer-vibe-modal")?.classList.add("hidden");
+    };
+
+    function maybeShowAdminCustomPopup() {
+      if (!state.settings.customPopupEnabled || !state.settings.customPopupMessage) return;
+      const key = "ds_seen_custom_popup_" + btoa(unescape(encodeURIComponent(state.settings.customPopupMessage))).slice(0, 24);
+      try { if (localStorage.getItem(key) === "1") return; localStorage.setItem(key, "1"); } catch (e) {}
+      const titleEl = $("admin-custom-popup-title");
+      const bodyEl = $("admin-custom-popup-body");
+      if (titleEl) titleEl.textContent = state.settings.customPopupTitle || "Notice";
+      if (bodyEl) bodyEl.textContent = state.settings.customPopupMessage;
+      $("admin-custom-popup-modal")?.classList.remove("hidden");
+    }
+
+    window.closeAdminCustomPopup = function () {
+      $("admin-custom-popup-modal")?.classList.add("hidden");
+    };
+
+    window.openReferralPage = function () {
+      if (!state.userProfile.referEligible) {
+        const msgEl = $("refer-gate-msg");
+        if (msgEl) msgEl.textContent = state.settings.referGateMessage || "Complete at least one paid task and verify by customer support to be eligible for the Refer & Earn program.";
+        $("refer-gate-modal")?.classList.remove("hidden");
+        return;
+      }
+      const page = $("referral-page");
+      if (!page) return;
+      page.classList.remove("hidden");
+      page.scrollTop = 0;
+      renderReferralPage();
+    };
+
+    window._unusedOpenReferralPage = function () {
 
       const page = $("referral-page");
       if (!page) return;
@@ -3432,7 +3528,6 @@
     };
 
     window.openReferralWithdrawModal = function () {
-      if (!(state.featureControls && state.featureControls.withdrawals)) return;
       const successCount = (state.referrals || []).filter(r => r.status === "completed" || r.status === "rewarded").length;
       if (successCount < 1) {
         referralToast("Complete at least one successful referral before requesting a withdrawal.");
@@ -3497,6 +3592,33 @@ if (triggerBtn) {
       
       const historyCount = $("referral-history-count");
       if (historyCount) historyCount.textContent = (state.referrals || []).length + " referrals";
+      const pendingRefCount = (state.referrals || []).filter(r => r.status === "pending").length;
+      const pendingCountEl = $("referral-pending-count");
+      if (pendingCountEl) pendingCountEl.textContent = String(pendingRefCount);
+      const priorRefWds = (state.withdrawals || []).filter(w => w.type === "referral" && w.status !== "rejected").length;
+      const minRefWd = priorRefWds >= 1 ? 20 : 5;
+      const minNoteEl = $("referral-min-wd-note");
+      if (minNoteEl) minNoteEl.textContent = `Minimum withdrawal right now: ₹${minRefWd} (1st time ₹5 • 2nd+ time ₹20)`;
+      if (modalAvail) modalAvail.textContent = `Available: ₹${available.toFixed(0)} (Min. ₹${minRefWd})`;
+      const lockIcon = $("referral-withdraw-lock-icon");
+      if (lockIcon) lockIcon.classList.toggle("hidden", successCount >= 1);
+      const eligListEl = $("referral-eligible-offers-list");
+      if (eligListEl) {
+        const eligOffers = (state.offers || []).filter(o => !!o.isPaid);
+        eligListEl.innerHTML = eligOffers.length ? eligOffers.map(o => `
+          <div onclick="openTaskDetail('${escHtml(o.id)}')" class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex items-center gap-3 cursor-pointer active:scale-[0.99] transition">
+            <img src="${escHtml(o.logoUrl)}" onerror="this.src='https://placehold.co/80x80/047857/ffffff?text=DS'" alt="" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-zinc-200" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-black text-zinc-900 truncate">${escHtml(o.title)}</div>
+              <div class="text-[10px] font-bold text-emerald-700">Verify &amp; earn ₹5 UPI each</div>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); openReferVibeModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-[10px] font-black shrink-0">Verify</button>
+          </div>
+        `).join("") : '<div class="text-[11px] text-zinc-400 text-center py-3">No eligible paid offers right now.</div>';
+      }
+      const hintEl = $("profile-refer-status-hint");
+      if (hintEl) hintEl.textContent = state.userProfile.referEligible ? "Eligible! Tap to open Refer & Earn" : "Locked • Complete 1 paid task & verify";
+
 
       const listEl = $("referral-history-list");
       const shutterBtn = $("referral-history-shutter-btn");
@@ -3513,10 +3635,10 @@ if (triggerBtn) {
             <div class="rounded-2xl bg-zinc-50 border border-zinc-200/70 p-3 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-zinc-800 truncate">${escHtml(r.referredName)}</div>
-                <div class="text-[9px] text-zinc-500 font-semibold">${r.status === "completed" || r.status === "rewarded" ? "Paid task verified • ₹50 commission" : "Waiting for a verified Paid task"}</div>
+                <div class="text-[9px] text-zinc-500 font-semibold">${r.status === "completed" || r.status === "rewarded" ? "Paid task verified • ₹5 UPI bonus" : "Waiting for a verified Paid task"}</div>
               </div>
               <div class="text-right shrink-0">
-                <div class="text-xs font-black ${r.status === "completed" || r.status === "rewarded" ? "text-emerald-600" : "text-zinc-500"}">${r.status === "completed" || r.status === "rewarded" ? "+₹50" : "₹50"}</div>
+                <div class="text-xs font-black ${r.status === "completed" || r.status === "rewarded" ? "text-emerald-600" : "text-zinc-500"}">${r.status === "completed" || r.status === "rewarded" ? "+₹5" : "₹5"}</div>
                 <div class="text-[9px] font-bold text-zinc-500">${r.status === "completed" || r.status === "rewarded" ? "Commission earned" : r.status === "rejected" ? "Not eligible" : "Pending review"}</div>
               </div>
             </div>`).join("");
@@ -3548,7 +3670,6 @@ if (triggerBtn) {
     };
 
     window.submitReferralWithdrawal = async function () {
-      if (!(state.featureControls && state.featureControls.withdrawals)) return alert("Withdrawals are currently disabled.");
       const errEl = $("referral-withdraw-error");
       const btn = $("referral-withdraw-btn");
       const amount = Number($("referral-withdraw-amount")?.value || 0);
@@ -3560,7 +3681,9 @@ if (triggerBtn) {
       if (errEl) errEl.classList.add("hidden");
       const successfulReferralCount = (state.referrals || []).filter(r => r.status === "completed" || r.status === "rewarded").length;
       if (successfulReferralCount < 1) return fail("Complete at least one successful referral before requesting a withdrawal.");
-      if (!Number.isFinite(amount) || amount < 50) return fail("Minimum withdrawal is ₹50.");
+      const priorRefWds = (state.withdrawals || []).filter(w => w.type === "referral" && w.status !== "rejected").length;
+      const minRefWd = priorRefWds >= 1 ? 20 : 5;
+      if (!Number.isFinite(amount) || amount < minRefWd) return fail(`Minimum withdrawal is ₹${minRefWd}.`);
       if (amount > available) return fail("Your available referral balance is ₹" + available.toFixed(0) + ".");
       if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(upi)) return fail("Enter a valid UPI ID, for example name@okaxis.");
       if (btn) { btn.disabled = true; btn.textContent = "Submitting…"; }
@@ -3837,7 +3960,8 @@ if (triggerBtn) {
         .map(([id, record]) => ({ offer: offersById.get(String(id)), record }))
         .sort((a, b) => Number(b.record.startedAtMs || b.record.startedAt || 0) - Number(a.record.startedAtMs || a.record.startedAt || 0));
       if (countEl) countEl.textContent = `${started.length} ${started.length === 1 ? "task" : "tasks"}`;
-        if (!started.length) {
+      const pageCnt = $("started-tasks-page-count"); if (pageCnt) pageCnt.textContent = String(started.length);
+      if (!started.length) {
         listEl.innerHTML = `<div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3 text-[11px] text-zinc-500 text-center">You haven't started any tasks yet.</div>`;
         return;
       }
@@ -4178,7 +4302,7 @@ if (triggerBtn) {
     };
 
     window.openSupportLink = function () {
-      const url = (state.settings && state.settings.supportLink) || BOT_LINK;
+      const url = (state.settings && state.settings.supportLink) || SUPPORT_BOT_LINK;
       window.open(url, "_blank", "noopener,noreferrer");
     };
 
@@ -4449,6 +4573,213 @@ if (triggerBtn) {
       </div>
       <img id="profile-logo-full-img" src="" alt="Profile logo" class="w-48 h-48 mx-auto rounded-2xl object-cover border border-zinc-200" />
       <button type="button" onclick="$('profile-logo-modal').classList.add('hidden'); triggerProfileAvatarUpload();" class="w-full py-2.5 rounded-2xl bg-zinc-900 text-white text-xs font-extrabold">Edit Logo</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== FULL-SCREEN STARTED TASKS PAGE ==================== -->
+  <div id="started-tasks-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <button type="button" onclick="closeStartedTasksPage()" aria-label="Back" class="w-9 h-9 rounded-xl bg-transparent hover:bg-zinc-100 flex items-center justify-center text-zinc-800">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Started Tasks</span>
+        <span id="started-tasks-page-count" class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 text-[10px] font-black">0</span>
+      </div>
+      <div class="p-4 pb-10 space-y-3 animate-slide-up">
+        <p class="text-[11px] font-medium text-zinc-500">Tap any started task below to continue, check steps, or submit proof.</p>
+        <div id="profile-started-tasks-list" class="space-y-2.5">
+          <div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-4 text-[11px] text-zinc-500 text-center">You haven't started any tasks yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REFER GATE POPUP (LOCKED UNTIL SUPPORT APPROVES) ==================== -->
+  <div id="refer-gate-modal" onclick="if(event.target===this) closeReferGateModal()" class="hidden fixed inset-0 z-[75] bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="relative w-full max-w-xs bg-white rounded-3xl p-5 border border-emerald-200 shadow-2xl text-center space-y-3.5 animate-slide-up">
+      <button type="button" onclick="closeReferGateModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center text-xs absolute top-3 right-3">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h3 class="text-sm font-black text-zinc-900">Refer &amp; Earn Locked</h3>
+      <p id="refer-gate-msg" class="text-xs text-zinc-600 font-medium leading-relaxed">
+        Complete at least one paid task and verify by customer support to be eligible for the Refer &amp; Earn program.
+      </p>
+      <a id="refer-gate-support-btn" href="https://t.me/dealscreensupportbot" target="_blank" rel="noopener noreferrer"
+        class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2">
+        <i class="fa-brands fa-telegram text-sm"></i>
+        <span>Verify via @dealscreensupportbot</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ==================== REFER GOOD-VIBE POPUP ==================== -->
+  <div id="refer-vibe-modal" onclick="if(event.target===this) closeReferVibeModal()" class="hidden fixed inset-0 z-[75] bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="relative w-full max-w-xs bg-white rounded-3xl p-5 border border-emerald-200 shadow-2xl text-center space-y-3.5 animate-slide-up">
+      <button type="button" onclick="closeReferVibeModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center text-xs absolute top-3 right-3">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-sparkles"></i>
+      </div>
+      <h3 class="text-sm font-black text-emerald-700">Verify &amp; Get ₹5 UPI!</h3>
+      <p id="refer-vibe-msg" class="text-xs text-zinc-600 font-medium leading-relaxed">
+        Good vibes only! Verify your completed task with our team and grab ₹5 straight to your UPI!
+      </p>
+      <a href="https://t.me/dealscreensupportbot" target="_blank" rel="noopener noreferrer"
+        class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 flex items-center justify-center gap-2">
+        <i class="fa-brands fa-telegram text-sm"></i>
+        <span>Chat with @dealscreensupportbot</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN CUSTOMIZABLE POPUP MODAL ==================== -->
+  <div id="admin-custom-popup-modal" onclick="if(event.target===this) closeAdminCustomPopup()" class="hidden fixed inset-0 z-[80] bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="relative w-full max-w-xs bg-white rounded-3xl p-5 border border-violet-200 shadow-2xl text-center space-y-3 animate-slide-up">
+      <button type="button" onclick="closeAdminCustomPopup()" aria-label="Close" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center text-xs absolute top-3 right-3">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center mx-auto text-lg">
+        <i class="fa-solid fa-bullhorn"></i>
+      </div>
+      <h3 id="admin-custom-popup-title" class="text-sm font-black text-zinc-900">Notice</h3>
+      <p id="admin-custom-popup-body" class="text-xs text-zinc-600 font-medium leading-relaxed"></p>
+      <button type="button" onclick="closeAdminCustomPopup()" class="w-full py-2.5 rounded-2xl hl-gradient text-white text-xs font-extrabold">Got it</button>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN REFER & EARN PAGE ==================== -->
+  <div id="referral-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
+    <div class="max-w-md mx-auto min-h-screen flex flex-col">
+      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
+        <button type="button" onclick="closeReferralPage()" aria-label="Back" class="w-9 h-9 rounded-xl bg-transparent hover:bg-zinc-100 flex items-center justify-center text-zinc-800">
+          <i class="fa-solid fa-arrow-left text-sm"></i>
+        </button>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Refer &amp; Earn</span>
+        <button type="button" onclick="openReferVibeModal()" aria-label="Verify task" class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-headset"></i>
+        </button>
+      </div>
+
+      <main class="flex-1 p-4 pb-12 space-y-4 animate-slide-up">
+        <!-- Hero Card -->
+        <section class="rounded-3xl p-5 text-white shadow-xl shadow-emerald-950/15"
+          style="background:radial-gradient(circle at 90% 0%,rgba(167,243,208,.35),transparent 40%),linear-gradient(135deg,#047857,#0d9488 62%,#10b981);">
+          <div class="text-[10px] font-black uppercase tracking-[.16em] text-emerald-100">Invite Friends • Win Together</div>
+          <div class="text-2xl font-black mt-1.5">₹5 <span class="text-sm font-bold text-emerald-50">for you &amp; ₹5 for your friend</span></div>
+          <p class="text-[11px] text-emerald-50/95 leading-relaxed mt-2">
+            Both you and your friend earn ₹5 UPI after your friend completes at least 1 paid task approved through customer support.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <div class="rounded-2xl bg-white/15 border border-white/20 p-3">
+              <div class="text-[10px] text-emerald-50 font-bold">Pending Referrals</div>
+              <div id="referral-pending-count" class="text-2xl font-black mt-0.5">0</div>
+            </div>
+            <div class="rounded-2xl bg-white/15 border border-white/20 p-3">
+              <div class="text-[10px] text-emerald-50 font-bold">Completed Referrals</div>
+              <div id="referral-success-count" class="text-2xl font-black mt-0.5">0</div>
+            </div>
+          </div>
+          <div class="mt-3 rounded-2xl bg-white/15 border border-white/20 p-3 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] text-emerald-50 font-bold">Referral Earnings</div>
+              <div id="referral-balance" class="text-xl font-black">₹0</div>
+            </div>
+            <button id="referral-withdraw-trigger-btn" type="button" onclick="openReferralWithdrawModal()" class="px-4 py-2 rounded-xl bg-white text-emerald-800 text-xs font-black shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-lock mr-1" id="referral-withdraw-lock-icon"></i>Withdraw
+            </button>
+          </div>
+          <div id="referral-min-wd-note" class="text-[10px] font-semibold text-emerald-50/90 mt-2 text-center">
+            First withdrawal min ₹5 • From 2nd withdrawal min ₹20
+          </div>
+        </section>
+
+        <!-- Share Link Card -->
+        <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-black text-zinc-900">Your Referral Link</h2>
+            <p class="text-[10px] text-zinc-500 font-medium mt-0.5">Share with friends so they can join DealScreen.</p>
+          </div>
+          <div class="flex items-center gap-2 rounded-xl bg-zinc-50 border border-zinc-200 p-2">
+            <div id="referral-link-text" class="text-[10px] font-bold text-zinc-600 truncate flex-1">Preparing your link…</div>
+            <button type="button" onclick="copyReferralLink()" class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 shrink-0"><i class="fa-regular fa-copy"></i></button>
+          </div>
+          <button type="button" onclick="shareReferralLink()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black flex items-center justify-center gap-2">
+            <i class="fa-solid fa-share-nodes"></i> Share Referral Link
+          </button>
+        </section>
+
+        <!-- Eligible Offers for Refer & Earn -->
+        <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-black text-zinc-900">Eligible Refer &amp; Earn Offers</h2>
+            <button type="button" onclick="openReferVibeModal()" class="text-[10px] font-extrabold text-emerald-700 underline">Get ₹5 UPI</button>
+          </div>
+          <div id="referral-eligible-offers-list" class="space-y-2.5">
+            <div class="text-[11px] text-zinc-400 text-center py-4">Loading eligible offers…</div>
+          </div>
+        </section>
+
+        <!-- Referral History -->
+        <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-zinc-900">Referral History</h2>
+            <span id="referral-history-count" class="text-[10px] font-bold text-emerald-700">0 referrals</span>
+          </div>
+          <div id="referral-history-list" class="space-y-2">
+            <div class="text-[10px] text-zinc-400 text-center py-3">No referrals yet. Share your link to get started.</div>
+          </div>
+        </section>
+
+        <!-- Referral Conditions -->
+        <section class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-2">
+          <div class="text-xs font-black text-white">Refer &amp; Earn Conditions</div>
+          <ul class="text-[10px] text-zinc-300 font-medium leading-relaxed space-y-1 list-disc pl-4">
+            <li>Referred user must complete at least one paid task (approved through customer support).</li>
+            <li>Both the referred user and referring user receive ₹5 after approval through customer support.</li>
+            <li>Withdraw button stays locked until you complete your first referral task.</li>
+            <li>Minimum withdrawal is ₹5 for the first time, and ₹20 from the second time onward.</li>
+          </ul>
+          <a href="https://t.me/dealscreensupportbot" target="_blank" rel="noopener noreferrer"
+            class="mt-2 w-full py-2.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center gap-2">
+            <i class="fa-brands fa-telegram"></i> Customer Support: @dealscreensupportbot
+          </a>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== REFERRAL WITHDRAW MODAL ==================== -->
+  <div id="referral-withdraw-modal" onclick="if(event.target===this) closeReferralWithdrawModal()" class="hidden fixed inset-0 z-[80] bg-zinc-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-zinc-900">Withdraw Referral Earnings</h3>
+          <p id="referral-modal-available" class="text-[11px] font-bold text-emerald-600">Available: ₹0 (Min. ₹5)</p>
+        </div>
+        <button type="button" onclick="closeReferralWithdrawModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="referral-withdraw-amount" class="block text-[11px] font-extrabold text-zinc-700 mb-1">Amount (₹)</label>
+          <input id="referral-withdraw-amount" type="number" min="5" step="1" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+        <div>
+          <label for="referral-withdraw-upi" class="block text-[11px] font-extrabold text-zinc-700 mb-1">UPI ID</label>
+          <input id="referral-withdraw-upi" type="text" placeholder="yourname@upi" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+      </div>
+      <div id="referral-withdraw-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 p-2.5 text-[11px] font-bold"></div>
+      <button id="referral-withdraw-btn" type="button" onclick="submitReferralWithdrawal()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20">
+        Request Withdrawal
+      </button>
     </div>
   </div>
 
