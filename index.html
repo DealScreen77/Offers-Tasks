@@ -364,44 +364,6 @@
       </div>
     </main>
 
-    <!-- ==================== TAB 4: WALLET ==================== -->
-    <main id="tab-wallet" class="hidden flex-1 px-3 pt-3 space-y-3 pb-16">
-      <!-- Wallet Summary Card (matches Profile & Home vibe-card style) -->
-      <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-3.5">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl hl-gradient text-violet-200 flex items-center justify-center text-lg shadow-md shadow-violet-950/20 shrink-0">
-            <i class="fa-solid fa-wallet"></i>
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="text-[11px] font-bold text-violet-700">Available Balance</div>
-            <div id="w-available" class="text-2xl font-black text-emerald-600 leading-tight">₹0</div>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-zinc-100">
-          <div class="rounded-2xl bg-violet-50/70 border border-violet-200/70 p-3">
-            <div class="text-[10px] font-bold text-violet-700">Total Earned</div>
-            <div id="w-total-earned" class="text-base font-black text-zinc-900 mt-0.5">₹0</div>
-          </div>
-          <div class="rounded-2xl bg-amber-50/70 border border-amber-200/70 p-3">
-            <div class="text-[10px] font-bold text-amber-700">Pending Withdrawal</div>
-            <div id="w-pending" class="text-base font-black text-amber-600 mt-0.5">₹0</div>
-          </div>
-        </div>
-        <button onclick="openSimpleWithdrawPage()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20 active:scale-[0.99] transition">
-          Withdraw
-        </button>
-      </div>
-
-      <!-- History Card -->
-      <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-3">
-        <div class="grid grid-cols-2 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
-          <button onclick="setWalletSubTab('earnings')" id="wtab-earnings" class="py-2 rounded-xl text-xs font-extrabold transition">Earnings</button>
-          <button onclick="setWalletSubTab('withdraw')" id="wtab-withdraw" class="py-2 rounded-xl text-xs font-extrabold transition">Withdraw</button>
-        </div>
-        <div id="wallet-list" class="space-y-2"></div>
-      </div>
-    </main>
-
     <!-- Bottom Navigation (single inline SVG, expanding active tab, hidden when keyboard/search active) -->
     <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md ds-bottom-nav z-30">
       <button onclick="switchTab('explore')" id="nav-explore" class="ds-nav-btn active relative" aria-label="Explore">
@@ -411,10 +373,6 @@
       <button onclick="switchTab('myoffers')" id="nav-myoffers" class="ds-nav-btn relative" aria-label="My Offers">
         <span class="relative flex items-center justify-center"><span id="nav-myoffers-icon" class="flex items-center justify-center"></span><span id="dot-myoffers" class="hidden absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-500 ring-1 ring-white"></span></span>
         <span class="ds-nav-label">My Offers</span>
-      </button>
-      <button onclick="switchTab('wallet')" id="nav-wallet" class="ds-nav-btn relative" aria-label="Wallet">
-        <span class="relative flex items-center justify-center"><span id="nav-wallet-icon" class="flex items-center justify-center"></span><span id="dot-wallet" class="hidden absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-500 ring-1 ring-white"></span></span>
-        <span class="ds-nav-label">Wallet</span>
       </button>
       <button onclick="switchTab('profile')" id="nav-profile" class="ds-nav-btn relative" aria-label="Profile">
         <span class="relative flex items-center justify-center"><span id="nav-profile-icon" class="flex items-center justify-center"></span><span id="dot-profile" class="hidden absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-500 ring-1 ring-white"></span></span>
@@ -498,162 +456,6 @@
     </div>
   </div>
 
-  <!-- Hero Card with Stats + Withdraw Button -->
-        <section class="rounded-3xl p-5 text-white shadow-xl shadow-emerald-950/15"
-          style="background:radial-gradient(circle at 90% 0%,rgba(167,243,208,.35),transparent 40%),linear-gradient(135deg,#047857,#0d9488 62%,#10b981);">
-          <div class="text-[10px] font-black uppercase tracking-[.18em] text-emerald-100">Invite friends • Earn rewards</div>
-          <div class="text-3xl font-black mt-2">₹50 <span class="text-sm font-bold text-emerald-50">per successful referral</span></div>
-          <p class="text-[11px] text-emerald-50/95 leading-relaxed mt-2">
-            Your friend must join using your referral link and complete any Paid task. You earn ₹50 commission after the task is verified—even if that task has no withdrawal option, and whether proof is required or not.
-          </p>
-          <div class="grid grid-cols-2 gap-2 mt-5">
-            <div class="rounded-2xl bg-white/15 border border-white/20 p-3">
-              <div class="text-[10px] text-emerald-50 font-bold">Referral earnings</div>
-              <div id="referral-balance" class="text-2xl font-black mt-1">₹0</div>
-            </div>
-            <div class="rounded-2xl bg-white/15 border border-white/20 p-3">
-              <div class="text-[10px] text-emerald-50 font-bold">Successful referrals</div>
-              <div id="referral-success-count" class="text-2xl font-black mt-1">0</div>
-            </div>
-          </div>
-        </section>
-        <!-- Share Link Card -->
-        <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
-          <div>
-            <h2 class="text-sm font-black text-zinc-900">Your referral link</h2>
-            <p class="text-[10px] text-zinc-500 font-medium mt-1">Share this link with friends to invite them to DealScreen.</p>
-          </div>
-          <div class="flex items-center gap-2 rounded-xl bg-zinc-50 border border-zinc-200 p-2">
-            <div id="referral-link-text" class="text-[10px] font-bold text-zinc-600 truncate flex-1">Preparing your link…</div>
-            <button onclick="copyReferralLink()" class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 shrink-0"><i class="fa-regular fa-copy"></i></button>
-          </div>
-          <button onclick="shareReferralLink()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black flex items-center justify-center gap-2">
-            <i class="fa-solid fa-share-nodes"></i> Share referral link
-          </button>
-        </section>
-
-        <!-- Referral History with View More Shutter -->
-        <section class="vibe-card rounded-3xl border border-zinc-200/90 p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-black text-zinc-900">Referral history</h2>
-            <span id="referral-history-count" class="text-[10px] font-bold text-emerald-700">0 referrals</span>
-          </div>
-          <div id="referral-history-list" class="space-y-2">
-            <div class="text-[10px] text-zinc-400 text-center py-3">No referrals yet. Share your link to get started.</div>
-          </div>
-          <button id="referral-history-shutter-btn" onclick="toggleReferralHistoryShutter()" class="hidden w-full py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition">
-            <span id="referral-history-shutter-label">View More</span>
-            <i id="referral-history-shutter-icon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
-          </button>
-        </section>
-
-        <!-- Bottom Referral Conditions: blank white card until View More is tapped -->
-        <section class="rounded-2xl bg-zinc-900 border border-zinc-800 p-3.5 space-y-2">
-          <div id="referral-conditions-heading" class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-black text-white">Referral Conditions</span>
-            <button onclick="toggleReferralConditionsShutter()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-zinc-800 text-zinc-200 text-[10px] font-extrabold shrink-0">
-              <span id="referral-conditions-shutter-label">View More</span>
-              <i id="referral-conditions-shutter-icon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
-            </button>
-          </div>
-          <p id="referral-conditions-short" class="hidden text-[10px] text-zinc-300 font-semibold leading-relaxed">
-            Earn ₹50 once per referred user after they complete any verified Paid task. Minimum referral withdrawal is ₹50.
-          </p>
-          <p id="referral-conditions-full" class="hidden text-[10px] text-zinc-300 font-semibold leading-relaxed pt-1 border-t border-zinc-800 animate-fade-in">
-            Earn ₹50 once per referred user after they complete any Paid task and verification is approved. The referred task does not need to have a withdrawal option. Proof-required and no-proof Paid tasks both qualify. Referral commission is separate from the referred user's task reward and is added to your referral balance. Self-referrals, duplicate accounts and invalid activity are not eligible. Minimum referral withdrawal is ₹50; requests are subject to verification review.
-          </p>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- ==================== REFERRAL WITHDRAW POPUP MODAL ==================== -->
-  <div id="referral-withdraw-modal" onclick="if(event.target===this) closeReferralWithdrawModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-black text-zinc-900">Withdraw</h3>
-          <p class="text-[11px] font-bold text-emerald-600" id="referral-modal-available">Available: ₹0 (Min. ₹50)</p>
-        </div>
-        <button onclick="closeReferralWithdrawModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <p class="text-[11px] text-zinc-500 font-medium leading-relaxed">
-        Your referral commission is separate from your friend's task reward. Enter your amount and UPI ID below to request a payout.
-      </p>
-
-      <div class="space-y-3">
-        <div>
-          <label for="referral-withdraw-amount" class="block text-[11px] font-extrabold text-zinc-700 mb-1">Amount (₹)</label>
-          <input id="referral-withdraw-amount" type="number" min="50" step="1" placeholder="Enter amount (Min. ₹50)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-        </div>
-        <div>
-          <label for="referral-withdraw-upi" class="block text-[11px] font-extrabold text-zinc-700 mb-1">UPI ID</label>
-          <input id="referral-withdraw-upi" type="text" placeholder="yourname@upi" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-        </div>
-      </div>
-
-      <div id="referral-withdraw-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-700 p-2.5 text-[11px] font-bold"></div>
-
-      <button id="referral-withdraw-btn" onclick="submitReferralWithdrawal()" class="w-full py-3 rounded-2xl refer-gradient text-white text-xs font-black shadow-md shadow-emerald-950/20">
-        Request Withdrawal
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== WITHDRAW MODAL (UPI & GIFT CARD) ==================== -->
-  <div id="withdraw-modal" onclick="if(event.target===this) closeWithdrawModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-black text-zinc-900">Withdraw Reward</h3>
-          <p class="text-[11px] font-semibold text-emerald-600" id="withdraw-modal-amount">₹0 Approved</p>
-        </div>
-        <button onclick="closeWithdrawModal()" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center text-xs">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div id="withdraw-notice-banner" class="hidden p-2.5 rounded-xl bg-violet-50 border border-violet-200 text-violet-800 text-[11px] font-semibold leading-relaxed"></div>
-
-      <!-- Method Toggle -->
-      <div class="grid grid-cols-2 gap-2 bg-violet-50 p-1 rounded-2xl">
-        <button onclick="setWithdrawMethod('upi')" id="wmethod-upi" class="py-2 rounded-xl text-xs font-extrabold transition">UPI ID</button>
-        <button onclick="setWithdrawMethod('giftcard')" id="wmethod-giftcard" class="py-2 rounded-xl text-xs font-extrabold transition">Gift Card</button>
-      </div>
-
-      <!-- UPI Form -->
-      <div id="withdraw-upi-box" class="space-y-2">
-        <label class="text-[11px] font-extrabold text-zinc-700">Enter UPI ID</label>
-        <input id="withdraw-upi-input" type="text" oninput="hideWithdrawError()" placeholder="yourname@upi" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
-      </div>
-
-      <!-- Gift Card Form -->
-      <div id="withdraw-gc-box" class="hidden space-y-3">
-        <div class="space-y-1.5">
-          <label class="text-[11px] font-extrabold text-zinc-700">Choose Gift Card</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="selectGiftBrand('Amazon Pay')" id="gc-amazon" class="py-2.5 px-2 rounded-xl border text-[11px] font-extrabold transition">Amazon Pay</button>
-            <button onclick="selectGiftBrand('Google Play')" id="gc-gplay" class="py-2.5 px-2 rounded-xl border text-[11px] font-extrabold transition">Google Play</button>
-            <button onclick="selectGiftBrand('PhonePe')" id="gc-phonepe" class="py-2.5 px-2 rounded-xl border text-[11px] font-extrabold transition">PhonePe</button>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <label class="text-[11px] font-extrabold text-zinc-700">Gmail Address for Delivery</label>
-          <input id="withdraw-gc-contact" type="email" oninput="hideWithdrawError()" placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
-        </div>
-      </div>
-
-      <div id="withdraw-error-msg" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold"></div>
-
-      <button id="withdraw-submit-btn" onclick="submitWithdrawRequest()" class="w-full py-3 rounded-2xl hl-gradient text-white text-xs font-extrabold shadow-md shadow-violet-950/20">
-        Confirm Withdrawal
-      </button>
-    </div>
-  </div>
-
   <!-- ==================== UPLOAD PROOF POP-UP MODAL ==================== -->
   <div id="proof-modal" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto animate-slide-up">
@@ -717,41 +519,6 @@
       <p class="text-xs text-stone-600 leading-relaxed" id="bypass-msg"></p>
       <button onclick="closeBypassModal()" class="w-full py-2.5 rounded-2xl hl-gradient text-white text-xs font-extrabold">
         Continue with Original Account
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== FIRST-TIME WITHDRAWAL REJECTED / COMPLETED BOXES ==================== -->
-  <div id="withdrawal-rejected-modal" onclick="if(event.target===this) closeWithdrawalRejectedModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-    <div class="w-full max-w-xs bg-white rounded-3xl p-5 border border-red-200 shadow-2xl text-center space-y-3 animate-slide-up">
-      <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto text-lg">
-        <i class="fa-solid fa-circle-xmark"></i>
-      </div>
-      <div class="space-y-1">
-        <h3 class="text-sm font-black text-zinc-900">Withdrawal Rejected</h3>
-        <p id="wd-rejected-msg" class="text-xs text-zinc-600 font-medium leading-relaxed">
-          Your withdrawal request was rejected. Check your Paid Pending section for details.
-        </p>
-      </div>
-      <button onclick="goToPaidPendingFromRejectedModal()" class="w-full py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition">
-        Go to Paid Pending
-      </button>
-    </div>
-  </div>
-
-  <div id="withdrawal-success-modal" onclick="if(event.target===this) closeWithdrawalSuccessModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-    <div class="w-full max-w-xs bg-white rounded-3xl p-5 border border-emerald-200 shadow-2xl text-center space-y-3 animate-slide-up">
-      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-lg">
-        <i class="fa-solid fa-gift"></i>
-      </div>
-      <div class="space-y-1">
-        <h3 class="text-sm font-black text-emerald-700">Congratulations!</h3>
-        <p id="wd-success-msg" class="text-xs text-zinc-600 font-medium leading-relaxed">
-          Your withdrawal was completed successfully!
-        </p>
-      </div>
-      <button onclick="closeWithdrawalSuccessModal()" class="w-full py-2.5 rounded-2xl refer-gradient text-white text-xs font-extrabold transition">
-        Awesome
       </button>
     </div>
   </div>
@@ -841,27 +608,6 @@
     </div>
   </div>
 
-  <!-- ==================== FULL-SCREEN WITHDRAWAL HISTORY PAGE ==================== -->
-  <div id="withdrawal-history-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
-    <div class="max-w-md mx-auto min-h-screen flex flex-col">
-      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
-        <button onclick="closeWithdrawalHistoryPage()" class="w-9 h-9 rounded-xl bg-transparent hover:bg-zinc-100 flex items-center justify-center text-zinc-800">
-          <i class="fa-solid fa-arrow-left text-sm"></i>
-        </button>
-        <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-700">Withdrawal History</span>
-        <span id="wh-page-total-count" class="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 text-[10px] font-extrabold">0</span>
-      </div>
-      <div class="p-4 pb-10 space-y-4 animate-slide-up">
-        <div class="grid grid-cols-3 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
-          <button onclick="setWithdrawalHistoryTab('all')" id="whtab-all" class="py-2 rounded-xl text-[11px] font-extrabold transition">All</button>
-          <button onclick="setWithdrawalHistoryTab('completed')" id="whtab-completed" class="py-2 rounded-xl text-[11px] font-extrabold transition">Completed</button>
-          <button onclick="setWithdrawalHistoryTab('rejected')" id="whtab-rejected" class="py-2 rounded-xl text-[11px] font-extrabold transition">Rejected</button>
-        </div>
-        <div id="withdrawal-history-page-body" class="space-y-2.5"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== FULL-SCREEN EARNINGS HISTORY PAGE ==================== -->
   <div id="earnings-history-page" class="hidden fixed inset-0 z-50 bg-[#F7F6FA] overflow-y-auto">
     <div class="max-w-md mx-auto min-h-screen flex flex-col">
@@ -873,10 +619,10 @@
         <span class="w-9"></span>
       </div>
       <div class="p-4 pb-10 space-y-4 animate-slide-up">
-        <div class="grid grid-cols-3 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
+        <div class="grid grid-cols-2 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
           <button onclick="setEarningsHistoryTab('completed_tasks')" id="ehtab-completed_tasks" class="py-2 rounded-xl text-[10px] font-extrabold transition">Paid Tasks</button>
           <button onclick="setEarningsHistoryTab('rejected')" id="ehtab-rejected" class="py-2 rounded-xl text-[10px] font-extrabold transition">Rejected</button>
-          <button onclick="setEarningsHistoryTab('withdrawals')" id="ehtab-withdrawals" class="py-2 rounded-xl text-[10px] font-extrabold transition">Withdrawals</button>
+          
         </div>
         <div id="earnings-history-page-body" class="space-y-2.5"></div>
       </div>
@@ -1212,6 +958,7 @@
       searchQuery: "",
       filters: { subject: "all", type: "all", elig: "all" },
       draftFilters: { subject: "all", type: "all", elig: "all" },
+      sectionViews: {},
       currentPage: 1,
       currentDetailOfferId: null,
       fromMyOffers: false,
@@ -1234,6 +981,51 @@
       bannerJustSwiped: false,
       bannerSwipeBound: false
     };
+
+
+    function createDefaultSectionView() {
+      return {
+        sortBy: "latest",
+        homeOfferMode: "latest",
+        filters: { subject: "all", type: "all", elig: "all" },
+        currentPage: 1
+      };
+    }
+
+    function getCurrentSectionKey() {
+      return String(ui.selectedSubject || "all");
+    }
+
+    function getSectionView(key = getCurrentSectionKey()) {
+      if (!ui.sectionViews[key]) ui.sectionViews[key] = createDefaultSectionView();
+      return ui.sectionViews[key];
+    }
+
+    function syncUiFromSectionView() {
+      const sv = getSectionView();
+      ui.sortBy = sv.sortBy || "latest";
+      ui.homeOfferMode = sv.homeOfferMode || "latest";
+      ui.filters = { subject: "all", type: "all", elig: "all", ...(sv.filters || {}) };
+      ui.currentPage = sv.currentPage || 1;
+    }
+
+    function saveSectionView() {
+      const sv = getSectionView();
+      sv.sortBy = ui.sortBy;
+      sv.homeOfferMode = ui.homeOfferMode;
+      sv.filters = { ...ui.filters };
+      sv.currentPage = ui.currentPage;
+    }
+
+    function hasActiveSortOrFilter() {
+      const f = ui.filters || {};
+      return (
+        ui.sortBy !== "latest" ||
+        (f.type && f.type !== "all") ||
+        (f.elig && f.elig !== "all") ||
+        Boolean(String(ui.searchQuery || "").trim())
+      );
+    }
 
     let unsubscribers = [];
 
@@ -1799,9 +1591,12 @@
 
     // ==================== TAB & HEADER NAVIGATION ====================
     function resetFiltersState() {
+      const key = getCurrentSectionKey();
+      ui.sectionViews[key] = createDefaultSectionView();
       ui.filters = { subject: "all", type: "all", elig: "all" };
       ui.draftFilters = { subject: "all", type: "all", elig: "all" };
-      ui.selectedSubject = "all";
+      ui.sortBy = "latest";
+      ui.homeOfferMode = "latest";
       ui.selectedSubsection = "all";
       ui.searchQuery = "";
       ui.currentPage = 1;
@@ -2155,11 +1950,10 @@
     }
 
     window.selectSubject = function (subjectId) {
-      if (subjectId === "all") {
-        resetFiltersState();
-      } else {
-        ui.selectedSubject = subjectId;
-        ui.currentPage = 1;
+      ui.selectedSubject = subjectId;
+      syncUiFromSectionView();
+      ui.draftFilters = { ...ui.filters, subject: ui.selectedSubject };
+      if (subjectId !== "all") {
         const subj = (state.subjects || []).find((s) => s.id === subjectId);
         if (subj) recordBehavioralInterest([subj.name], 1);
       }
@@ -2192,8 +1986,7 @@
       const menu = $("sort-menu");
       const latestBtn = $("home-latest-btn");
       const paidBtn = $("home-paid-btn");
-      const isFilteringOrSorting = (ui.sortBy !== "latest") || (ui.filters.subject !== "all") || (ui.filters.type !== "all") || (ui.filters.elig !== "all") || !!ui.searchQuery;
-      const isLatestActive = (ui.homeOfferMode === "latest") && !isFilteringOrSorting;
+      const isLatestActive = (ui.homeOfferMode === "latest") && !hasActiveSortOrFilter();
       if (latestBtn) latestBtn.className = "shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 " + (isLatestActive ? "bg-blue-900 text-white" : "bg-white border border-zinc-200 text-zinc-700");
       const sectionOffers = (state.offers || []).filter((o) =>
         ui.selectedSubject === "all" || o.subjectId === ui.selectedSubject
@@ -2220,10 +2013,10 @@
       if (ui.homeOfferMode === "paid") {
         ui.sortBy = ["highest_reward", "lowest_reward"].includes(ui.sortBy) ? ui.sortBy : "latest";
       } else {
-        // Keep current section/subject selected — do NOT reset to "all"
         ui.sortBy = "latest";
       }
       ui.currentPage = 1;
+      saveSectionView();
       renderSubjectsBar();
       renderSortBar();
       renderActiveFilterChips();
@@ -2235,6 +2028,7 @@
       if (!allowed) return;
       ui.sortBy = sortId;
       ui.currentPage = 1;
+      saveSectionView();
       const menu = $("sort-menu");
       if (menu) menu.classList.add("hidden");
       renderSortBar();
@@ -2305,10 +2099,9 @@
     };
 
     window.applyFilters = function () {
-      ui.filters = { ...ui.draftFilters };
-      // Filters are feed-local. Keep the currently selected home subject/subsection intact.
+      ui.filters = { ...ui.draftFilters, subject: ui.selectedSubject };
       ui.currentPage = 1;
-      ui.currentPage = 1;
+      saveSectionView();
       closeFilterModal();
       renderSubjectsBar();
       renderSortBar();
@@ -2366,6 +2159,7 @@
         ui.selectedSubsection = "all";
       }
       ui.currentPage = 1;
+      saveSectionView();
       renderSubjectsBar();
       renderSortBar();
       renderActiveFilterChips();
@@ -2837,7 +2631,7 @@
           proofSectionHtml = `
             <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
               <div class="text-xs font-extrabold text-emerald-800"><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>Proof Verified</div>
-              ${canWithdraw ? `<button onclick="openWithdrawModal('${escHtml(existingSub.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-black shrink-0">Withdraw</button>` : ""}
+              
             </div>
           `;
         } else if (existingSub && existingSub.status === "withdraw_requested") {
@@ -3038,9 +2832,10 @@
         }
       });
       if (changed) saveLocalPrefs();
+      ui.sectionViews = {};
       ui.sortBy = "latest";
+      ui.homeOfferMode = "latest";
       ui.filters = { subject: "all", type: "all", elig: "all" };
-      ui.walletSubTab = "earnings";
       ui.paidSubTab = "pending";
       renderExplore();
       if (ui.activeTab === "wallet") renderWallet();
@@ -4041,12 +3836,11 @@ if (triggerBtn) {
         .filter(([id, record]) => record && record.started && offersById.has(String(id)))
         .map(([id, record]) => ({ offer: offersById.get(String(id)), record }))
         .sort((a, b) => Number(b.record.startedAtMs || b.record.startedAt || 0) - Number(a.record.startedAtMs || a.record.startedAt || 0));
-    if (countEl) countEl.textContent = `${started.length} ${started.length === 1 ? "task" : "tasks"}`;
-    if (!started.length) {
-      listEl.innerHTML = '<div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3 text-[11px] text-zinc-500">No started tasks yet.</div>';
-      return;
-    }
-      
+      if (countEl) countEl.textContent = `${started.length} ${started.length === 1 ? "task" : "tasks"}`;
+      if (!started.length) {
+        listEl.innerHTML = '<div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3 text-[11px] text-zinc-500 text-center">You haven't started any tasks yet.</div>';
+        return;
+      }
       listEl.innerHTML = started.map(({ offer, record }) => {
         const title = escHtml(offer.title || "Untitled task");
         const source = escHtml(offer.sourceName || offer.subjectName || "DealScreen task");
@@ -4613,62 +4407,6 @@ if (triggerBtn) {
       updateScrollTop();
     })();
   </script>
-  <!-- ==================== CLASSY WITHDRAW POPUP MODAL ==================== -->
-  <div id="simple-withdraw-page" onclick="if(event.target===this) closeSimpleWithdrawPopup()" class="hidden fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-5 space-y-4 animate-slide-up shadow-2xl border border-zinc-200/80">
-      <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-100">
-        <span class="w-8"></span>
-        <h2 class="text-sm font-black text-zinc-900 tracking-tight text-center">Withdraw Funds</h2>
-        <button type="button" onclick="closeSimpleWithdrawPopup()" aria-label="Close" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center text-xs transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-2.5 text-center">
-          <div class="text-[10px] font-semibold text-emerald-700">Available</div>
-          <div id="sw-avail-label" class="text-base font-black text-emerald-700">₹0</div>
-        </div>
-        <div class="rounded-2xl bg-zinc-50 border border-zinc-200/80 p-2.5 text-center">
-          <div class="text-[10px] font-semibold text-zinc-500">Minimum</div>
-          <div id="sw-min-label" class="text-base font-black text-zinc-900">₹10</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-2xl">
-        <button type="button" id="swtab-upi" onclick="setSimpleWithdrawMethod('UPI')" class="py-2 rounded-xl text-xs font-extrabold hl-gradient text-white transition">UPI</button>
-        <button type="button" id="swtab-gc" onclick="setSimpleWithdrawMethod('Gift Card')" class="py-2 rounded-xl text-xs font-extrabold text-zinc-600 transition">Gift Card</button>
-      </div>
-
-      <!-- UPI Section -->
-      <div id="sw-section-upi" class="space-y-2.5">
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-zinc-700">Amount (₹)</label>
-          <input id="sw-upi-amt" type="number" min="10" oninput="$('sw-err')?.classList.add('hidden')" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
-        </div>
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-zinc-700">UPI ID</label>
-          <input id="sw-upi-id" type="text" oninput="$('sw-err')?.classList.add('hidden')" placeholder="yourname@upi" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
-        </div>
-        <div id="sw-err" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold"></div>
-        <button type="button" id="sw-upi-btn" onclick="submitSimpleWithdraw('UPI')" class="w-full py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-extrabold transition shadow-sm">Request UPI Withdrawal</button>
-      </div>
-
-      <!-- Gift Card Section -->
-      <div id="sw-section-gc" class="hidden space-y-2.5">
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-zinc-700">Amount (₹)</label>
-          <input id="sw-gc-amt" type="number" min="10" oninput="$('sw-err-gc')?.classList.add('hidden')" placeholder="Enter amount" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
-        </div>
-        <div class="space-y-1">
-          <label class="text-[11px] font-bold text-zinc-700">Gmail Address</label>
-          <input id="sw-gc-mail" type="email" oninput="$('sw-err-gc')?.classList.add('hidden')" placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/30" />
-        </div>
-        <div id="sw-err-gc" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold"></div>
-        <button type="button" id="sw-gc-btn" onclick="submitSimpleWithdraw('Gift Card')" class="w-full py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-extrabold transition shadow-sm">Request Gift Card</button>
-      </div>
-    </div>
-  </div>
   <!-- ==================== TELEGRAM CHANNEL NOT AVAILABLE MODAL ==================== -->
   <div id="tg-not-available-modal" onclick="if(event.target===this) closeTgNotAvailableModal()" class="hidden fixed inset-0 z-50 bg-zinc-900/55 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="relative w-full max-w-xs bg-white rounded-3xl p-5 border border-zinc-200 shadow-2xl text-center space-y-3 animate-slide-up">
