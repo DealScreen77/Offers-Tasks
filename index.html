@@ -1784,6 +1784,9 @@
     window.handleSearchInput = function (val, fromPage = false) {
       const typed = String(val || "").trim();
       ui.searchQuery = typed;
+      const clearBtn = $("search-clear-btn");
+if (clearBtn) clearBtn.classList.toggle("hidden", typed.length === 0);
+      
       if (typed.length >= 3) {
         const page = $("search-results-page");
         const pageInput = $("search-page-input");
@@ -1799,21 +1802,25 @@
         if (listEl) listEl.innerHTML = `<div class="text-center text-xs font-bold text-zinc-400 py-8">Type at least 3 letters to search...</div>`;
       }
     };
-
-    window.clearAndCloseSearch = function () {
-      const inp = $("search-input");
-      if (inp) { inp.value = ""; inp.blur(); }
-      ui.searchQuery = "";
-      $("search-bar-wrap")?.classList.add("hidden");
-      $("header-main-row")?.classList.remove("hidden");
-      setKeyboardOpen(false);
-    };
+  window.clearAndCloseSearch = function () {
+  const inp = $("search-input");
+  const pageInp = $("search-page-input");
+  if (inp) { inp.value = ""; inp.blur(); }
+  if (pageInp) { pageInp.value = ""; pageInp.blur(); }
+  ui.searchQuery = "";
+  $("search-results-page")?.classList.add("hidden");
+  $("search-bar-wrap")?.classList.add("hidden");
+  $("header-main-row")?.classList.remove("hidden");
+  setKeyboardOpen(false);
+};
     window.clearSearch = window.clearAndCloseSearch;
 
     document.addEventListener("click", function (e) {
       const wrap = $("search-bar-wrap");
       const btn = $("header-search-btn");
       if (!wrap || wrap.classList.contains("hidden")) return;
+      const resultsPage = $("search-results-page");
+      if (resultsPage && !resultsPage.classList.contains("hidden")) return;
       if (!wrap.contains(e.target) && !(btn && btn.contains(e.target))) {
         clearAndCloseSearch();
       }
