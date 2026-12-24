@@ -193,7 +193,6 @@
       <!-- Main Subjects & Optional Sub-sections -->
       <section class="space-y-2">
         <div id="subjects-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-sm"></div>
-        <div id="subsections-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </section>
 
       <!-- Latest / Paid / Sort / Filter Controls -->
@@ -270,7 +269,7 @@
     </main>
     
     <!-- ==================== TAB 3: PROFILE ==================== -->
-    <main id="tab-profile" class="hidden flex-1 px-3 pt-3 space-y-3">
+    <main id="tab-profile" class="hidden flex-1 px-3 pt-3 pb-24 space-y-4 overflow-y-auto">
       <!-- Profile Identity Card -->
       <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 flex items-center gap-3.5">
         <div class="relative shrink-0">
@@ -289,6 +288,19 @@
         </div>
       </div>
 
+      <!-- Started Tasks: live list of offers the user has started -->
+      <section class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-3" id="profile-started-tasks-card">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-xs font-black text-zinc-900">Started Tasks</h3>
+            <p class="text-[10px] font-medium text-zinc-500 mt-0.5">Continue a task you have already started.</p>
+          </div>
+          <span id="profile-started-count" class="shrink-0 px-2.5 py-1 rounded-full bg-violet-100 text-violet-800 text-[10px] font-black">0 tasks</span>
+        </div>
+        <div id="profile-started-tasks-list" class="space-y-2.5">
+          <div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3 text-[11px] text-zinc-500 text-center">You haven't started any tasks yet.</div>
+        </div>
+      </section>
 
       <!-- Quick Links (Terms & Conditions, Privacy Policy, Telegram, Support) -->
       <div class="vibe-card rounded-3xl border border-zinc-200/90 overflow-hidden divide-y divide-zinc-100">
@@ -326,7 +338,7 @@
       </div>
 
       <!-- One-Device-One-ID Security Card (Auto-collapses on tab leave) -->
-      <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2.5">
+      <div id="profile-device-protection-card" class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2.5 mb-2">
         <button onclick="toggleDeviceProtection()" class="w-full flex items-center justify-between gap-2 text-left">
           <div class="text-xs font-black text-zinc-800 flex items-center gap-1.5">
             <i class="fa-solid fa-fingerprint text-violet-600"></i> Device Protection
@@ -2128,9 +2140,7 @@
     // ==================== SUBJECTS, SORT & FILTERS ====================
     function renderSubjectsBar() {
       const bar = $("subjects-bar");
-      const subBar = $("subsections-bar");
-      if (!bar || !subBar) return;
-
+      if (!bar) return;
       const subjects = state.subjects || [];
       const allBtn = `
         <button onclick="selectSubject('all')" class="shrink-0 px-3.5 py-2 rounded-full text-sm font-extrabold transition ${ui.selectedSubject === "all" ? "hl-gradient text-white shadow-sm" : "bg-white border border-zinc-200 text-zinc-700 hover:bg-violet-50"}">
@@ -2142,22 +2152,6 @@
           ${escHtml(s.name)}
         </button>
       `).join("");
-
-      const activeSubj = subjects.find((s) => s.id === ui.selectedSubject);
-      if (activeSubj && Array.isArray(activeSubj.subsections) && activeSubj.subsections.length > 0) {
-        subBar.classList.remove("hidden");
-        subBar.innerHTML = `
-          <button onclick="selectSubsection('all')" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition ${ui.selectedSubsection === "all" ? "bg-violet-100 text-violet-800 border border-violet-300" : "bg-white border border-zinc-200 text-zinc-600"}">
-            All ${escHtml(activeSubj.name)}
-          </button>
-        ` + activeSubj.subsections.map((sub) => `
-          <button onclick="selectSubsection('${escHtml(sub)}')" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition ${ui.selectedSubsection === sub ? "bg-violet-100 text-violet-800 border border-violet-300" : "bg-white border border-zinc-200 text-zinc-600"}">
-            ${escHtml(sub)}
-          </button>
-        `).join("");
-      } else {
-        subBar.classList.add("hidden");
-      }
     }
 
     window.selectSubject = function (subjectId) {
@@ -2165,7 +2159,6 @@
         resetFiltersState();
       } else {
         ui.selectedSubject = subjectId;
-        ui.selectedSubsection = "all";
         ui.currentPage = 1;
         const subj = (state.subjects || []).find((s) => s.id === subjectId);
         if (subj) recordBehavioralInterest([subj.name], 1);
@@ -2177,9 +2170,9 @@
     };
 
     window.selectSubsection = function (sub) {
-      ui.selectedSubsection = sub;
+      // Subsections are no longer shown or used in the user app.
+      ui.selectedSubsection = "all";
       ui.currentPage = 1;
-      if (sub !== "all") recordBehavioralInterest([sub], 1);
       renderSubjectsBar();
       renderSortBar();
       renderOffersFeed();
@@ -2203,8 +2196,7 @@
       const isLatestActive = (ui.homeOfferMode === "latest") && !isFilteringOrSorting;
       if (latestBtn) latestBtn.className = "shrink-0 px-3 py-2 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 " + (isLatestActive ? "bg-blue-900 text-white" : "bg-white border border-zinc-200 text-zinc-700");
       const sectionOffers = (state.offers || []).filter((o) =>
-        (ui.selectedSubject === "all" || o.subjectId === ui.selectedSubject) &&
-        (ui.selectedSubsection === "all" || o.subsection === ui.selectedSubsection)
+        ui.selectedSubject === "all" || o.subjectId === ui.selectedSubject
       );
       const hasWithdrawablePaidOffer = sectionOffers.some((o) => !!o.isPaid && Number(o.paidAmount) > 0 && isWithdrawAllowedForOffer(o));
       if (paidBtn) {
@@ -2387,9 +2379,6 @@
       if (ui.homeOfferMode === "paid") list = list.filter(o => !!o.isPaid && isWithdrawAllowedForOffer(o));
       if (ui.selectedSubject !== "all") {
         list = list.filter((o) => String(o.subjectId || "") === String(ui.selectedSubject));
-      }
-      if (ui.selectedSubsection !== "all") {
-        list = list.filter((o) => o.subsection === ui.selectedSubsection);
       }
       if (ui.filters.type !== "all") {
         if (ui.filters.type === "paid_only") list = list.filter((o) => !!o.isPaid);
@@ -2994,6 +2983,7 @@
       const prev = state.userActivity.startedOffers[offerId] || { started: false, returnCount: 0, awaitingReturn: false };
       state.userActivity.startedOffers[offerId] = {
         started: true,
+        startedAtMs: prev.startedAtMs || Date.now(),
         returnCount: prev.returnCount || 0,
         awaitingReturn: true
       };
@@ -4041,6 +4031,39 @@ if (triggerBtn) {
       }).join("");
     }
 
+    function renderProfileStartedTasks() {
+      const countEl = $("profile-started-count");
+      const listEl = $("profile-started-tasks-list");
+      if (!listEl) return;
+      const startedMap = (state.userActivity && state.userActivity.startedOffers) || {};
+      const offersById = new Map((state.offers || []).map((offer) => [String(offer.id), offer]));
+      const started = Object.entries(startedMap)
+        .filter(([id, record]) => record && record.started && offersById.has(String(id)))
+        .map(([id, record]) => ({ offer: offersById.get(String(id)), record }))
+        .sort((a, b) => Number(b.record.startedAtMs || b.record.startedAt || 0) - Number(a.record.startedAtMs || a.record.startedAt || 0));
+      if (countEl) countEl.textContent = `${started.length} ${started.length === 1 ? "task" : "tasks"}`;
+      if (!started.length) {
+        listEl.innerHTML = '<div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3 text-[11px] text-zinc-500 text-center">You haven't started any tasks yet.</div>';
+        return;
+      }
+      listEl.innerHTML = started.map(({ offer, record }) => {
+        const title = escHtml(offer.title || "Untitled task");
+        const source = escHtml(offer.sourceName || offer.subjectName || "DealScreen task");
+        const logo = offer.logoUrl || offer.imageUrl || offer.iconUrl || offer.image || offer.bannerUrl || "";
+        const safeLogo = /^https?:\/\//i.test(String(logo)) ? escHtml(String(logo)) : "";
+        const image = safeLogo
+          ? `<img src="${safeLogo}" alt="" class="w-11 h-11 rounded-xl object-cover border border-zinc-200 bg-white" loading="lazy" onerror="this.outerHTML='<span class=\'w-11 h-11 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0\'><i class=\'fa-solid fa-clipboard-check\'></i></span>'">`
+          : '<span class="w-11 h-11 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-clipboard-check"></i></span>';
+        const reward = offer.isPaid && Number(offer.paidAmount) > 0 ? `<span class="text-[10px] font-black text-emerald-700">₹${escHtml(offer.paidAmount)}</span>` : '<span class="text-[10px] font-bold text-zinc-400">Free task</span>';
+        const status = record.awaitingReturn ? "In progress" : "Started";
+        return `<button type="button" onclick="openTaskDetail('${escHtml(offer.id)}')" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-white border border-zinc-200/90 text-left shadow-sm hover:border-violet-300 hover:bg-violet-50/30 active:scale-[0.99] transition">
+          ${image}
+          <span class="min-w-0 flex-1"><span class="block text-[11px] font-black text-zinc-900 truncate">${title}</span><span class="block text-[10px] font-medium text-zinc-500 truncate mt-0.5">${source}</span><span class="flex items-center gap-2 mt-1">${reward}<span class="text-[9px] font-bold text-violet-700">${status}</span></span></span>
+          <i class="fa-solid fa-chevron-right text-[10px] text-zinc-400 shrink-0"></i>
+        </button>`;
+      }).join("");
+    }
+
     function renderProfile() {
       const nameEl = $("profile-name");
       const idEl = $("profile-tg-id");
@@ -4064,6 +4087,8 @@ if (triggerBtn) {
           badgeEl.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Device Verified';
         }
       }
+
+      renderProfileStartedTasks();
 
       const paidWithdrawals = (state.withdrawals || []).filter((w) => w.status === "paid" || w.status === "completed");
       const completedSubs = (state.submissions || []).filter((s) => s.status === "completed");
