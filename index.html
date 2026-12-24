@@ -3837,8 +3837,8 @@ if (triggerBtn) {
         .map(([id, record]) => ({ offer: offersById.get(String(id)), record }))
         .sort((a, b) => Number(b.record.startedAtMs || b.record.startedAt || 0) - Number(a.record.startedAtMs || a.record.startedAt || 0));
       if (countEl) countEl.textContent = `${started.length} ${started.length === 1 ? "task" : "tasks"}`;
-      if (!started.length) {
-        listEl.innerHTML = '<div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3 text-[11px] text-zinc-500 text-center">You haven't started any tasks yet.</div>';
+        if (!started.length) {
+        listEl.innerHTML = `<div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3 text-[11px] text-zinc-500 text-center">You haven't started any tasks yet.</div>`;
         return;
       }
       listEl.innerHTML = started.map(({ offer, record }) => {
