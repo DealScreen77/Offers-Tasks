@@ -414,6 +414,7 @@
         <div class="relative flex-1">
           <i class="fa-solid fa-magnifying-glass text-violet-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
           <input id="search-page-input" type="text" oninput="handleSearchInput(this.value, true)" placeholder="Search task title..." class="w-full pl-9 pr-9 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-medium text-zinc-800 focus:outline-none focus:ring-2 focus:ring-violet-500/35" />
+          <button type="button" onclick="clearAndCloseSearch()" aria-label="Clear and close search" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center text-[11px]"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
       <div id="search-results-list" class="flex-1 p-4 space-y-2.5"></div>
