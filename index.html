@@ -4041,11 +4041,12 @@ if (triggerBtn) {
         .filter(([id, record]) => record && record.started && offersById.has(String(id)))
         .map(([id, record]) => ({ offer: offersById.get(String(id)), record }))
         .sort((a, b) => Number(b.record.startedAtMs || b.record.startedAt || 0) - Number(a.record.startedAtMs || a.record.startedAt || 0));
-      if (countEl) countEl.textContent = `${started.length} ${started.length === 1 ? "task" : "tasks"}`;
-      if (!started.length) {
-        listEl.innerHTML = '<div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3 text-[11px] text-zinc-500 text-center">You haven't started any tasks yet.</div>';
-        return;
-      }
+    if (countEl) countEl.textContent = `${started.length} ${started.length === 1 ? "task" : "tasks"}`;
+    if (!started.length) {
+      listEl.innerHTML = '<div class="rounded-2xl bg-zinc-50 border border-zinc-100 p-3 text-[11px] text-zinc-500">No started tasks yet.</div>';
+      return;
+    }
+      
       listEl.innerHTML = started.map(({ offer, record }) => {
         const title = escHtml(offer.title || "Untitled task");
         const source = escHtml(offer.sourceName || offer.subjectName || "DealScreen task");
