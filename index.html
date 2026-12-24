@@ -17,6 +17,11 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <style>
+
+    .refer-gradient { display:none !important; }
+    #referral-page { display:none !important; }
+    #profile-logo-crop-modal { background:rgba(9,20,42,.82); }
+
     * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { overflow-x: hidden; background-color: #0c0519; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -284,19 +289,6 @@
         </div>
       </div>
 
-      <!-- Refer & Earn Card (Above Terms & Conditions with Emerald/Teal Gradient) -->
-      <button onclick="openReferralPage()" class="w-full text-left rounded-3xl p-4 refer-gradient text-white shadow-lg shadow-emerald-950/20 flex items-center justify-between gap-3 active:scale-[0.99] transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-user-plus text-lg text-emerald-100"></i>
-          </span>
-          <span class="min-w-0">
-            <span class="block text-sm font-black">Refer &amp; Earn</span>
-            <span class="block text-[10px] font-semibold text-emerald-50/90 mt-0.5">Earn ₹50 when your friend completes a verified Paid task</span>
-          </span>
-        </div>
-        <i class="fa-solid fa-chevron-right text-xs text-white/85"></i>
-      </button>
 
       <!-- Quick Links (Terms & Conditions, Privacy Policy, Telegram, Support) -->
       <div class="vibe-card rounded-3xl border border-zinc-200/90 overflow-hidden divide-y divide-zinc-100">
@@ -494,18 +486,7 @@
     </div>
   </div>
 
-  <!-- ==================== REFER & EARN FULL PAGE ==================== -->
-  <div id="referral-page" class="hidden fixed inset-0 z-40 bg-[#F7F6FA] overflow-y-auto">
-    <div class="max-w-md mx-auto min-h-screen pb-10">
-      <div class="sticky top-0 z-20 glass border-b border-zinc-200/90 px-4 py-3 flex items-center justify-between">
-        <button onclick="closeReferralPage()" class="w-9 h-9 rounded-xl bg-transparent hover:bg-zinc-100 text-zinc-800 flex items-center justify-center">
-          <i class="fa-solid fa-arrow-left"></i>
-        </button>
-        <span class="text-xs font-black uppercase tracking-wider text-zinc-800">Refer &amp; Earn</span>
-        <span class="w-9"></span>
-      </div>
-      <main class="p-4 space-y-4">
-        <!-- Hero Card with Stats + Withdraw Button -->
+  <!-- Hero Card with Stats + Withdraw Button -->
         <section class="rounded-3xl p-5 text-white shadow-xl shadow-emerald-950/15"
           style="background:radial-gradient(circle at 90% 0%,rgba(167,243,208,.35),transparent 40%),linear-gradient(135deg,#047857,#0d9488 62%,#10b981);">
           <div class="text-[10px] font-black uppercase tracking-[.18em] text-emerald-100">Invite friends • Earn rewards</div>
@@ -1205,6 +1186,8 @@
         startedOffers: savedPrefs.startedOffers || {},
         tagScores: savedPrefs.tagScores || {}
       }
+    ,
+      featureControls: { proofUpload: false, myOffers: false, withdrawals: false }
     };
 
     const ui = {
@@ -1541,6 +1524,8 @@
       unsubscribers.push(onSnapshot(doc(db, "config", "app"), (snap) => {
         if (!snap.exists()) return;
         const cfg = snap.data() || {};
+        state.featureControls = { proofUpload: false, myOffers: false, withdrawals: false, ...(cfg.featureControls || {}) };
+        applyFeatureControls();
 
         if (cfg.maintenance) {
           state.maintenance = {
@@ -1844,12 +1829,28 @@
       });
     }
 
+    function applyFeatureControls() {
+      const f = state.featureControls || { proofUpload:false, myOffers:false, withdrawals:false };
+      const setHidden = (id, hidden) => { const el = $(id); if (el) el.classList.toggle("hidden", !!hidden); };
+      setHidden("nav-myoffers", !f.myOffers); setHidden("nav-wallet", !f.withdrawals);
+      setHidden("tab-myoffers", !f.myOffers); setHidden("tab-wallet", !f.withdrawals);
+      ["referral-withdraw-modal","withdrawal-history-page","simple-withdraw-page"].forEach(id => setHidden(id, !f.withdrawals));
+      document.querySelectorAll('[onclick*="openReferralWithdrawModal"],[onclick*="openWithdrawalHistoryPage"],[onclick*="openSimpleWithdrawPage"]').forEach(el => el.classList.toggle("hidden", !f.withdrawals));
+      document.querySelectorAll('[onclick*="openProofModal"]').forEach(el => el.classList.toggle("hidden", !f.proofUpload));
+      if (!f.myOffers && ui.activeTab === "myoffers") switchTab("explore");
+      if (!f.withdrawals && ui.activeTab === "wallet") switchTab("explore");
+      const proofModal = $("proof-modal"); if (proofModal && !f.proofUpload) proofModal.classList.add("hidden");
+    }
+
     window.switchTab = function (tab) {
   if (tab !== "profile") {
     collapseDeviceProtection();
     ui.withdrawalHistoryExpanded = false;
   }
 
+  const flags = state.featureControls || {};
+  if (tab === "myoffers" && !flags.myOffers) tab = "explore";
+  if (tab === "wallet" && !flags.withdrawals) tab = "explore";
   ui.activeTab = tab;
 
   const header = $("app-header");
@@ -1972,14 +1973,7 @@
 
     // ==================== TRENDING BANNERS ====================
     function getTrendingBanners() {
-      return [{
-        permanentReferral: true,
-        offerId: "__refer_earn__",
-        gradient: "emerald",
-        badge: "PERMANENT",
-        title: "REFER & EARN ₹50",
-        subtitle: "Earn after your friend completes a verified Paid task • Conditions apply"
-      }, ...(state.banners || [])];
+      return Array.isArray(state.banners) ? state.banners.filter(b => !b.permanentReferral && b.offerId !== "__refer_earn__") : [];
     }
 
     function renderBanners() {
@@ -1989,6 +1983,7 @@
       if (!section || !track || !dots) return;
 
       const banners = getTrendingBanners();
+      if (!banners.length) { section.classList.add("hidden"); track.innerHTML = ""; dots.innerHTML = ""; return; }
       section.classList.remove("hidden");
       if (ui.bannerIndex >= banners.length) ui.bannerIndex = 0;
 
@@ -2319,8 +2314,8 @@
 
     window.applyFilters = function () {
       ui.filters = { ...ui.draftFilters };
-      ui.selectedSubject = ui.filters.subject;
-      ui.selectedSubsection = "all";
+      // Filters are feed-local. Keep the currently selected home subject/subsection intact.
+      ui.currentPage = 1;
       ui.currentPage = 1;
       closeFilterModal();
       renderSubjectsBar();
@@ -2391,7 +2386,7 @@
 
       if (ui.homeOfferMode === "paid") list = list.filter(o => !!o.isPaid && isWithdrawAllowedForOffer(o));
       if (ui.selectedSubject !== "all") {
-        list = list.filter((o) => o.subjectId === ui.selectedSubject);
+        list = list.filter((o) => String(o.subjectId || "") === String(ui.selectedSubject));
       }
       if (ui.selectedSubsection !== "all") {
         list = list.filter((o) => o.subsection === ui.selectedSubsection);
@@ -3100,6 +3095,7 @@
 
     // ==================== UPLOAD PROOF POP-UP MODAL ====================
     window.openProofModal = function (offerId) {
+      if (!(state.featureControls && state.featureControls.proofUpload)) return alert("Proof upload is currently disabled.");
       const offer = (state.offers || []).find((o) => o.id === offerId);
       if (!offer) return;
       if (state.userProfile.blocked) return;
@@ -3236,6 +3232,7 @@
     };
 
     window.submitProofModal = async function () {
+      if (!(state.featureControls && state.featureControls.proofUpload)) return alert("Proof upload is currently disabled.");
       const offer = (state.offers || []).find((o) => o.id === ui.proofModalOfferId);
       const errEl = $("pm-form-err");
       const submitBtn = $("pm-submit-btn");
@@ -3629,7 +3626,8 @@
       window.__referralToastTimer = setTimeout(() => toast.classList.add("hidden"), 2400);
     }
 
-    window.openReferralPage = function () {
+    window.openReferralPage = function () { return; /* Referral feature removed from user app. */
+
       const page = $("referral-page");
       if (!page) return;
       ui.referralHistoryExpanded = false;
@@ -3649,6 +3647,7 @@
     };
 
     window.openReferralWithdrawModal = function () {
+      if (!(state.featureControls && state.featureControls.withdrawals)) return;
       const successCount = (state.referrals || []).filter(r => r.status === "completed" || r.status === "rewarded").length;
       if (successCount < 1) {
         referralToast("Complete at least one successful referral before requesting a withdrawal.");
@@ -3764,6 +3763,7 @@ if (triggerBtn) {
     };
 
     window.submitReferralWithdrawal = async function () {
+      if (!(state.featureControls && state.featureControls.withdrawals)) return alert("Withdrawals are currently disabled.");
       const errEl = $("referral-withdraw-error");
       const btn = $("referral-withdraw-btn");
       const amount = Number($("referral-withdraw-amount")?.value || 0);
@@ -3805,6 +3805,7 @@ if (triggerBtn) {
     };
 
     window.openWithdrawalHistoryPage = function () {
+      if (!(state.featureControls && state.featureControls.withdrawals)) return;
       ui.withdrawalHistoryPageTab = "all";
       const page = $("withdrawal-history-page");
       if (!page) return;
@@ -4397,6 +4398,8 @@ if (triggerBtn) {
     };
 
     window.openSimpleWithdrawPage = function () {
+      if (!(state.featureControls && state.featureControls.withdrawals)) return;
+      if (!(state.featureControls && state.featureControls.withdrawals)) return alert("Withdrawals are currently disabled.");
       const minAmt = Math.max(10, Number(state.withdrawalSettings.minAmount) || 10);
       const approvedAvail = getApprovedWalletBalance();
       if (approvedAvail < minAmt) {
@@ -4442,6 +4445,7 @@ if (triggerBtn) {
     }
 
     window.submitSimpleWithdraw = async function (method) {
+      if (!(state.featureControls && state.featureControls.withdrawals)) return alert("Withdrawals are currently disabled.");
       const err = $(method === "UPI" ? "sw-err" : "sw-err-gc");
       const isUpi = method === "UPI";
       const minAmt = Math.max(10, Number(state.withdrawalSettings.minAmount) || 10);
@@ -4507,13 +4511,49 @@ if (triggerBtn) {
       }
     };
 
+    let profileCropImage = null;
     window.handleProfileAvatarFileChange = function (input) {
       const file = input && input.files && input.files[0];
-      if (!file || !file.type.startsWith("image/")) return;
-      compressImageFile(file, function (dataUrl) {
-        try { localStorage.setItem(PROFILE_LOGO_KEY, dataUrl); } catch (e) {}
-        applyProfileCustomLogo();
-      });
+      if (!file || !file.type.startsWith("image/")) { if (input) input.value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          profileCropImage = img;
+          const preview = $("profile-logo-crop-preview");
+          if (preview) { preview.src = reader.result; preview.style.objectFit = "cover"; preview.style.transform = "scale(1)"; }
+          const zoom = $("profile-logo-crop-zoom"); if (zoom) zoom.value = "1";
+          $("profile-logo-crop-modal")?.classList.remove("hidden");
+        };
+        img.onerror = () => showToast("Could not read this image.", "error");
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    window.updateProfileLogoCropZoom = function (value) {
+      const preview = $("profile-logo-crop-preview");
+      if (preview) preview.style.transform = `scale(${Math.max(1, Math.min(3, Number(value) || 1))})`;
+    };
+    window.cancelProfileLogoCrop = function () {
+      profileCropImage = null;
+      $("profile-logo-crop-modal")?.classList.add("hidden");
+      const input = $("profile-avatar-input"); if (input) input.value = "";
+    };
+    window.saveProfileLogoCrop = function () {
+      if (!profileCropImage) return;
+      const baseSide = Math.min(profileCropImage.naturalWidth, profileCropImage.naturalHeight);
+      const zoom = Math.max(1, Math.min(3, Number($("profile-logo-crop-zoom")?.value) || 1));
+      const side = baseSide / zoom;
+      const sx = (profileCropImage.naturalWidth - side) / 2;
+      const sy = (profileCropImage.naturalHeight - side) / 2;
+      const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(profileCropImage, sx, sy, side, side, 0, 0, 512, 512);
+      const dataUrl = canvas.toDataURL("image/jpeg", .88);
+      try { localStorage.setItem(PROFILE_LOGO_KEY, dataUrl); }
+      catch (e) { showToast("Logo could not be saved. Choose a smaller image.", "error"); return; }
+      applyProfileCustomLogo(); cancelProfileLogoCrop();
+      showToast("Profile logo updated.");
     };
 
     function showTabDot(tabKey) {
@@ -4616,6 +4656,24 @@ if (triggerBtn) {
       <p class="text-xs text-zinc-600 font-medium leading-relaxed">
         The Telegram channel link is not available right now. Please check back later.
       </p>
+    </div>
+  </div>
+
+  <!-- Profile logo crop confirmation -->
+  <div id="profile-logo-crop-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white p-4 space-y-3 shadow-2xl">
+      <div class="text-sm font-black text-zinc-900">Crop profile logo</div>
+      <p class="text-[11px] text-zinc-500">The centre square will be used as your profile logo.</p>
+      <div class="w-56 h-56 mx-auto rounded-2xl overflow-hidden border-2 border-purple-500 bg-zinc-100 flex items-center justify-center">
+        <img id="profile-logo-crop-preview" alt="Logo crop preview" class="w-full h-full object-cover" />
+      </div>
+      <label class="block text-left text-[11px] font-bold text-zinc-600">Zoom crop
+        <input id="profile-logo-crop-zoom" type="range" min="1" max="3" step="0.05" value="1" oninput="updateProfileLogoCropZoom(this.value)" class="w-full accent-purple-600" />
+      </label>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="cancelProfileLogoCrop()" class="py-2.5 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-bold">Cancel</button>
+        <button type="button" onclick="saveProfileLogoCrop()" class="py-2.5 rounded-xl bg-purple-600 text-white text-xs font-bold">Use this crop</button>
+      </div>
     </div>
   </div>
 
